@@ -3290,8 +3290,13 @@ fn to_python<'py>(py: Python<'py>, data: &ParsedData) -> PyResult<Bound<'py, PyD
         } else {
             sd.set_item("energy", s.energy)?;
         }
-        sd.set_item("scan_coord", s.scan_coord.into_py(py))?;
-        sd.set_item("dist", s.dist.into_py(py))?;
+        // Absent rather than None when unknown, as in the Python parser.
+        if let Some(v) = s.scan_coord {
+            sd.set_item("scan_coord", v)?;
+        }
+        if let Some(v) = s.dist {
+            sd.set_item("dist", v)?;
+        }
         let al = PyList::new_bound(py, &s.atoms);
         sd.set_item("atoms", al)?;
         let cl = PyList::empty_bound(py);
