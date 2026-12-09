@@ -9,7 +9,7 @@ atom indices never bleed onto a differently-indexed one.
 
 import sys
 import unittest
-from unittest.mock import MagicMock, patch
+from unittest.mock import MagicMock
 
 # Stub Qt (mirrors tests/test_about_menu.py's bootstrap so this file is
 # self-sufficient regardless of test collection order).
@@ -19,7 +19,7 @@ else:
     qtw = MagicMock()
     sys.modules["PySide6.QtWidgets"] = qtw
 
-if not hasattr(qtw, "QLabel") or "Mock" in type(getattr(qtw, "QLabel")).__name__:
+if not hasattr(qtw, "QLabel") or "Mock" in type(qtw.QLabel).__name__:
 
     class _QLabel:
         def __init__(self, *a, **k):
@@ -46,10 +46,7 @@ if not hasattr(qtw, "QLabel") or "Mock" in type(getattr(qtw, "QLabel")).__name__
 
     qtw.QLabel = _QLabel
 
-if (
-    not hasattr(qtw, "QPushButton")
-    or "Mock" in type(getattr(qtw, "QPushButton")).__name__
-):
+if not hasattr(qtw, "QPushButton") or "Mock" in type(qtw.QPushButton).__name__:
 
     class _QPushButton:
         def __init__(self, *a, **k):
@@ -80,7 +77,7 @@ if (
 
     qtw.QPushButton = _QPushButton
 
-if not hasattr(qtw, "QDialog") or "Mock" in type(getattr(qtw, "QDialog")).__name__:
+if not hasattr(qtw, "QDialog") or "Mock" in type(qtw.QDialog).__name__:
 
     class _QDialog:
         class DialogCode:
@@ -117,10 +114,7 @@ if "PySide6" not in sys.modules:
 if "PySide6.QtCore" not in sys.modules:
     sys.modules["PySide6.QtCore"] = MagicMock()
 qt_core = sys.modules["PySide6.QtCore"]
-if (
-    not hasattr(qt_core, "QObject")
-    or "Mock" in type(getattr(qt_core, "QObject")).__name__
-):
+if not hasattr(qt_core, "QObject") or "Mock" in type(qt_core.QObject).__name__:
 
     class _QObject:
         def __init__(self, *a, **k):
@@ -140,8 +134,8 @@ if "matplotlib.backends.backend_qtagg" not in sys.modules:
 if "pyvista" not in sys.modules:
     sys.modules["pyvista"] = MagicMock()
 
-from orca_result_analyzer_rust.gui import OrcaResultAnalyzerDialog  # noqa: E402
-from orca_result_analyzer_rust.parser import OrcaParser  # noqa: E402
+from orca_result_analyzer_rust.gui import OrcaResultAnalyzerDialog
+from orca_result_analyzer_rust.parser import OrcaParser
 
 
 # Keep patches attached to the module captured by this dialog class. Other

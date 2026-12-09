@@ -14,7 +14,7 @@ import unittest
 from unittest.mock import MagicMock, patch
 
 sys.path.insert(0, os.path.dirname(__file__))
-import gui_harness  # noqa: E402
+import gui_harness
 
 G = gui_harness.load_isolated("gui")
 
@@ -313,6 +313,14 @@ class TestDragAndDrop(_GuiCase):
         self.dlg.dragEnterEvent(ev)
         ev.ignore.assert_called_once()
 
+    def test_moving_a_drag_judges_it_as_on_entry(self):
+        accepted = _drop_event([os.path.join(self.tmp, "other.out")])
+        self.dlg.dragMoveEvent(accepted)
+        accepted.accept.assert_called_once()
+        refused = _drop_event([os.path.join(self.tmp, "notes.txt")])
+        self.dlg.dragMoveEvent(refused)
+        refused.ignore.assert_called_once()
+
     def test_dropping_an_output_file_loads_it(self):
         target = os.path.join(self.tmp, "dropped.out")
         with open(target, "w", encoding="utf-8") as fh:
@@ -324,7 +332,10 @@ class TestDragAndDrop(_GuiCase):
         load.assert_called_once_with(target)
 
     def test_dropping_a_directory_opens_the_picker(self):
-        with patch.object(self.dlg, "_open_directory_path") as open_dir, _deferred() as run:
+        with (
+            patch.object(self.dlg, "_open_directory_path") as open_dir,
+            _deferred() as run,
+        ):
             self.dlg.dropEvent(_drop_event([self.tmp]))
             open_dir.assert_not_called()
             run()
@@ -445,12 +456,12 @@ class TestFileActions(_GuiCase):
 
     def test_opening_a_file_loads_the_chosen_path(self):
         chosen = os.path.join(self.tmp, "picked.out")
-        with self._modifiers():
-            with patch.object(
-                G.QFileDialog, "getOpenFileName", return_value=(chosen, "")
-            ):
-                with patch.object(self.dlg, "load_file") as load:
-                    self.dlg.open_file()
+        with (
+            self._modifiers(),
+            patch.object(G.QFileDialog, "getOpenFileName", return_value=(chosen, "")),
+            patch.object(self.dlg, "load_file") as load,
+        ):
+            self.dlg.open_file()
         load.assert_called_once_with(chosen)
 
     def test_cancelling_the_open_dialog_loads_nothing(self):

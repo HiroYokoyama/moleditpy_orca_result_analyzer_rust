@@ -13,7 +13,7 @@ import sys
 import unittest
 
 sys.path.insert(0, os.path.dirname(__file__))
-from _parser_loader import load_standalone_parser  # noqa: E402
+from _parser_loader import load_standalone_parser
 
 _mod = load_standalone_parser("orca_parser_mixin_gaps_test")
 OrcaParser = _mod.OrcaParser

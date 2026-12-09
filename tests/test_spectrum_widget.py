@@ -15,7 +15,7 @@ import unittest
 from unittest.mock import MagicMock, patch
 
 sys.path.insert(0, os.path.dirname(__file__))
-import gui_harness  # noqa: E402
+import gui_harness
 
 S = gui_harness.load_isolated("spectrum_widget")
 
@@ -370,9 +370,16 @@ if __name__ == "__main__":
 class TestStickCsvMatchesPlot(unittest.TestCase):
     def test_raw_stick_key_and_units_are_exported(self):
         import csv
-        for key, unit, value in [("osc_len", "Oscillator strength", 0.1), ("rot", "Rotatory strength", -2.0)]:
+
+        for key, unit, value in [
+            ("osc_len", "Oscillator strength", 0.1),
+            ("rot", "Rotatory strength", -2.0),
+        ]:
             with self.subTest(key=key), tempfile.TemporaryDirectory() as tmp:
-                widget = _widget([{ "energy_nm": 400, "processed_y": 23150000.0, key: value}], y_key="processed_y")
+                widget = _widget(
+                    [{"energy_nm": 400, "processed_y": 23150000.0, key: value}],
+                    y_key="processed_y",
+                )
                 widget.y_key_sticks = key
                 widget.y_unit_sticks = unit
                 widget.y_unit = "Curve units"
@@ -385,6 +392,7 @@ class TestStickCsvMatchesPlot(unittest.TestCase):
 
     def test_fallback_uses_curve_key_and_units(self):
         import csv
+
         with tempfile.TemporaryDirectory() as tmp:
             widget = _widget()
             widget.y_key_sticks = None

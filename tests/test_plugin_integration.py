@@ -65,7 +65,7 @@ if "orca_result_analyzer_rust" in sys.modules:
     if not hasattr(_mod, "initialize") or getattr(_mod, "__file__", None) is None:
         sys.modules.pop("orca_result_analyzer_rust")
 
-from orca_result_analyzer_rust import initialize, PLUGIN_NAME, PLUGIN_VERSION  # noqa: E402
+from orca_result_analyzer_rust import initialize, PLUGIN_NAME, PLUGIN_VERSION
 
 
 # ---------------------------------------------------------------------------
@@ -131,6 +131,7 @@ class TestMetadata(unittest.TestCase):
 
     def test_plugin_version_is_semver(self):
         from packaging.version import Version
+
         assert Version(PLUGIN_VERSION).public == PLUGIN_VERSION
 
 

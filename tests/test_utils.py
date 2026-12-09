@@ -203,7 +203,7 @@ class TestDetermineBondsWithoutDummies(unittest.TestCase):
         self.assertEqual(mol.GetNumBonds(), 2)
 
 
-import tempfile  # noqa: E402
+import tempfile
 
 
 class TestListOrcaOutputFiles(unittest.TestCase):

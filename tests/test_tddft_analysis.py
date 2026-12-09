@@ -20,7 +20,7 @@ import unittest
 from unittest.mock import MagicMock, patch
 
 sys.path.insert(0, os.path.dirname(__file__))
-import gui_harness  # noqa: E402
+import gui_harness
 
 T = gui_harness.load_isolated("tddft_analysis")
 
@@ -538,12 +538,14 @@ class TestExports(_TDDFTCase):
         self.context.show_status_message.assert_called()
 
     def test_save_csv_warns_on_failure(self):
-        with patch.object(
-            T.QFileDialog, "getSaveFileName", return_value=(self._out("s.csv"), "")
+        with (
+            patch.object(
+                T.QFileDialog, "getSaveFileName", return_value=(self._out("s.csv"), "")
+            ),
+            patch.object(self.dlg.spectrum, "save_csv", return_value=False),
         ):
-            with patch.object(self.dlg.spectrum, "save_csv", return_value=False):
-                with patch.object(T.QMessageBox, "warning") as warn:
-                    self.dlg.save_csv()
+            with patch.object(T.QMessageBox, "warning") as warn:
+                self.dlg.save_csv()
         warn.assert_called_once()
 
     def test_save_sticks_writes_one_row_per_state(self):
@@ -565,12 +567,14 @@ class TestExports(_TDDFTCase):
         self.assertEqual(xs, sorted(xs))
 
     def test_save_sticks_warns_on_failure(self):
-        with patch.object(
-            T.QFileDialog, "getSaveFileName", return_value=(self._out("x.csv"), "")
+        with (
+            patch.object(
+                T.QFileDialog, "getSaveFileName", return_value=(self._out("x.csv"), "")
+            ),
+            patch.object(self.dlg.spectrum, "save_sticks_csv", return_value=False),
         ):
-            with patch.object(self.dlg.spectrum, "save_sticks_csv", return_value=False):
-                with patch.object(T.QMessageBox, "warning") as warn:
-                    self.dlg.save_sticks()
+            with patch.object(T.QMessageBox, "warning") as warn:
+                self.dlg.save_sticks()
         warn.assert_called_once()
 
     def test_report_lists_every_state(self):

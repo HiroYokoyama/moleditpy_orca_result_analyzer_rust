@@ -230,8 +230,7 @@ class _ComboBox(_StatefulBase):
     def addItem(self, text, data=_NO_DATA):
         self._items.append(text)
         self._data.append(None if data is self._NO_DATA else data)
-        if self._idx < 0:
-            self._idx = 0
+        self._idx = max(self._idx, 0)
 
     def addItems(self, texts):
         for t in texts:

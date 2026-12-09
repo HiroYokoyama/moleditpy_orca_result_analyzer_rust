@@ -41,7 +41,7 @@ from unittest.mock import MagicMock
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(__file__))
-from _parser_loader import load_standalone_parser  # noqa: E402
+from _parser_loader import load_standalone_parser
 
 _HERE = os.path.dirname(__file__)
 _SAMPLES = os.path.join(_HERE, "sample_outputs")

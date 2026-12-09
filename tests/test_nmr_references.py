@@ -14,7 +14,7 @@ import unittest
 from unittest.mock import MagicMock, patch
 
 sys.path.insert(0, os.path.dirname(__file__))
-import gui_harness  # noqa: E402
+import gui_harness
 
 N = gui_harness.load_isolated("nmr_analysis")
 
@@ -179,7 +179,10 @@ if __name__ == "__main__":
 
 class TestDeletedReferenceRecalculates(_RefCase):
     def test_replacement_reference_updates_displayed_shifts_and_plot(self):
-        self.dlg.reference_standards["1H"]["MyRef"] = {"sigma_ref": 40.0, "delta_ref": 0.0}
+        self.dlg.reference_standards["1H"]["MyRef"] = {
+            "sigma_ref": 40.0,
+            "delta_ref": 0.0,
+        }
         self.dlg.update_reference_combo()
         self.dlg.combo_ref.setCurrentText("MyRef")
         self.dlg.displayed_data = [self.dlg.data[1]]
@@ -187,7 +190,9 @@ class TestDeletedReferenceRecalculates(_RefCase):
         self.dlg.recalc()
         self.assertEqual(self.dlg.table.item(0, 3).text(), "10.00")
         self.dlg.plot_spectrum.reset_mock()
-        with patch.object(N.QMessageBox, "question", return_value=N.QMessageBox.StandardButton.Yes):
+        with patch.object(
+            N.QMessageBox, "question", return_value=N.QMessageBox.StandardButton.Yes
+        ):
             self.dlg.delete_custom_reference()
         self.assertEqual(self.dlg.combo_ref.currentText(), "TMS")
         self.assertEqual(self.dlg.table.item(0, 3).text(), "1.80")

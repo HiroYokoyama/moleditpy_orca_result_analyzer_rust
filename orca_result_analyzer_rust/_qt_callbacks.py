@@ -1,12 +1,12 @@
 # SPDX-License-Identifier: LGPL-3.0-or-later
 """Deliver worker callbacks through owned QObject slots on the GUI thread."""
 
-from functools import lru_cache
+from functools import cache
 
 from PySide6.QtCore import QCoreApplication, QObject, Qt, Slot
 
 
-@lru_cache(maxsize=None)
+@cache
 def _receiver_type(signature):
     class CallbackReceiver(QObject):
         def __init__(self, owner, callback):

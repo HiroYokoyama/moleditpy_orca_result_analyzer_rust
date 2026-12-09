@@ -54,10 +54,7 @@ if "PySide6" not in sys.modules:
 # Ensure QObject is a class on sys.modules["PySide6.QtCore"]
 if "PySide6.QtCore" in sys.modules:
     qt_core = sys.modules["PySide6.QtCore"]
-    if (
-        not hasattr(qt_core, "QObject")
-        or "Mock" in type(getattr(qt_core, "QObject")).__name__
-    ):
+    if not hasattr(qt_core, "QObject") or "Mock" in type(qt_core.QObject).__name__:
 
         class _QObject:
             def __init__(self, *a, **k):

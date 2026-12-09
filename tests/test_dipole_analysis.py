@@ -19,7 +19,7 @@ import unittest
 from unittest.mock import MagicMock
 
 sys.path.insert(0, os.path.dirname(__file__))
-import gui_harness  # noqa: E402
+import gui_harness
 
 
 def _assert_close(testcase, actual, expected, tol=1e-6):
@@ -64,6 +64,17 @@ class _FakeSpin:
         self._value = v
 
 
+class _FakeCombo:
+    def __init__(self, key):
+        self._key = key
+
+    def currentData(self):
+        return self._key
+
+    def count(self):
+        return 0
+
+
 class _RecordingPlotter:
     def __init__(self):
         self.added = []
@@ -82,18 +93,28 @@ class _RecordingPlotter:
         self.rendered += 1
 
 
-def _make_host(coords):
+def _make_host(coords, atoms=None):
     plotter = _RecordingPlotter()
     return types.SimpleNamespace(
         mw=types.SimpleNamespace(plotter=plotter),
-        parser=types.SimpleNamespace(data={"coords": coords}),
+        parser=types.SimpleNamespace(data={"coords": coords, "atoms": atoms or []}),
     )
 
 
-def _bare_dialog(dipole_data, coords, show=True, reverse=False, scale=2.0, res=20):
+def _bare_dialog(
+    dipole_data,
+    coords,
+    show=True,
+    reverse=False,
+    scale=2.0,
+    res=20,
+    anchor="centroid",
+    placement="tail",
+    atoms=None,
+):
     inst = D.DipoleDialog.__new__(D.DipoleDialog)
     inst.dipole_data = dipole_data
-    inst.parent_dlg = _make_host(coords)
+    inst.parent_dlg = _make_host(coords, atoms)
     inst.arrow_actor = None
     inst.arrow_color = "cyan"
     inst.arrow_res = res
@@ -102,6 +123,9 @@ def _bare_dialog(dipole_data, coords, show=True, reverse=False, scale=2.0, res=2
     inst.spin_scale = _FakeSpin(scale)
     inst.spin_res = _FakeSpin(res)
     inst.spin_alpha = _FakeSpin(1.0)
+    inst.spin_width = _FakeSpin(0.2)
+    inst.combo_anchor = _FakeCombo(anchor)
+    inst.combo_place = _FakeCombo(placement)
     return inst
 
 
@@ -153,6 +177,43 @@ class TestUpdateView(unittest.TestCase):
         _assert_close(self, self.arrow_calls[0]["direction"], [0, 0, 1])
         _assert_close(self, self.arrow_calls[1]["direction"], [0, 0, -1])
 
+    def test_centered_arrow_straddles_the_anchor(self):
+        dlg = _bare_dialog(
+            {"vector": [0.0, 0.0, 2.0]},
+            coords=[[0.0, 0, 0], [2.0, 0, 0]],
+            placement="center",
+        )
+        dlg.update_view()
+        # length 4 about the centroid (1, 0, 0): tail at z = -2
+        _assert_close(self, self.arrow_calls[0]["start"], [1.0, 0.0, -2.0])
+
+    def test_head_at_anchor_ends_there(self):
+        dlg = _bare_dialog(
+            {"vector": [0.0, 0.0, 2.0]}, coords=[[0.0, 0, 0]], placement="head"
+        )
+        dlg.update_view()
+        _assert_close(self, self.arrow_calls[0]["start"], [0.0, 0.0, -4.0])
+
+    def test_reversed_centered_arrow_keeps_its_middle(self):
+        dlg = _bare_dialog(
+            {"vector": [0.0, 0.0, 2.0]},
+            coords=[[0.0, 0, 0]],
+            placement="center",
+            reverse=True,
+        )
+        dlg.update_view()
+        _assert_close(self, self.arrow_calls[0]["start"], [0.0, 0.0, 2.0])
+        _assert_close(self, self.arrow_calls[0]["direction"], [0, 0, -1])
+
+    def test_width_stays_fixed_in_angstrom(self):
+        short = _bare_dialog({"vector": [0.0, 0.0, 1.0]}, coords=[[0, 0, 0]])
+        short.update_view()
+        long_ = _bare_dialog({"vector": [0.0, 0.0, 4.0]}, coords=[[0, 0, 0]])
+        long_.update_view()
+        radii = [c["shaft_radius"] * c["scale"] for c in self.arrow_calls]
+        self.assertAlmostEqual(radii[0], radii[1])
+        self.assertAlmostEqual(radii[0], 0.1)
+
     def test_scale_sets_arrow_length(self):
         dlg = _bare_dialog({"vector": [0.0, 0.0, 4.0]}, coords=[[0, 0, 0]], scale=2.0)
         dlg.update_view()
@@ -194,6 +255,49 @@ class TestUpdateView(unittest.TestCase):
 
 
 # ---------------------------------------------------------------------------
+# anchor_point
+# ---------------------------------------------------------------------------
+
+
+def _weights(atoms, kind):
+    table = {"mass": {"O": 16.0, "H": 1.0}, "charge": {"O": 8.0, "H": 1.0}}
+    return D.np.array([table[kind][a] for a in atoms])
+
+
+class TestAnchorPoint(unittest.TestCase):
+    ATOMS = ["O", "H"]
+    COORDS = [[0.0, 0.0, 0.0], [0.0, 0.0, 17.0]]
+
+    def test_centroid(self):
+        p = D.anchor_point("centroid", self.ATOMS, self.COORDS, _weights)
+        _assert_close(self, p, [0, 0, 8.5])
+
+    def test_center_of_mass(self):
+        p = D.anchor_point("mass", self.ATOMS, self.COORDS, _weights)
+        _assert_close(self, p, [0, 0, 1.0])
+
+    def test_center_of_nuclear_charge(self):
+        p = D.anchor_point("charge", self.ATOMS, self.COORDS, _weights)
+        _assert_close(self, p, [0, 0, 17.0 / 9.0])
+
+    def test_origin(self):
+        p = D.anchor_point("origin", self.ATOMS, self.COORDS, _weights)
+        _assert_close(self, p, [0, 0, 0])
+
+    def test_unknown_element_falls_back_to_centroid(self):
+        def broken(atoms, kind):
+            raise RuntimeError("no such element")
+
+        with self.assertLogs(level="WARNING"):
+            p = D.anchor_point("mass", self.ATOMS, self.COORDS, broken)
+        _assert_close(self, p, [0, 0, 8.5])
+
+    def test_atoms_not_matching_coords_fall_back_to_centroid(self):
+        p = D.anchor_point("mass", ["O"], self.COORDS, _weights)
+        _assert_close(self, p, [0, 0, 8.5])
+
+
+# ---------------------------------------------------------------------------
 # settings load / save round-trip
 # ---------------------------------------------------------------------------
 
@@ -220,6 +324,9 @@ class TestSettings(unittest.TestCase):
             self.assertEqual(on_disk["color"], "#ff0000")
             self.assertTrue(on_disk["show"])
             self.assertFalse(on_disk["reverse"])
+            self.assertEqual(on_disk["anchor"], "centroid")
+            self.assertEqual(on_disk["placement"], "tail")
+            self.assertEqual(on_disk["width"], 0.2)
 
             other = _bare_dialog(
                 {"vector": [1, 0, 0]},

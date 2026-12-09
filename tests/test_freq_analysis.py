@@ -346,7 +346,7 @@ def _install_stubs():
     # .tight_layout()), which a stub exposing only .Image cannot satisfy.
     # Keep the real Pillow whenever it is importable.
     try:
-        import PIL as _pil  # noqa: F401
+        import PIL as _pil
     except ImportError:
         _pil = types.ModuleType("PIL")
         _pil.Image = MagicMock

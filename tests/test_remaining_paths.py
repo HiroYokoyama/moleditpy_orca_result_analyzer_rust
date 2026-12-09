@@ -16,7 +16,7 @@ import unittest
 from unittest.mock import MagicMock, patch
 
 sys.path.insert(0, os.path.dirname(__file__))
-import gui_harness  # noqa: E402
+import gui_harness
 
 E = gui_harness.load_isolated("energy_diag")
 C = gui_harness.load_isolated("charge_analysis")
@@ -360,18 +360,16 @@ class TestRemainingLaunchers(unittest.TestCase):
     def test_the_bond_window_refuses_without_data(self):
         self.parser.data = {}
         patcher, bonds = self._lazy_dialog("bond_analysis", "BondAnalysisDialog")
-        with patcher:
-            with patch.object(G.QMessageBox, "warning") as warn:
-                self.dlg.show_bond_analysis()
+        with patcher, patch.object(G.QMessageBox, "warning") as warn:
+            self.dlg.show_bond_analysis()
         bonds.assert_not_called()
         warn.assert_called_once()
 
     def test_the_energy_components_window_refuses_without_data(self):
         self.parser.data = {}
         patcher, energy = self._lazy_dialog("energy_analysis", "EnergyComponentsDialog")
-        with patcher:
-            with patch.object(G.QMessageBox, "information") as info:
-                self.dlg.show_energy_components()
+        with patcher, patch.object(G.QMessageBox, "information") as info:
+            self.dlg.show_energy_components()
         energy.assert_not_called()
         info.assert_called_once()
 

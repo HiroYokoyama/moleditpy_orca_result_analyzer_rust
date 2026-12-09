@@ -1,4 +1,5 @@
 """Regression coverage for issue #9 using real ORCA 5/6 outputs."""
+
 from pathlib import Path
 import pytest
 from tests._parser_loader import load_standalone_parser
@@ -11,7 +12,9 @@ def output(name):
     return (SAMPLES / name).read_text(encoding="utf-8")
 
 
-@pytest.mark.parametrize("name", ["benzene-opt-ene.out", "benzene-opt-ene_5.out", "benzene-opt-eneQZ.out"])
+@pytest.mark.parametrize(
+    "name", ["benzene-opt-ene.out", "benzene-opt-ene_5.out", "benzene-opt-eneQZ.out"]
+)
 def test_every_mo_has_all_basis_coefficients(name):
     parser = OrcaParser()
     parser.load_from_memory(output(name))
@@ -21,11 +24,14 @@ def test_every_mo_has_all_basis_coefficients(name):
     assert all(len(mo["coeffs"]) == size for mo in parser.data["mo_coeffs"].values())
 
 
-@pytest.mark.parametrize("first,last", [
-    ("benzene-opt-ene.out", "benzene-opt-eneQZ.out"),
-    ("o2-opt_orb.out", "benzene-opt-ene.out"),
-    ("benzene-opt-ene.out", "o2-opt_orb.out"),
-])
+@pytest.mark.parametrize(
+    "first,last",
+    [
+        ("benzene-opt-ene.out", "benzene-opt-eneQZ.out"),
+        ("o2-opt_orb.out", "benzene-opt-ene.out"),
+        ("benzene-opt-ene.out", "o2-opt_orb.out"),
+    ],
+)
 def test_final_job_matches_loading_it_alone(first, last):
     combined, final = OrcaParser(), OrcaParser()
     combined.load_from_memory(output(first) + "\n" + output(last))
@@ -36,8 +42,10 @@ def test_final_job_matches_loading_it_alone(first, last):
 def test_latest_equal_sized_basis_parameters():
     parser = OrcaParser()
     parser.data.update(atoms=["H"], coords=[[0, 0, 0]])
+
     def basis(exponent):
         return f"BASIS SET IN INPUT FORMAT\n--------------------\nNewGTO H\nS 1\n1 {exponent} 1.0\nend;\n"
+
     parser.lines = (basis(1.0) + basis(2.0)).splitlines()
     parser.parse_basis_set()
     assert parser.data["basis_set_shells"][0]["exps"] == [2.0]
@@ -45,7 +53,9 @@ def test_latest_equal_sized_basis_parameters():
 
 def test_final_basis_and_coefficients_have_matching_size():
     parser = OrcaParser()
-    parser.load_from_memory(output("benzene-opt-ene.out") + "\n" + output("benzene-opt-eneQZ.out"))
+    parser.load_from_memory(
+        output("benzene-opt-ene.out") + "\n" + output("benzene-opt-eneQZ.out")
+    )
     size = sum(2 * shell["l"] + 1 for shell in parser.data["basis_set_shells"])
     assert size == 522
     assert all(len(mo["coeffs"]) == size for mo in parser.data["mo_coeffs"].values())

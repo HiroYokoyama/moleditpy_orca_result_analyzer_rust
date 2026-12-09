@@ -1,8 +1,8 @@
 # Python版との同期範囲
 
-同期元: [ORCA Result Analyzer 5.0.6](https://github.com/HiroYokoyama/moleditpy_orca_result_analyzer_plugin/tree/5a991e87847391f883e5668299424195dd1bef96)
+同期元: [ORCA Result Analyzer 5.4.1](https://github.com/HiroYokoyama/moleditpy_orca_result_analyzer_plugin/tree/d031d2b3f5b5284e9a57be9e766f2f1707f12318)
 
-コミット: `5a991e87847391f883e5668299424195dd1bef96`。
+コミット: `d031d2b3f5b5284e9a57be9e766f2f1707f12318`。
 「同一」は改行コードと `orca_result_analyzer` → `orca_result_analyzer_rust`
 のパッケージ名置換を除いた全文一致を意味します。UIや解析の変更は原則として
 Python版で行い、共通ファイルをコピーして維持します。
@@ -11,10 +11,12 @@ Python版で行い、共通ファイルをコピーして維持します。
 
 | ファイル（orca_result_analyzer_rust/） | 区分 | 差分・扱い |
 | --- | --- | --- |
+| `__main__.py` | 同一 | パッケージ名の置換を除き全文一致（`python -m` でCLIを起動）。 |
 | `__init__.py` | 変更あり | メタデータの対応Python範囲のみ `<3.14`。GUI・登録処理は同一。 |
 | `_qt_callbacks.py` | 同一 | QObject SlotによるGUIスレッドへの配送。 |
 | `bond_analysis.py` | 同一 | パッケージ名の置換を除き全文一致。 |
 | `charge_analysis.py` | 同一 | パッケージ名の置換を除き全文一致。 |
+| `cli.py` | 同一 | パッケージ名の置換を除き全文一致。解析はRust版の `OrcaParser` を使用。 |
 | `dipole_analysis.py` | 同一 | パッケージ名の置換を除き全文一致。 |
 | `energy_analysis.py` | 同一 | パッケージ名の置換を除き全文一致。 |
 | `energy_diag.py` | 同一 | パッケージ名の置換を除き全文一致。 |
@@ -34,7 +36,7 @@ Python版で行い、共通ファイルをコピーして維持します。
 | `nmr_export.py` | 同一 | パッケージ名の置換を除き全文一致。 |
 | `nmr_merge.py` | 同一 | パッケージ名の置換を除き全文一致。 |
 | `nmr_plot.py` | 同一 | パッケージ名の置換を除き全文一致。 |
-| `parser.py` | 変更あり | Rust一括解析を呼ぶラッパー。共通mixinの補助APIとNBO・スピン解析を使用。 |
+| `parser.py` | 変更あり | Rust一括解析を呼ぶラッパー。複数ジョブの分割・`jobs` 要約はPython版と同じコード。共通mixinの補助APIとNBO・スピン解析を使用。 |
 | `parser_electronic.py` | 同一 | パッケージ名の置換を除き全文一致。 |
 | `parser_properties.py` | 同一 | パッケージ名の置換を除き全文一致。 |
 | `parser_spectra.py` | 同一 | パッケージ名の置換を除き全文一致。 |
@@ -52,14 +54,14 @@ Python版で行い、共通ファイルをコピーして維持します。
 
 ## Rust用ラッパーで維持する差分
 
-- `parser.py`: 一括解析は `orca_parser_rs`。入力の最終ジョブ切り出し、状態リセット、
-  共通mixinによるNBO・スピン解析、進捗・キャンセルの互換APIを維持します。
+- `parser.py`: 一括解析は `orca_parser_rs`。複数ジョブの分割（`job_data`・`data["jobs"]`、`job_summary`）、状態リセット、
+  共通mixinによるNBO（軌道・混成・摂動・Lewis合計・人口・電子配置・NAO・結合の曲がり）・スピン解析、進捗・キャンセルの互換APIを維持します。
   ネイティブ解析の実行中は中断せず、前後と互換処理の境界でキャンセルを確認します。
 - `mo_engine.py`: `BasisSetEngine` の数値評価は `orca_mo_rs`。
   `CubeWriter`、`CalcWorker`、`read_generation_settings`、`UnsupportedBasisError`
   はPython版からコピーします。`shells`・`start_idx` と正規化ヘルパーも公開API互換のため
   維持し、実際の格子評価はRustで検証します。
-- `__init__.py`: 機能バージョンはPython版と同じ5.0.2です。現行PyO3ツールチェーンに
+- `__init__.py`: 機能バージョンはPython版と同じ5.4.1です。現行PyO3ツールチェーンに
   合わせ、Rust版の対応Python範囲は3.9–3.13です。
 
 ## README用画像
@@ -67,19 +69,23 @@ Python版で行い、共通ファイルをコピーして維持します。
 `img/` の画像も同期元からコピーし、同名ファイルを含めてバイト単位で一致させます。
 
 - `img/charge.png`
+- `img/freq.gif`
 - `img/conv_threshold.png`
 - `img/freq.png`
 - `img/main.png`
+- `img/mo.gif`
 - `img/mo.png`
 - `img/mo_compare.png`
 - `img/nmr.png`
+- `img/opt.gif`
 - `img/opt.png`
+- `img/tddft.png`
 
 ## テストとデータ
 
-Python版の全76テストモジュールをコピーしています。
+Python版の全83テストモジュールをコピーしています。
 全テストコードはパッケージ名の置換以外は同一です。補助Pythonファイルとサンプル出力・
-cube・NOTICEを含む全104ファイルを保持し、Rust固有のテストも追加で残します。
+cube・NOTICEを含む全112ファイルを保持し、Rust固有のテストも追加で残します。
 `tests/README.md` は同期元の説明、`tests/TESTS.md` はRust版の実行方法です。
 
 Python版のテストを弱めたり、Rust版に合わない数値検証を削除したりせず、互換APIと
@@ -90,9 +96,12 @@ Python版のテストを弱めたり、Rust版に合わない数値検証を削�
 - `crates/orca_parser_rs/src/parser.rs`: MO係数の連結した数値、最終MO/基底ブロック、
   UHFのスピン、IR遷移双極子微分、TDDFTの単位・最終一重項、最終NMR/振動ブロック、
   科学表記、SCFスキャン番号、未完了サイクルのエネルギー、CHELPG/RESP見出しを同期。
+  5.4.1: ゴースト原子（`atom_ghost`、A.U.座標の核電荷0）、NMRの `ghost` とNICS点（`nics`）、
+  TDDFT状態の多重度キー（`mult`、三重項を保持、スピン変化行の除外、同エネルギーは出現順）、
+  NBO表の連結ラベル（`Cl101` など）、未知の `scan_coord`/`dist` を出力しない点を同期。
 - `crates/orca_mo_rs/src/mo_engine.rs`: 数値計算の実装を維持。共有の球面調和関数・
   正規化・直交性・節の角度・実MO cube比較テストを適用します。
-- Rust crateとプラグインのバージョンは今回5.0.6に揃えています。
+- Rust crateとプラグインのバージョンは今回5.4.1に揃えています。
 
 ## 同期チェック
 

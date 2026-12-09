@@ -16,7 +16,7 @@ import unittest
 from unittest.mock import MagicMock, patch
 
 sys.path.insert(0, os.path.dirname(__file__))
-import gui_harness  # noqa: E402
+import gui_harness
 
 M = gui_harness.load_isolated("mo_analysis")
 
@@ -34,6 +34,7 @@ class _MOCase(unittest.TestCase):
         def connect_double(signal, callback, owner=None, signature=(), cleanup=()):
             signal.connect(callback)
             return callback
+
         callbacks = patch.object(M, "connect_queued", connect_double)
         callbacks.start()
         self.addCleanup(callbacks.stop)
@@ -133,12 +134,12 @@ class TestVisualiseGating(_MOCase):
         self.assertEqual(self.dlg.btn_vis.toolTip(), "")
 
     def test_no_selection_disables_visualisation(self):
-        self.dlg.tree.selectedItems = lambda: []
+        self.dlg.tree.selectedItems = list
         self.dlg.on_selection_changed()
         self.assertFalse(self.dlg.btn_vis.isEnabled())
 
     def test_no_selection_does_not_show_the_hint(self):
-        self.dlg.tree.selectedItems = lambda: []
+        self.dlg.tree.selectedItems = list
         self.dlg.on_selection_changed()
         self.assertFalse(self.dlg.lbl_warning.isVisible())
 
@@ -169,7 +170,7 @@ class TestGenerationQueue(_MOCase):
         gen.assert_called_once_with("0")
 
     def test_visualising_nothing_queues_nothing(self):
-        self.dlg.tree.selectedItems = lambda: []
+        self.dlg.tree.selectedItems = list
         with patch.object(self.dlg, "_generate_single_mo") as gen:
             self.dlg.visualize_selected_mos()
         gen.assert_not_called()
@@ -365,7 +366,7 @@ class TestTreeContextMenu(_RegenCase):
         return created, _Menu
 
     def test_no_menu_without_a_selection(self):
-        self.dlg.tree.selectedItems = lambda: []
+        self.dlg.tree.selectedItems = list
         created, menu_cls = self._menu()
         with patch.object(M, "QMenu", menu_cls):
             self.dlg.show_tree_context_menu(MagicMock())
@@ -461,9 +462,10 @@ class TestGenerationBusyGuard(_RegenCase):
     def test_visualise_is_refused_while_a_worker_runs(self):
         self.dlg.worker = _Running()
         self._select(1)
-        with patch.object(M, "notify") as note, patch.object(
-            self.dlg, "_generate_single_mo"
-        ) as gen:
+        with (
+            patch.object(M, "notify") as note,
+            patch.object(self.dlg, "_generate_single_mo") as gen,
+        ):
             self.dlg.visualize_selected_mos()
         gen.assert_not_called()
         self.assertIn("already in progress", note.call_args[0][1])
@@ -514,9 +516,10 @@ class TestCancelGeneration(_RegenCase):
         with patch.object(M, "QProgressDialog"):
             self.dlg._generate_single_mo("1")
         on_finished = self.worker.return_value.finished_sig.connect.call_args[0][0]
-        with patch.object(M.QMessageBox, "warning") as warn, patch.object(
-            self.dlg, "process_generation_queue"
-        ) as nxt:
+        with (
+            patch.object(M.QMessageBox, "warning") as warn,
+            patch.object(self.dlg, "process_generation_queue") as nxt,
+        ):
             on_finished(success, message)
         return warn, nxt
 

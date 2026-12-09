@@ -10,6 +10,7 @@ from PySide6.QtWidgets import (
     QLabel,
     QPushButton,
     QCheckBox,
+    QComboBox,
     QDoubleSpinBox,
     QColorDialog,
     QSpinBox,
@@ -19,6 +20,91 @@ from PySide6.QtGui import QColor
 from .settings import load_section, save_section
 import logging
 
+#: Points the arrow can be anchored to, as (key, label).
+ANCHORS = (
+    ("centroid", "Geometric centroid"),
+    ("mass", "Center of mass"),
+    ("charge", "Center of nuclear charge"),
+    ("origin", "Coordinate origin"),
+)
+#: Which part of the arrow sits on the anchor, as (key, label).
+PLACEMENTS = (
+    ("center", "Arrow centered on anchor"),
+    ("tail", "Tail at anchor"),
+    ("head", "Head at anchor"),
+)
+DEFAULT_ANCHOR = "centroid"
+DEFAULT_PLACEMENT = "center"
+
+
+def _element_weights(atoms, kind):
+    """Atomic masses (kind "mass") or numbers ("charge") for ``atoms``."""
+    from rdkit.Chem import GetPeriodicTable
+
+    table = GetPeriodicTable()
+    weights = []
+    for atom in atoms:
+        symbol = str(atom).strip()
+        symbol = symbol[:1].upper() + symbol[1:].lower()
+        if kind == "mass":
+            weights.append(float(table.GetAtomicWeight(symbol)))
+        else:
+            weights.append(float(table.GetAtomicNumber(symbol)))
+    return np.array(weights)
+
+
+def anchor_point(mode, atoms, coords, weights=_element_weights):
+    """The point the arrow is placed relative to, in Angstrom."""
+    if mode == "origin" or not coords:
+        return np.zeros(3)
+    xyz = np.asarray(coords, dtype=float)
+    if mode in ("mass", "charge") and len(atoms) == len(xyz):
+        try:
+            w = weights(atoms, mode)
+            if w.sum() > 0:
+                return (w[:, None] * xyz).sum(axis=0) / w.sum()
+        except (ImportError, RuntimeError, ValueError, KeyError, TypeError) as e:
+            logging.warning(
+                "Dipole: weighting %d atoms for the %s anchor failed, "
+                "using the geometric centroid: %s",
+                len(atoms),
+                mode,
+                e,
+            )
+    return xyz.mean(axis=0)
+
+
+def arrow_placement(vector, anchor, placement, scale, flip):
+    """(start, unit direction, length) of the arrow, or None for no dipole."""
+    vec = np.asarray(vector, dtype=float)
+    mag = np.linalg.norm(vec)
+    if mag < 1e-6:
+        return None
+    direction = vec / mag
+    if flip:
+        direction = -direction
+    length = mag * scale
+    anchor = np.asarray(anchor, dtype=float)
+    if placement == "tail":
+        start = anchor
+    elif placement == "head":
+        start = anchor - direction * length
+    else:
+        start = anchor - direction * (length / 2.0)
+    return start, direction, length
+
+
+def arrow_proportions(length, width):
+    """pyvista.Arrow fractions for a shaft ``width`` Angstrom thick."""
+    shaft = width / 2.0
+    tip_radius = shaft * 2.2
+    tip_length = min(0.35 * length, tip_radius * 2.5)
+    return {
+        "shaft_radius": min(shaft / length, 0.3),
+        "tip_radius": min(tip_radius / length, 0.6),
+        "tip_length": tip_length / length,
+    }
+
 
 class DipoleDialog(QDialog):
     """Dialog showing the dipole magnitude/vector with a 3D arrow overlay."""
@@ -26,7 +112,7 @@ class DipoleDialog(QDialog):
     def __init__(self, parent_dlg, dipole_data):
         super().__init__(parent_dlg)
         self.setWindowTitle("Dipole Moment")
-        self.resize(350, 300)
+        self.resize(380, 360)
         self.parent_dlg = parent_dlg
         self.dipole_data = dipole_data
         self.arrow_actor = None
@@ -71,10 +157,37 @@ class DipoleDialog(QDialog):
         self.chk_show.stateChanged.connect(self.update_view)
         view_layout.addWidget(self.chk_show)
 
-        self.chk_reverse = QCheckBox("Reverse Vector")
-        self.chk_reverse.setChecked(True)
+        self.chk_reverse = QCheckBox("Reverse vector (+ → −)")
+        self.chk_reverse.setChecked(False)
+        self.chk_reverse.setToolTip(
+            "The program prints the dipole pointing from negative to positive "
+            "charge (physics convention). Flip it to draw the chemistry "
+            "convention, pointing toward the negative end."
+        )
         self.chk_reverse.stateChanged.connect(self.update_view)
         view_layout.addWidget(self.chk_reverse)
+
+        anchor_row = QHBoxLayout()
+        anchor_row.addWidget(QLabel("Anchor:"))
+        self.combo_anchor = QComboBox()
+        for key, label in ANCHORS:
+            self.combo_anchor.addItem(label, key)
+        self.combo_anchor.setToolTip(
+            "The point the arrow is placed relative to. For a charged molecule "
+            "the dipole itself depends on the origin it was computed about."
+        )
+        self.combo_anchor.currentIndexChanged.connect(self.update_view)
+        anchor_row.addWidget(self.combo_anchor, 1)
+        view_layout.addLayout(anchor_row)
+
+        place_row = QHBoxLayout()
+        place_row.addWidget(QLabel("Position:"))
+        self.combo_place = QComboBox()
+        for key, label in PLACEMENTS:
+            self.combo_place.addItem(label, key)
+        self.combo_place.currentIndexChanged.connect(self.update_view)
+        place_row.addWidget(self.combo_place, 1)
+        view_layout.addLayout(place_row)
 
         # Scale and Resolution in one row
         res_row = QHBoxLayout()
@@ -83,8 +196,21 @@ class DipoleDialog(QDialog):
         self.spin_scale.setRange(0.1, 10.0)
         self.spin_scale.setSingleStep(0.1)
         self.spin_scale.setValue(2.0)
+        self.spin_scale.setSuffix(" Å/D")
         self.spin_scale.valueChanged.connect(self.update_view)
         res_row.addWidget(self.spin_scale)
+
+        res_row.addWidget(QLabel(" Width:"))
+        self.spin_width = QDoubleSpinBox()
+        self.spin_width.setRange(0.02, 1.0)
+        self.spin_width.setSingleStep(0.02)
+        self.spin_width.setValue(0.2)
+        self.spin_width.setSuffix(" Å")
+        self.spin_width.setToolTip(
+            "Shaft thickness. It stays the same however long the arrow is."
+        )
+        self.spin_width.valueChanged.connect(self.update_view)
+        res_row.addWidget(self.spin_width)
 
         res_row.addWidget(QLabel(" Res:"))
         self.spin_res = QSpinBox()
@@ -130,6 +256,13 @@ class DipoleDialog(QDialog):
 
         self.load_settings()
 
+    @staticmethod
+    def _select(combo, key):
+        for i in range(combo.count()):
+            if combo.itemData(i) == key:
+                combo.setCurrentIndex(i)
+                return
+
     def update_view(self):
         """Redraw the dipole arrow in 3D from the current settings, or hide it."""
         # Clear old
@@ -149,39 +282,33 @@ class DipoleDialog(QDialog):
 
         try:
             mw = self.parent_dlg.mw
-            # Geometric centroid — only the arrow's anchor point. For a neutral
-            # molecule the dipole is origin-independent, so this is cosmetic.
-            coords = self.parent_dlg.parser.data.get("coords", [])
-            if coords:
-                center = np.mean(coords, axis=0)
-            else:
-                center = np.array([0.0, 0.0, 0.0])
-
+            data = self.parent_dlg.parser.data
+            anchor = anchor_point(
+                self.combo_anchor.currentData() or DEFAULT_ANCHOR,
+                data.get("atoms", []),
+                data.get("coords", []),
+            )
             # Debye throughout, so the arrow length matches the number shown.
-            vec = np.array(
+            placed = arrow_placement(
                 self.dipole_data.get(
                     "vector_debye", self.dipole_data.get("vector", [0.0, 0.0, 0.0])
-                )
+                ),
+                anchor,
+                self.combo_place.currentData() or DEFAULT_PLACEMENT,
+                self.spin_scale.value(),
+                self.chk_reverse.isChecked(),
             )
-            mag = np.linalg.norm(vec)
-
-            if mag < 1e-6:
+            if placed is None:
                 return
+            start, direction, length = placed
 
-            direction = vec / mag
-            if self.chk_reverse.isChecked():
-                direction = -direction
-
-            scale = self.spin_scale.value()
-            length = mag * scale
-
-            # Add Arrow using add_mesh and pv.Arrow for robustness
             arrow = pv.Arrow(
-                start=center,
+                start=start,
                 direction=direction,
                 scale=length,
                 shaft_resolution=self.arrow_res,
                 tip_resolution=self.arrow_res,
+                **arrow_proportions(length, self.spin_width.value()),
             )
             self.arrow_actor = mw.plotter.add_mesh(
                 arrow,
@@ -234,7 +361,7 @@ class DipoleDialog(QDialog):
         event.accept()
 
     def load_settings(self):
-        """Restore the arrow resolution, color, opacity and toggle state."""
+        """Restore the arrow's appearance, placement and toggle state."""
         if os.path.exists(self.settings_file):
             settings = load_section(self.settings_file, "dipole_settings")
             try:
@@ -250,24 +377,35 @@ class DipoleDialog(QDialog):
                 if "alpha" in settings:
                     self.spin_alpha.setValue(float(settings["alpha"]))
 
+                if "width" in settings:
+                    self.spin_width.setValue(float(settings["width"]))
+
                 if "show" in settings:
                     self.chk_show.setChecked(bool(settings["show"]))
 
                 if "reverse" in settings:
                     self.chk_reverse.setChecked(bool(settings["reverse"]))
 
+                if "anchor" in settings:
+                    self._select(self.combo_anchor, settings["anchor"])
+
+                if "placement" in settings:
+                    self._select(self.combo_place, settings["placement"])
+
             except (TypeError, ValueError) as e:
                 logging.warning("Error loading dipole settings: %s", e)
 
     def save_settings(self):
-        """Persist the arrow resolution, color, opacity and toggle state."""
+        """Persist the arrow's appearance, placement and toggle state."""
         dipole_settings = {
-            # "scale": self.spin_scale.value(),
             "res": self.spin_res.value(),
             "color": self.arrow_color,
             "alpha": self.spin_alpha.value(),
+            "width": self.spin_width.value(),
             "show": self.chk_show.isChecked(),
             "reverse": self.chk_reverse.isChecked(),
+            "anchor": self.combo_anchor.currentData() or DEFAULT_ANCHOR,
+            "placement": self.combo_place.currentData() or DEFAULT_PLACEMENT,
         }
 
         save_section(self.settings_file, "dipole_settings", dipole_settings)
