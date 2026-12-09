@@ -25,7 +25,7 @@ Rust engine local.
 **Version:** `orca_result_analyzer_rust/__init__.py` `PLUGIN_VERSION` mirrors the
 Python plugin's version (same functionality → same number). The
 `pyproject.toml` / `Cargo.toml` versions are the build-artifact versions and are
-aligned with the plugin version at 5.0.6. Keep both crate manifests, Cargo.lock
+aligned with the plugin version at 5.4.1. Keep both crate manifests, Cargo.lock
 and the project version consistent when releasing.
 The supported native wheel range is Python 3.9–3.13.
 NBO/spin sections and helper APIs use shared Python mixins; bulk parsing and MO
@@ -58,8 +58,10 @@ with both and diff the dicts key by key — that is how the missing
 `mayer_bond_orders` / `termination_status` / `dispersion` /
 `energy_components` blocks and the truncated SCF traces were found, none of
 which any test was asserting. Known-benign differences: `all_steps` (Rust
-populates it for optimisations), and the tie-break order of degenerate TD-DFT
-states and scan-step sub-entries.
+populates it for optimisations) and `neb_trj_file` (Rust reads the NEB
+trajectory name; the shared GUI looks it up with `.get`). As of 5.4.1 every
+other key matches on all `tests/sample_outputs`, including the order of
+degenerate TD-DFT states.
 
 ## Build (required before tests/use)
 
