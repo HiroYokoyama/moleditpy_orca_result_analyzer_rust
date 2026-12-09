@@ -767,8 +767,7 @@ class TDDFTDialog(QDialog):
                     if isinstance(transitions, list):
                         if not transitions:
                             f.write("    (No transition details available)\n")
-                        for trans in transitions:
-                            f.write(f"    {trans}\n")
+                        f.writelines(f"    {trans}\n" for trans in transitions)
                     else:
                         f.write(f"    {transitions}\n")
 

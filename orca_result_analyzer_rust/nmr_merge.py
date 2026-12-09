@@ -181,7 +181,9 @@ class _NMRMergeMixin:
             return True
         except (OSError, TypeError, ValueError) as e:
             logging.warning("Error saving merged peaks: %s", e)
-            QMessageBox.warning(self, "Save Failed", f"Could not save merged peaks:\n{e}")
+            QMessageBox.warning(
+                self, "Save Failed", f"Could not save merged peaks:\n{e}"
+            )
             return False
 
     def load_merged_peaks(self):

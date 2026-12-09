@@ -173,6 +173,7 @@ class _StructureParsingMixin:
 
     def parse_basic(self):
         """Parse basic info: SCF Energy, Convergence, Geometry."""
+        nuclear_charges = []
         for i, line in enumerate(self.lines):
             if "Program Version" in line:
                 try:
@@ -259,7 +260,28 @@ class _StructureParsingMixin:
                         self.data["atoms"].append(xyz[0])
                         self.data["coords"].append(xyz[1])
                     curr += 1
+
+            if "CARTESIAN COORDINATES (A.U.)" in uu:
+                nuclear_charges = self._read_nuclear_charges(i + 3)
+        atoms = self.data["atoms"]
+        if len(nuclear_charges) == len(atoms):
+            self.data["atom_ghost"] = [za == 0.0 for za in nuclear_charges]
+        else:
+            self.data["atom_ghost"] = [False] * len(atoms)
         self.parse_termination_status()
+
+    def _read_nuclear_charges(self, start):
+        """ZA column of an A.U. coordinate table; ghost atoms carry no charge."""
+        charges = []
+        for line in self.lines[start:]:
+            parts = line.split()
+            if len(parts) < 8 or not parts[0].isdigit():
+                break
+            try:
+                charges.append(float(parts[2]))
+            except ValueError:
+                break
+        return charges
 
     def parse_termination_status(self):
         """Parse the termination status from the bottom of the file."""

@@ -211,10 +211,8 @@ class EnergyDiagramDialog(QDialog):
                 new_span = span * zoom_factor
 
                 # Bounds check (Prevent infinite zoom in/out)
-                if new_span < 0.1:
-                    new_span = 0.1
-                if new_span > 2000.0:
-                    new_span = 2000.0
+                new_span = max(new_span, 0.1)
+                new_span = min(new_span, 2000.0)
 
                 self.current_min = center - new_span / 2
                 self.current_max = center + new_span / 2
@@ -494,10 +492,8 @@ class EnergyDiagramDialog(QDialog):
             factor = 1.0 + (delta_y * 0.01)
 
             # Bounds check
-            if factor < 0.1:
-                factor = 0.1
-            if factor > 10.0:
-                factor = 10.0
+            factor = max(factor, 0.1)
+            factor = min(factor, 10.0)
 
             span = self.current_max - self.current_min
             center = (self.current_min + self.current_max) / 2

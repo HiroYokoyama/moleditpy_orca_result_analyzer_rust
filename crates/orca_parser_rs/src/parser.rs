@@ -54,6 +54,10 @@ static RE_TARGET_STATE: Lazy<Regex> = Lazy::new(|| Regex::new(r"^(\d+)").unwrap(
 static RE_CYCLE: Lazy<Regex> = Lazy::new(|| Regex::new(r"(?i)CYCLE\s+(\d+)").unwrap());
 static RE_SCAN_STEP: Lazy<Regex> = Lazy::new(|| Regex::new(r"(?i)STEP\s+(\d+)").unwrap());
 static RE_TEMP: Lazy<Regex> = Lazy::new(|| Regex::new(r"(\d+\.\d+)\s*K").unwrap());
+static RE_STATE_MULT: Lazy<Regex> = Lazy::new(|| Regex::new(r"\bMULT\s+(\d+)").unwrap());
+static RE_STATE_SPIN: Lazy<Regex> = Lazy::new(|| Regex::new(r"^\d+-(\d+)").unwrap());
+static RE_FUSED_LABEL: Lazy<Regex> =
+    Lazy::new(|| Regex::new(r"^\s*([A-Z][a-z]?)(\d+)(\s)").unwrap());
 static RE_MERGED_ATOM: Lazy<Regex> = Lazy::new(|| Regex::new(r"^(\d+)([A-Za-z]+)$").unwrap());
 static RE_NEB_TRJ: Lazy<Regex> =
     Lazy::new(|| Regex::new(r"(?i)Current trajectory will be written to\s*\.+\s*(.+)").unwrap());
@@ -152,6 +156,9 @@ struct ParsedData {
     tddft: Vec<TddftState>,
     nmr_shielding: Vec<NmrShielding>,
     nmr_couplings: Vec<NmrCoupling>,
+    /// Parallel to `atoms`: true for ghost atoms (zero nuclear charge).
+    atom_ghost: Vec<bool>,
+    nics: Vec<NicsPoint>,
     thermal: HashMap<String, f64>,
     scan_steps: Vec<ScanStep>,
     all_gradients: Vec<GradientBlock>,
@@ -245,6 +252,7 @@ struct Dipole {
 #[derive(Default, Clone)]
 struct TddftState {
     state: i32,
+    mult: i32,
     energy_ev: f64,
     energy_nm: f64,
     energy_cm: f64,
@@ -262,6 +270,14 @@ struct NmrShielding {
     atom_idx: i32,
     atom_sym: String,
     shielding: f64,
+    ghost: bool,
+}
+
+#[derive(Default, Clone)]
+struct NicsPoint {
+    atom_idx: i32,
+    nics: f64,
+    coords: Option<[f64; 3]>,
 }
 
 #[derive(Default, Clone)]
@@ -389,6 +405,7 @@ impl<'a> OrcaRustParser<'a> {
     // parse_basic
     // -----------------------------------------------------------------------
     fn parse_basic(&self, data: &mut ParsedData) {
+        let mut nuclear_charges: Vec<f64> = Vec::new();
         for (i, &line) in self.lines.iter().enumerate() {
             if line.contains("Program Version") {
                 if let Some(v) = line.split("Version").nth(1) {
@@ -466,7 +483,31 @@ impl<'a> OrcaRustParser<'a> {
                     curr += 1;
                 }
             }
+            if uu.contains("CARTESIAN COORDINATES (A.U.)") {
+                nuclear_charges = self.read_nuclear_charges(i + 3);
+            }
         }
+        data.atom_ghost = if nuclear_charges.len() == data.atoms.len() {
+            nuclear_charges.iter().map(|&za| za == 0.0).collect()
+        } else {
+            vec![false; data.atoms.len()]
+        };
+    }
+
+    /// ZA column of an A.U. coordinate table; ghost atoms carry no charge.
+    fn read_nuclear_charges(&self, start: usize) -> Vec<f64> {
+        let mut charges = Vec::new();
+        for k in start..self.len() {
+            let parts: Vec<&str> = self.get(k).split_whitespace().collect();
+            if parts.len() < 8 || !parts[0].chars().all(|c| c.is_ascii_digit()) {
+                break;
+            }
+            match parse_f64(parts[2]) {
+                Some(za) => charges.push(za),
+                None => break,
+            }
+        }
+        charges
     }
 
     // -----------------------------------------------------------------------
@@ -1714,7 +1755,8 @@ impl<'a> OrcaRustParser<'a> {
                         curr += 1;
                         continue;
                     }
-                    let parts: Vec<&str> = line.split_whitespace().collect();
+                    let owned = split_atom_label(line);
+                    let parts: Vec<&str> = owned.iter().map(|p| p.as_str()).collect();
                     if parts.len() >= 7 {
                         if let (Some(idx), Some(chg), Some(core), Some(val), Some(ryd), Some(tot)) = (
                             parse_i32(parts[1]),
@@ -1764,7 +1806,8 @@ impl<'a> OrcaRustParser<'a> {
                         curr += 1;
                         continue;
                     }
-                    let parts: Vec<&str> = line.split_whitespace().collect();
+                    let owned = split_atom_label(line);
+                    let parts: Vec<&str> = owned.iter().map(|p| p.as_str()).collect();
                     if parts.len() >= 3 {
                         if let (Some(idx), Some(chg)) = (parse_i32(parts[1]), parse_f64(parts[2])) {
                             nbo_charges.push(ChargeEntry {
@@ -2074,7 +2117,7 @@ impl<'a> OrcaRustParser<'a> {
     // parse_tddft
     // -----------------------------------------------------------------------
     fn parse_tddft(&self, data: &mut ParsedData) {
-        let mut states_dict: HashMap<i32, TddftState> = HashMap::new();
+        let mut states_dict = StateTable::default();
 
         // Pass 1: Detailed excited state blocks
         let header_re =
@@ -2087,15 +2130,23 @@ impl<'a> OrcaRustParser<'a> {
             .map(|(i, _)| i)
             .last()
             .unwrap_or(0);
-        let mut in_triplets = false;
+        // Triplets restart at STATE 1 before ORCA 6, so states are keyed by
+        // multiplicity too (as in the Python parser).
+        let ground_mult = if data.mult != 0 { data.mult } else { 1 };
+        let mut block_mult = ground_mult;
+        let mut current_mult = ground_mult;
         let mut current_state_id: i32 = -1;
         for &line in &self.lines[run_start..] {
-            if header_re.is_match(line.trim()) {
-                in_triplets = line.contains("TRIPLETS");
+            let line_strip = line.trim();
+            if header_re.is_match(line_strip) {
+                block_mult = if line_strip.contains("TRIPLETS") {
+                    3
+                } else if line_strip.contains("SINGLETS") {
+                    1
+                } else {
+                    ground_mult
+                };
                 current_state_id = -1;
-                continue;
-            }
-            if in_triplets {
                 continue;
             }
             let line_upper = line.to_uppercase();
@@ -2103,7 +2154,11 @@ impl<'a> OrcaRustParser<'a> {
             if let Some(cap) = RE_STATE_HEADER.captures(&line_upper) {
                 if let Some(id) = parse_i32(&cap[1]) {
                     current_state_id = id;
-                    let entry = get_or_insert_state(&mut states_dict, id);
+                    current_mult = RE_STATE_MULT
+                        .captures(&line_upper)
+                        .and_then(|m| parse_i32(&m[1]))
+                        .unwrap_or(block_mult);
+                    let entry = states_dict.get(id, current_mult);
                     if let Some(cap) = RE_ENERGY_EV.captures(line) {
                         entry.energy_ev = parse_f64(&cap[1]).unwrap_or(0.0);
                     }
@@ -2124,7 +2179,7 @@ impl<'a> OrcaRustParser<'a> {
                             let trans_desc = parts[0].trim();
                             let coeff = parts[1].trim();
                             let t_str = format!("{} (coeff: {})", trans_desc, coeff);
-                            let entry = get_or_insert_state(&mut states_dict, current_state_id);
+                            let entry = states_dict.get(current_state_id, current_mult);
                             if !entry.transitions.contains(&t_str) {
                                 entry.transitions.push(t_str);
                             }
@@ -2135,7 +2190,7 @@ impl<'a> OrcaRustParser<'a> {
         }
 
         // Pass 2: Summary tables
-        let parse_summary_table = |states: &mut HashMap<i32, TddftState>,
+        let parse_summary_table = |states: &mut StateTable,
                                    lines: &[&str],
                                    start_idx: usize,
                                    data_key: &str| {
@@ -2186,81 +2241,97 @@ impl<'a> OrcaRustParser<'a> {
                     }
                 }
                 let parts: Vec<&str> = line.split_whitespace().collect();
-                if !parts.is_empty() && parts[0].parse::<i32>().is_ok() {
+                let is_digit = |s: &str| !s.is_empty() && s.chars().all(|c| c.is_ascii_digit());
+                if (!parts.is_empty() && is_digit(parts[0])) || parts.contains(&"->") {
                     data_parsing_started = true;
                 }
 
+                fn set_strength(entry: &mut TddftState, data_key: &str, strength: f64) {
+                    match data_key {
+                        "osc_len" => entry.osc_len = strength,
+                        "osc" => entry.osc = strength,
+                        "osc_vel" => entry.osc_vel = strength,
+                        "rot_len" => entry.rot_len = strength,
+                        "rotatory_strength" => entry.rotatory_strength = strength,
+                        "rot_vel" => entry.rot_vel = strength,
+                        _ => {}
+                    }
+                }
+
                 if parts.contains(&"->") {
+                    // Pattern A: "0-1A  ->  1-1A   eV  cm-1  nm  strength ..."
                     if let Some(arrow_idx) = parts.iter().position(|&p| p == "->") {
                         if parts.len() > arrow_idx + 5 {
                             let target = parts[arrow_idx + 1];
-                            if let Some(cap) = RE_TARGET_STATE.captures(target) {
-                                if let Some(s_id) = parse_i32(&cap[1]) {
-                                    let entry = states.entry(s_id).or_insert_with(|| TddftState {
-                                        state: s_id,
-                                        ..Default::default()
-                                    });
-                                    let strength = parse_f64(parts[arrow_idx + 5]).unwrap_or(0.0);
-                                    match data_key {
-                                        "osc_len" => entry.osc_len = strength,
-                                        "osc" => entry.osc = strength,
-                                        "osc_vel" => entry.osc_vel = strength,
-                                        "rot_len" => entry.rot_len = strength,
-                                        "rotatory_strength" => entry.rotatory_strength = strength,
-                                        "rot_vel" => entry.rot_vel = strength,
-                                        _ => {}
-                                    }
+                            // Python's parts[arrow_idx - 1] wraps to the last token.
+                            let source = if arrow_idx > 0 {
+                                parts[arrow_idx - 1]
+                            } else {
+                                parts[parts.len() - 1]
+                            };
+                            let src = RE_STATE_SPIN.captures(source);
+                            let dst = RE_STATE_SPIN.captures(target);
+                            // "0-1A -> 1-3A" is a spin-forbidden triplet whose
+                            // number clashes with singlet 1; skip spin changes.
+                            let spin_change = match (&src, &dst) {
+                                (Some(a), Some(b)) => a[1] != b[1],
+                                _ => false,
+                            };
+                            let s_id = if spin_change {
+                                None
+                            } else {
+                                RE_TARGET_STATE.captures(target).and_then(|c| parse_i32(&c[1]))
+                            };
+                            if let Some(s_id) = s_id {
+                                let mult = dst
+                                    .as_ref()
+                                    .and_then(|c| parse_i32(&c[1]))
+                                    .unwrap_or(ground_mult);
+                                let entry = states.get(s_id, mult);
+                                if let Some(strength) = parse_f64(parts[arrow_idx + 5]) {
+                                    set_strength(entry, data_key, strength);
                                     if let Some(ev) = parse_f64(parts[arrow_idx + 2]) {
-                                        if entry.energy_ev == 0.0 {
-                                            entry.energy_ev = ev;
-                                        }
+                                        entry.energy_ev = ev;
                                     }
                                     if let Some(cm) = parse_f64(parts[arrow_idx + 3]) {
-                                        if entry.energy_cm == 0.0 {
-                                            entry.energy_cm = cm;
-                                        }
+                                        entry.energy_cm = cm;
                                     }
                                     if let Some(nm) = parse_f64(parts[arrow_idx + 4]) {
-                                        if entry.energy_nm == 0.0 {
-                                            entry.energy_nm = nm;
-                                        }
+                                        entry.energy_nm = nm;
                                     }
                                 }
                             }
                         }
                     }
-                } else if parts.len() >= 4 && parts[0].parse::<i32>().is_ok() {
+                } else if parts.len() >= 4 && is_digit(parts[0]) {
+                    // Pattern B: "State  Energy  Wavelength  Value ..."
                     if let Some(s_id) = parse_i32(parts[0]) {
-                        let entry = states.entry(s_id).or_insert_with(|| TddftState {
-                            state: s_id,
-                            ..Default::default()
-                        });
-                        let strength = parse_f64(parts[3]).unwrap_or(0.0);
-                        match data_key {
-                            "osc_len" => entry.osc_len = strength,
-                            "osc" => entry.osc = strength,
-                            "osc_vel" => entry.osc_vel = strength,
-                            "rot_len" => entry.rot_len = strength,
-                            "rotatory_strength" => entry.rotatory_strength = strength,
-                            "rot_vel" => entry.rot_vel = strength,
-                            _ => {}
-                        }
-                        let col1 = parse_f64(parts[1]).unwrap_or(0.0);
-                        let nm = parse_f64(parts[2]).unwrap_or(0.0);
-                        let as_ev = if nm > 0.0 { 1239.84193 / nm } else { 0.0 };
-                        let as_cm = if nm > 0.0 { 1.0e7 / nm } else { 0.0 };
-                        if nm > 0.0 && (col1 - as_cm).abs() < (col1 - as_ev).abs() {
-                            if entry.energy_cm == 0.0 {
-                                entry.energy_cm = col1;
+                        let entry = states.get(s_id, ground_mult);
+                        if let (Some(strength), Some(col1), Some(nm)) =
+                            (parse_f64(parts[3]), parse_f64(parts[1]), parse_f64(parts[2]))
+                        {
+                            set_strength(entry, data_key, strength);
+                            if entry.energy_nm == 0.0 {
+                                entry.energy_nm = nm;
                             }
-                            if entry.energy_ev == 0.0 {
-                                entry.energy_ev = as_ev;
+                            if nm > 0.1 && col1 > 0.0 {
+                                let as_cm = 1.0e7 / nm;
+                                let as_ev = 1239.84193 / nm;
+                                if (col1 - as_cm).abs() < (col1 - as_ev).abs() {
+                                    if entry.energy_cm == 0.0 {
+                                        entry.energy_cm = col1;
+                                    }
+                                    if entry.energy_ev == 0.0 {
+                                        entry.energy_ev = as_ev;
+                                    }
+                                } else if entry.energy_ev == 0.0 {
+                                    entry.energy_ev = col1;
+                                }
+                            } else if entry.energy_ev == 0.0 {
+                                entry.energy_ev = col1;
                             }
-                        } else if entry.energy_ev == 0.0 {
-                            entry.energy_ev = col1;
-                        }
-                        if entry.energy_nm == 0.0 {
-                            entry.energy_nm = nm;
+                        } else if let Some(strength) = parse_f64(parts[3]) {
+                            set_strength(entry, data_key, strength);
                         }
                     }
                 }
@@ -2289,7 +2360,7 @@ impl<'a> OrcaRustParser<'a> {
         }
 
         // Finalization
-        for item in states_dict.values_mut() {
+        for item in states_dict.states.iter_mut() {
             if item.energy_ev == 0.0 {
                 if item.energy_nm > 0.1 {
                     item.energy_ev = 1239.84193 / item.energy_nm;
@@ -2308,9 +2379,11 @@ impl<'a> OrcaRustParser<'a> {
         }
 
         let mut valid: Vec<TddftState> = states_dict
-            .into_values()
+            .states
+            .into_iter()
             .filter(|s| s.energy_ev > 0.0)
             .collect();
+        // Stable, like Python's list.sort: ties keep first-seen order.
         valid.sort_by(|a, b| a.energy_ev.partial_cmp(&b.energy_ev).unwrap());
         data.tddft = valid;
     }
@@ -2362,10 +2435,24 @@ impl<'a> OrcaRustParser<'a> {
                             atom_idx: idx,
                             atom_sym: parts[1].to_string(),
                             shielding: val,
+                            ghost: false,
                         });
                     }
                 }
                 curr += 1;
+            }
+        }
+
+        data.nics.clear();
+        for entry in &mut data.nmr_shielding {
+            let idx = entry.atom_idx;
+            entry.ghost = idx >= 0 && (idx as usize) < data.atom_ghost.len() && data.atom_ghost[idx as usize];
+            if entry.ghost {
+                data.nics.push(NicsPoint {
+                    atom_idx: idx,
+                    nics: -entry.shielding,
+                    coords: data.coords.get(idx as usize).copied(),
+                });
             }
         }
 
@@ -2775,11 +2862,39 @@ impl<'a> OrcaRustParser<'a> {
 // TDDFT helper — standalone fn avoids closure lifetime issues
 // ---------------------------------------------------------------------------
 
-fn get_or_insert_state(states: &mut HashMap<i32, TddftState>, idx: i32) -> &mut TddftState {
-    states.entry(idx).or_insert_with(move || TddftState {
-        state: idx,
-        ..Default::default()
-    })
+/// TD-DFT states keyed by (multiplicity, number), kept in the order first seen
+/// so ties in energy sort as in the Python parser.
+#[derive(Default)]
+struct StateTable {
+    index: HashMap<(i32, i32), usize>,
+    states: Vec<TddftState>,
+}
+
+impl StateTable {
+    fn get(&mut self, idx: i32, mult: i32) -> &mut TddftState {
+        let pos = match self.index.get(&(mult, idx)) {
+            Some(&p) => p,
+            None => {
+                self.states.push(TddftState {
+                    state: idx,
+                    mult,
+                    ..Default::default()
+                });
+                self.index.insert((mult, idx), self.states.len() - 1);
+                self.states.len() - 1
+            }
+        };
+        &mut self.states[pos]
+    }
+}
+
+/// Split a table row, separating a fused label such as "Cl101" from 100 on.
+fn split_atom_label(line: &str) -> Vec<String> {
+    RE_FUSED_LABEL
+        .replace(line, "$1 $2$3")
+        .split_whitespace()
+        .map(str::to_string)
+        .collect()
 }
 
 // ---------------------------------------------------------------------------
@@ -3100,6 +3215,7 @@ fn to_python<'py>(py: Python<'py>, data: &ParsedData) -> PyResult<Bound<'py, PyD
     for s in &data.tddft {
         let sd = PyDict::new_bound(py);
         sd.set_item("state", s.state)?;
+        sd.set_item("mult", s.mult)?;
         sd.set_item("energy_ev", s.energy_ev)?;
         sd.set_item("energy_nm", s.energy_nm)?;
         sd.set_item("energy_cm", s.energy_cm)?;
@@ -3124,9 +3240,25 @@ fn to_python<'py>(py: Python<'py>, data: &ParsedData) -> PyResult<Bound<'py, PyD
         nd.set_item("atom_idx", ns.atom_idx)?;
         nd.set_item("atom_sym", ns.atom_sym.clone())?;
         nd.set_item("shielding", ns.shielding)?;
+        nd.set_item("ghost", ns.ghost)?;
         nmr_s_list.append(nd)?;
     }
     d.set_item("nmr_shielding", nmr_s_list)?;
+
+    // Ghost atoms and the NICS points they carry
+    d.set_item("atom_ghost", PyList::new_bound(py, &data.atom_ghost))?;
+    let nics_list = PyList::empty_bound(py);
+    for n in &data.nics {
+        let nd = PyDict::new_bound(py);
+        nd.set_item("atom_idx", n.atom_idx)?;
+        nd.set_item("nics", n.nics)?;
+        match n.coords {
+            Some(c) => nd.set_item("coords", PyList::new_bound(py, c))?,
+            None => nd.set_item("coords", py.None())?,
+        }
+        nics_list.append(nd)?;
+    }
+    d.set_item("nics", nics_list)?;
 
     // nmr_couplings
     let nmr_c_list = PyList::empty_bound(py);

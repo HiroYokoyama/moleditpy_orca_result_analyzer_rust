@@ -13,7 +13,7 @@ else:
     qtw = MagicMock()
     sys.modules["PySide6.QtWidgets"] = qtw
 
-if not hasattr(qtw, "QLabel") or "Mock" in type(getattr(qtw, "QLabel")).__name__:
+if not hasattr(qtw, "QLabel") or "Mock" in type(qtw.QLabel).__name__:
 
     class _QLabel:
         def __init__(self, *a, **k):
@@ -40,10 +40,7 @@ if not hasattr(qtw, "QLabel") or "Mock" in type(getattr(qtw, "QLabel")).__name__
 
     qtw.QLabel = _QLabel
 
-if (
-    not hasattr(qtw, "QPushButton")
-    or "Mock" in type(getattr(qtw, "QPushButton")).__name__
-):
+if not hasattr(qtw, "QPushButton") or "Mock" in type(qtw.QPushButton).__name__:
 
     class _QPushButton:
         def __init__(self, *a, **k):
@@ -74,7 +71,7 @@ if (
 
     qtw.QPushButton = _QPushButton
 
-if not hasattr(qtw, "QDialog") or "Mock" in type(getattr(qtw, "QDialog")).__name__:
+if not hasattr(qtw, "QDialog") or "Mock" in type(qtw.QDialog).__name__:
 
     class _QDialog:
         class DialogCode:
@@ -111,10 +108,7 @@ if "PySide6" not in sys.modules:
 if "PySide6.QtCore" not in sys.modules:
     sys.modules["PySide6.QtCore"] = MagicMock()
 qt_core = sys.modules["PySide6.QtCore"]
-if (
-    not hasattr(qt_core, "QObject")
-    or "Mock" in type(getattr(qt_core, "QObject")).__name__
-):
+if not hasattr(qt_core, "QObject") or "Mock" in type(qt_core.QObject).__name__:
 
     class _QObject:
         def __init__(self, *a, **k):
@@ -135,8 +129,8 @@ if "matplotlib.backends.backend_qtagg" not in sys.modules:
 if "pyvista" not in sys.modules:
     sys.modules["pyvista"] = MagicMock()
 
-from orca_result_analyzer_rust.gui import OrcaResultAnalyzerDialog  # noqa: E402
-from orca_result_analyzer_rust.parser import OrcaParser  # noqa: E402
+from orca_result_analyzer_rust.gui import OrcaResultAnalyzerDialog
+from orca_result_analyzer_rust.parser import OrcaParser
 
 
 # Keep patches attached to the module captured by this dialog class. Other
@@ -177,7 +171,6 @@ class TestAboutMenu(unittest.TestCase):
 
     def test_open_file_no_shift(self):
         """Test that open_file calls getOpenFileName when Shift is not pressed."""
-        from unittest.mock import patch
         from orca_result_analyzer_rust.gui import Qt
 
         no_mod = Qt.KeyboardModifier.NoModifier
@@ -191,21 +184,22 @@ class TestAboutMenu(unittest.TestCase):
 
         dlg.open_directory = MagicMock()
 
-        with _patch_gui(
-            "QApplication.keyboardModifiers",
-            return_value=no_mod,
-        ):
-            with _patch_gui(
+        with (
+            _patch_gui(
+                "QApplication.keyboardModifiers",
+                return_value=no_mod,
+            ),
+            _patch_gui(
                 "QFileDialog.getOpenFileName",
                 return_value=("", ""),
-            ) as mock_get:
-                dlg.open_file()
-                mock_get.assert_called_once()
-                dlg.open_directory.assert_not_called()
+            ) as mock_get,
+        ):
+            dlg.open_file()
+            mock_get.assert_called_once()
+            dlg.open_directory.assert_not_called()
 
     def test_open_file_with_shift(self):
         """Test that open_file calls open_directory instead when Shift is pressed."""
-        from unittest.mock import patch
         from orca_result_analyzer_rust.gui import Qt
 
         shift_mod = Qt.KeyboardModifier.ShiftModifier
@@ -219,21 +213,22 @@ class TestAboutMenu(unittest.TestCase):
 
         dlg.open_directory = MagicMock()
 
-        with _patch_gui(
-            "QApplication.keyboardModifiers",
-            return_value=shift_mod,
-        ):
-            with _patch_gui(
+        with (
+            _patch_gui(
+                "QApplication.keyboardModifiers",
+                return_value=shift_mod,
+            ),
+            _patch_gui(
                 "QFileDialog.getOpenFileName",
                 return_value=("", ""),
-            ) as mock_get:
-                dlg.open_file()
-                mock_get.assert_not_called()
-                dlg.open_directory.assert_called_once()
+            ) as mock_get,
+        ):
+            dlg.open_file()
+            mock_get.assert_not_called()
+            dlg.open_directory.assert_called_once()
 
     def test_show_convergence_graph_direct(self):
         """Test that show_convergence_graph_direct opens the graph dialog."""
-        from unittest.mock import patch
 
         parser = OrcaParser()
         parser.data["scan_steps"] = [{"convergence": {"rms gradient": 0.001}}]
@@ -247,7 +242,6 @@ class TestAboutMenu(unittest.TestCase):
 
     def test_show_forces_no_shift(self):
         """Test that show_forces opens ForceViewerDialog when Shift is not pressed."""
-        from unittest.mock import patch
         from orca_result_analyzer_rust.gui import Qt
 
         no_mod = Qt.KeyboardModifier.NoModifier
@@ -260,17 +254,18 @@ class TestAboutMenu(unittest.TestCase):
         ctx = MagicMock()
         dlg = OrcaResultAnalyzerDialog(None, parser, "", ctx)
 
-        with _patch_gui(
-            "QApplication.keyboardModifiers",
-            return_value=no_mod,
+        with (
+            _patch_gui(
+                "QApplication.keyboardModifiers",
+                return_value=no_mod,
+            ),
+            _patch_gui("ForceViewerDialog") as mock_force_dlg,
         ):
-            with _patch_gui("ForceViewerDialog") as mock_force_dlg:
-                dlg.show_forces()
-                mock_force_dlg.assert_called_once()
+            dlg.show_forces()
+            mock_force_dlg.assert_called_once()
 
     def test_show_forces_with_shift(self):
         """Test that show_forces opens ConvergenceGraphDialog directly when Shift is pressed."""
-        from unittest.mock import patch
         from orca_result_analyzer_rust.gui import Qt
 
         shift_mod = Qt.KeyboardModifier.ShiftModifier
@@ -284,19 +279,18 @@ class TestAboutMenu(unittest.TestCase):
         ctx = MagicMock()
         dlg = OrcaResultAnalyzerDialog(None, parser, "", ctx)
 
-        with _patch_gui(
-            "QApplication.keyboardModifiers",
-            return_value=shift_mod,
+        with (
+            _patch_gui(
+                "QApplication.keyboardModifiers",
+                return_value=shift_mod,
+            ),
+            _patch_gui("ConvergenceGraphDialog") as mock_graph_dlg,
         ):
-            with _patch_gui(
-                "ConvergenceGraphDialog"
-            ) as mock_graph_dlg:
-                dlg.show_forces()
-                mock_graph_dlg.assert_called_once()
+            dlg.show_forces()
+            mock_graph_dlg.assert_called_once()
 
     def test_open_directory_path_single_file(self):
         """Test that _open_directory_path loads the file directly if only one is found."""
-        from unittest.mock import patch
         import os
 
         parser = OrcaParser()
@@ -304,19 +298,20 @@ class TestAboutMenu(unittest.TestCase):
         dlg = OrcaResultAnalyzerDialog(None, parser, "", ctx)
         dlg.load_file = MagicMock()
 
-        with _patch_gui(
-            "list_orca_output_files",
-            return_value=["only_one.out"],
+        with (
+            _patch_gui(
+                "list_orca_output_files",
+                return_value=["only_one.out"],
+            ),
+            _patch_gui("_DirectoryFilePicker") as mock_picker,
         ):
-            with _patch_gui("_DirectoryFilePicker") as mock_picker:
-                dlg._open_directory_path("/mock/dir")
-                expected_path = os.path.join("/mock/dir", "only_one.out")
-                dlg.load_file.assert_called_once_with(expected_path)
-                mock_picker.assert_not_called()
+            dlg._open_directory_path("/mock/dir")
+            expected_path = os.path.join("/mock/dir", "only_one.out")
+            dlg.load_file.assert_called_once_with(expected_path)
+            mock_picker.assert_not_called()
 
     def test_open_directory_path_multiple_files(self):
         """Test that _open_directory_path opens the picker if multiple files are found."""
-        from unittest.mock import patch
         from PySide6.QtWidgets import QDialog
 
         parser = OrcaParser()
@@ -324,18 +319,20 @@ class TestAboutMenu(unittest.TestCase):
         dlg = OrcaResultAnalyzerDialog(None, parser, "", ctx)
         dlg.load_file = MagicMock()
 
-        with _patch_gui(
-            "list_orca_output_files",
-            return_value=["one.out", "two.out"],
+        with (
+            _patch_gui(
+                "list_orca_output_files",
+                return_value=["one.out", "two.out"],
+            ),
+            _patch_gui("_DirectoryFilePicker") as mock_picker,
         ):
-            with _patch_gui("_DirectoryFilePicker") as mock_picker:
-                mock_inst = mock_picker.return_value
-                mock_inst.exec.return_value = QDialog.DialogCode.Accepted
-                mock_inst.selected_path = "/mock/dir/one.out"
+            mock_inst = mock_picker.return_value
+            mock_inst.exec.return_value = QDialog.DialogCode.Accepted
+            mock_inst.selected_path = "/mock/dir/one.out"
 
-                dlg._open_directory_path("/mock/dir")
-                mock_picker.assert_called_once()
-                dlg.load_file.assert_called_once_with("/mock/dir/one.out")
+            dlg._open_directory_path("/mock/dir")
+            mock_picker.assert_called_once()
+            dlg.load_file.assert_called_once_with("/mock/dir/one.out")
 
 
 if __name__ == "__main__":

@@ -53,7 +53,7 @@ class MplCanvas(FigureCanvasQTAgg):
         """Create the figure and single subplot backing this canvas."""
         self.fig = Figure(figsize=(width, height), dpi=dpi)
         self.axes = self.fig.add_subplot(111)
-        super(MplCanvas, self).__init__(self.fig)
+        super().__init__(self.fig)
 
 
 class TrajectoryResultDialog(QDialog):

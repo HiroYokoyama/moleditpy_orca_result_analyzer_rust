@@ -18,7 +18,7 @@ import unittest
 from unittest.mock import MagicMock, patch
 
 sys.path.insert(0, os.path.dirname(__file__))
-import gui_harness  # noqa: E402
+import gui_harness
 
 E = gui_harness.load_isolated("energy_diag")
 
@@ -717,7 +717,9 @@ class TestSharedDirectoryCubeProvenance(TestCubeLookupStaysWithTheLoadedFile):
         self._touch("other_MO_5.cube")
         self._touch("005_HOMO.cube")
         host = self._host_for("current.out")
-        with patch.object(E.QMessageBox, "question", return_value=E.QMessageBox.StandardButton.Yes):
+        with patch.object(
+            E.QMessageBox, "question", return_value=E.QMessageBox.StandardButton.Yes
+        ):
             self._dialog(host).try_load_cube(5, "HOMO")
         host.load_file_by_path.assert_not_called()
         host.generate_specific_orbital.assert_called_once_with(5, "HOMO", "")

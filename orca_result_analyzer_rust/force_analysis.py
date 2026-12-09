@@ -502,8 +502,7 @@ class ForceViewerDialog(QDialog):
                 vec = g.get("grad", g.get("vector", None))
                 if vec:
                     mag = np.linalg.norm(vec)
-                    if mag > max_mag:
-                        max_mag = mag
+                    max_mag = max(max_mag, mag)
 
             if max_mag > 1e-12:
                 # Target max vector length ~ 1.5 - 2.0 units (Angstrom)
@@ -732,7 +731,8 @@ class ForceViewerDialog(QDialog):
             energy = step.get("energy")
             self.traj_label.setText(f"Step {val + 1}/{num_steps}")
             self.traj_info.setText(
-                f"Energy: {energy:.8f} Eh" if energy is not None
+                f"Energy: {energy:.8f} Eh"
+                if energy is not None
                 else "Energy: not available"
             )
 

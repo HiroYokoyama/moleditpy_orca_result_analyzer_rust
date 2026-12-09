@@ -17,7 +17,7 @@ import unittest
 from unittest.mock import MagicMock, patch
 
 sys.path.insert(0, os.path.dirname(__file__))
-import gui_harness  # noqa: E402
+import gui_harness
 
 M = gui_harness.load_isolated("mo_analysis")
 CMP = gui_harness.load_isolated("mo_compare")
@@ -218,9 +218,9 @@ class TestContextMenuLabel(_CompareCase):
             self._row(mo).setSelected(True)
         menu, _opened = self._choose(1)
         self.assertTrue(menu.actions[3].enabled)
-        self.dlg.tree.selectedItems = lambda: [self._row(m) for m in "0123"] + [
-            self._row("0")
-        ]
+        self.dlg.tree.selectedItems = lambda: (
+            [self._row(m) for m in "0123"] + [self._row("0")]
+        )
         menu, _opened = self._choose(1)
         self.assertFalse(menu.actions[3].enabled)
 

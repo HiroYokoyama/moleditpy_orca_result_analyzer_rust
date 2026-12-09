@@ -1,12 +1,14 @@
 {
   "repository": "https://github.com/HiroYokoyama/moleditpy_orca_result_analyzer_plugin",
-  "commit": "5a991e87847391f883e5668299424195dd1bef96",
-  "plugin_version": "5.0.6",
+  "commit": "d031d2b3f5b5284e9a57be9e766f2f1707f12318",
+  "plugin_version": "5.4.1",
   "shared_modules": [
     "__init__.py",
+    "__main__.py",
     "_qt_callbacks.py",
     "bond_analysis.py",
     "charge_analysis.py",
+    "cli.py",
     "dipole_analysis.py",
     "energy_analysis.py",
     "energy_diag.py",
@@ -46,6 +48,7 @@
     "test_bond_and_vis.py",
     "test_charge_analysis.py",
     "test_chemistry_fixes.py",
+    "test_cli.py",
     "test_cube_and_mo.py",
     "test_dialog_extras.py",
     "test_dipole_analysis.py",
@@ -58,6 +61,7 @@
     "test_freq_analysis_dialog.py",
     "test_freq_vectors.py",
     "test_freq_window.py",
+    "test_ghost_atoms.py",
     "test_gif_export.py",
     "test_gui_dialog.py",
     "test_gui_interaction.py",
@@ -79,6 +83,8 @@
     "test_mo_scientific_reference.py",
     "test_mo_selection.py",
     "test_mo_visualisation.py",
+    "test_multi_job.py",
+    "test_nbo_large_tables.py",
     "test_nics_bridge.py",
     "test_nmr_dialog.py",
     "test_nmr_export.py",
@@ -100,6 +106,7 @@
     "test_parser_xyz_regressions.py",
     "test_plugin_integration.py",
     "test_qt_callbacks.py",
+    "test_qt_callbacks_inprocess.py",
     "test_reject_close.py",
     "test_reject_close_behavior.py",
     "test_remaining_paths.py",
@@ -108,6 +115,7 @@
     "test_small_dialogs.py",
     "test_spectrum_widget.py",
     "test_tddft_analysis.py",
+    "test_tddft_triplets.py",
     "test_thermal_analysis.py",
     "test_thermal_and_traj_modes.py",
     "test_traj_analysis.py",
@@ -123,19 +131,23 @@
   ],
   "python_range": ">=3.9,<3.14",
   "shared_parser_mixins": [
-    "parser_structure.py",
     "parser_electronic.py",
     "parser_properties.py",
-    "parser_spectra.py"
+    "parser_spectra.py",
+    "parser_structure.py"
   ],
   "shared_images": [
     "charge.png",
     "conv_threshold.png",
+    "freq.gif",
     "freq.png",
     "main.png",
+    "mo.gif",
     "mo.png",
     "mo_compare.png",
     "nmr.png",
-    "opt.png"
+    "opt.gif",
+    "opt.png",
+    "tddft.png"
   ]
 }

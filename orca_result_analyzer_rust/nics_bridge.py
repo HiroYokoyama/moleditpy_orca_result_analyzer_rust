@@ -72,6 +72,19 @@ def _trigger_menu_action(main_window, exclude=None) -> bool:
     return False
 
 
+def _file_handoff(module, file_path):
+    """Return a call opening *file_path* in the NICS Analyzer, or None."""
+    public = getattr(module, "open_file", None)
+    if callable(public):
+        # NICS Analyzer 0.8.2+: public, uses its own context.
+        return lambda: public(file_path)
+    private = getattr(module, "_open_file", None)
+    context = getattr(module, "_context", None)
+    if callable(private) and context is not None:
+        return lambda: private(file_path, context)
+    return None
+
+
 def open_nics_analyzer(main_window, file_path=None, exclude_action=None):
     """Open the NICS Analyzer, on *file_path* when one is loaded.
 
@@ -85,11 +98,10 @@ def open_nics_analyzer(main_window, file_path=None, exclude_action=None):
             "Install it from the Plugin Manager to analyze NICS data."
         )
 
-    opener = getattr(module, "open_file", None) or getattr(module, "_open_file", None)
-    context = getattr(module, "_context", None)
-    if file_path and callable(opener) and context is not None:
+    handoff = _file_handoff(module, file_path) if file_path else None
+    if handoff is not None:
         try:
-            opener(file_path, context)
+            handoff()
             return True, ""
         except Exception as exc:  # plugin boundary: never take the analyzer down  # pylint: disable=broad-exception-caught
             logging.warning("NICS Analyzer hand-off failed", exc_info=True)

@@ -23,7 +23,7 @@ import unittest
 from unittest.mock import MagicMock, patch
 
 sys.path.insert(0, os.path.dirname(__file__))
-import gui_harness  # noqa: E402
+import gui_harness
 
 N = gui_harness.load_isolated("nmr_analysis")
 NM = sys.modules[f"{N.__package__}.nmr_merge"]
@@ -464,7 +464,10 @@ class TestMergePersistence(_NMRCase):
         with open(blocker, "w", encoding="utf-8") as fh:
             fh.write("file")
         self.dlg.merged_peaks_file = os.path.join(blocker, "merges.json")
-        with patch.object(N.QMessageBox, "warning") as warning, patch.object(NM, "notify") as note:
+        with (
+            patch.object(N.QMessageBox, "warning") as warning,
+            patch.object(NM, "notify") as note,
+        ):
             self.dlg.save_merges_clicked()
         self.assertTrue(self.dlg._merged_dirty)
         self.assertTrue(self.dlg.btn_save_merge.isEnabled())

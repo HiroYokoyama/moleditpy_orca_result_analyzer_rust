@@ -85,8 +85,9 @@ class _NMRExportMixin:
                             y_data = line.get_ydata()
 
                             f.write("Chemical Shift (ppm),Intensity\n")
-                            for x, y in zip(x_data, y_data):
-                                f.write(f"{x:.6f},{y:.6f}\n")
+                            f.writelines(
+                                f"{x:.6f},{y:.6f}\n" for x, y in zip(x_data, y_data)
+                            )
                         else:
                             f.write("Error: Could not extract curve data.\n")
                     else:

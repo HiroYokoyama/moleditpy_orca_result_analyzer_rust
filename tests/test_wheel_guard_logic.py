@@ -103,7 +103,9 @@ def _load(with_names=True):
     if with_names:
         core.QEvent = FakeEvent
         core.QObject = FakeObject
-        core.Qt = types.SimpleNamespace(FocusPolicy=types.SimpleNamespace(StrongFocus="strong"))
+        core.Qt = types.SimpleNamespace(
+            FocusPolicy=types.SimpleNamespace(StrongFocus="strong")
+        )
         widgets.QAbstractSlider = FakeSlider
         widgets.QAbstractSpinBox = FakeSpinBox
         widgets.QComboBox = FakeComboBox
@@ -114,7 +116,9 @@ def _load(with_names=True):
     pyside.QtWidgets = widgets
     fakes = {"PySide6": pyside, "PySide6.QtCore": core, "PySide6.QtWidgets": widgets}
     with mock.patch.dict("sys.modules", fakes):
-        spec = importlib.util.spec_from_file_location("_wheel_guard_under_test", _SOURCE)
+        spec = importlib.util.spec_from_file_location(
+            "_wheel_guard_under_test", _SOURCE
+        )
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
     return module

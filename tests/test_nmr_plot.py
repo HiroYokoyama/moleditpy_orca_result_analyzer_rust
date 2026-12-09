@@ -20,7 +20,7 @@ import unittest
 from unittest.mock import MagicMock, patch
 
 sys.path.insert(0, os.path.dirname(__file__))
-import gui_harness  # noqa: E402
+import gui_harness
 
 # Load the nmr_analysis module through the harness (which also loads the
 # nmr_plot and nmr_export siblings as package members).
@@ -613,8 +613,7 @@ class TestSimulateLineshape(unittest.TestCase):
         specs = [(1200.0, 2.0, [(7.0, 2), (2.5, 1)]), (1180.0, 1.0, [])]
         y = self.NP._simulate_lineshape(specs, x, 1.0, threading.Event())
         expected = sum(
-            add_lorentzians(x, Multiplet(v, i, j).peaklist(), 1.0)
-            for v, i, j in specs
+            add_lorentzians(x, Multiplet(v, i, j).peaklist(), 1.0) for v, i, j in specs
         )
         np.testing.assert_allclose(y, expected, rtol=1e-9)
 
@@ -624,9 +623,7 @@ class TestSimulateLineshape(unittest.TestCase):
 
         cancel = threading.Event()
         cancel.set()
-        with patch.object(
-            self.NP, "first_order_multiplet", lambda sig, cpl: [sig]
-        ):
+        with patch.object(self.NP, "first_order_multiplet", lambda sig, cpl: [sig]):
             y = self.NP._simulate_lineshape(
                 [(100.0, 1.0, [])], np.linspace(0, 200, 64), 1.0, cancel
             )
@@ -639,9 +636,7 @@ class TestCouplingSimulationDialog(TestPlotSpectrumSmoke):
         self.NP = sys.modules[N.__package__ + ".nmr_plot"]
         chk = self.dlg.chk_real_spectrum
         chk.isChecked.return_value = True
-        chk.setChecked.side_effect = lambda v: setattr(
-            chk.isChecked, "return_value", v
-        )
+        chk.setChecked.side_effect = lambda v: setattr(chk.isChecked, "return_value", v)
         self.dlg.sel_timer = MagicMock()
         self.dlg.current_nucleus = "H"
         patches = [
@@ -670,9 +665,7 @@ class TestCouplingSimulationDialog(TestPlotSpectrumSmoke):
         _FakeProgress.press_cancel = True
         with patch.object(self.NP, "notify") as status:
             self.dlg.plot_spectrum()
-        status.assert_called_once_with(
-            self.dlg, "Coupling simulation cancelled.", 5000
-        )
+        status.assert_called_once_with(self.dlg, "Coupling simulation cancelled.", 5000)
         self.assertFalse(self.dlg.chk_real_spectrum.isChecked())
         ax = self.dlg.figure.axes[0]
         self.assertIn("NMR", ax.get_title())
@@ -792,9 +785,12 @@ class TestNucleusSimulationFrequency(_DialogBase):
         self.dlg.displayed_data = self.dlg.data
         self.dlg.spin_mhz.setValue(400)
         self.dlg._get_current_peaks = lambda: [(1.0, 1.0, False, [0])]
-        with patch.object(plot_module, "first_order_multiplet", object()), patch.object(
-            self.dlg, "_run_coupling_simulation", return_value=np.ones(8192)
-        ) as simulate:
+        with (
+            patch.object(plot_module, "first_order_multiplet", object()),
+            patch.object(
+                self.dlg, "_run_coupling_simulation", return_value=np.ones(8192)
+            ) as simulate,
+        ):
             self.dlg.plot_real_spectrum(MagicMock())
         return simulate.call_args.args[0][0][0]
 
@@ -804,15 +800,21 @@ class TestNucleusSimulationFrequency(_DialogBase):
 
     def test_two_letter_and_explicit_isotope_frequencies(self):
         for symbol, isotope in [
-            ("Si", "29Si"), ("Cl", "35Cl"), ("Na", "23Na"),
-            ("15N", "15N"), ("2H", "2H"),
+            ("Si", "29Si"),
+            ("Cl", "35Cl"),
+            ("Na", "23Na"),
+            ("15N", "15N"),
+            ("2H", "2H"),
         ]:
             with self.subTest(symbol=symbol):
                 self._assert_frequency(symbol, isotope)
 
     def test_elements_with_only_isotope_gamma_entries(self):
         for symbol, isotope in [
-            ("Be", "9Be"), ("Mg", "25Mg"), ("Al", "27Al"), ("Sc", "45Sc"),
+            ("Be", "9Be"),
+            ("Mg", "25Mg"),
+            ("Al", "27Al"),
+            ("Sc", "45Sc"),
         ]:
             with self.subTest(symbol=symbol):
                 self.assertNotIn(symbol, self.dlg.GAMMA)

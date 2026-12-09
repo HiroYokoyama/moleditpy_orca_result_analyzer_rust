@@ -14,7 +14,7 @@ from unittest.mock import MagicMock, patch
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(__file__))
-import gui_harness  # noqa: E402
+import gui_harness
 
 N = gui_harness.load_isolated("nmr_analysis")
 

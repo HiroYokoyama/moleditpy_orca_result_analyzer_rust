@@ -19,7 +19,7 @@ import unittest
 from unittest.mock import MagicMock, patch
 
 sys.path.insert(0, os.path.dirname(__file__))
-import gui_harness  # noqa: E402
+import gui_harness
 
 REF = gui_harness.load_isolated("nmr_custom_ref_dialog")
 DIP = gui_harness.load_isolated("dipole_analysis")
@@ -155,6 +155,29 @@ class TestDipole(_TempModuleDir):
     def test_the_arrow_is_hidden_by_default(self):
         self.assertFalse(self.dlg.chk_show.isChecked())
         self.assertIsNone(self.dlg.arrow_actor)
+
+    def test_the_arrow_is_not_reversed_and_is_centered_by_default(self):
+        self.assertFalse(self.dlg.chk_reverse.isChecked())
+        self.assertEqual(self.dlg.combo_anchor.currentData(), "centroid")
+        self.assertEqual(self.dlg.combo_place.currentData(), "center")
+
+    def test_a_saved_reverse_is_still_honoured(self):
+        DIP.save_section(
+            self.dlg.settings_file,
+            "dipole_settings",
+            {"reverse": True, "anchor": "mass", "placement": "head"},
+        )
+        dlg = DIP.DipoleDialog(self.host, self.dipole)
+        self.assertTrue(dlg.chk_reverse.isChecked())
+        self.assertEqual(dlg.combo_anchor.currentData(), "mass")
+        self.assertEqual(dlg.combo_place.currentData(), "head")
+
+    def test_an_unknown_saved_placement_keeps_the_default(self):
+        DIP.save_section(
+            self.dlg.settings_file, "dipole_settings", {"placement": "sideways"}
+        )
+        dlg = DIP.DipoleDialog(self.host, self.dipole)
+        self.assertEqual(dlg.combo_place.currentData(), "center")
 
     def test_enabling_the_arrow_adds_it_to_the_scene(self):
         self.dlg.chk_show.setChecked(True)
@@ -358,9 +381,10 @@ class TestCustomReferenceValidation(_TempModuleDir):
         for name in ("Custom", "No Reference"):
             dlg = self._dialog()
             dlg.edit_name.setText(name)
-            with patch.object(REF.QMessageBox, "warning") as warn, patch.object(
-                dlg, "accept"
-            ) as acc:
+            with (
+                patch.object(REF.QMessageBox, "warning") as warn,
+                patch.object(dlg, "accept") as acc,
+            ):
                 dlg.accept_reference()
             acc.assert_not_called()
             self.assertIn("reserved", warn.call_args[0][2])
@@ -374,9 +398,10 @@ class TestCustomReferenceValidation(_TempModuleDir):
         dlg.add_nucleus_row()
         dlg.nucleus_widgets[0][0].setCurrentText("H")
         dlg.nucleus_widgets[1][0].setCurrentText("1H")
-        with patch.object(REF.QMessageBox, "warning") as warn, patch.object(
-            dlg, "accept"
-        ) as acc:
+        with (
+            patch.object(REF.QMessageBox, "warning") as warn,
+            patch.object(dlg, "accept") as acc,
+        ):
             dlg.accept_reference()
         acc.assert_not_called()
         self.assertIn("multiple times", warn.call_args[0][2])
@@ -388,8 +413,9 @@ class TestSCFExportFailure(TestSCFTrace):
         with open(blocker, "w", encoding="utf-8") as fh:
             fh.write("x")
         bad = os.path.join(blocker, "scf.csv")  # a path under a file
-        with patch.object(
-            SCF.QFileDialog, "getSaveFileName", return_value=(bad, "")
-        ), patch.object(SCF.QMessageBox, "critical") as crit:
+        with (
+            patch.object(SCF.QFileDialog, "getSaveFileName", return_value=(bad, "")),
+            patch.object(SCF.QMessageBox, "critical") as crit,
+        ):
             self.dlg.export_csv()
         crit.assert_called_once()

@@ -411,9 +411,9 @@ class NMRDialog(QDialog, _NMRMergeMixin, _NMRPlotMixin, _NMRExportMixin):
                 }
             """)
             btn.toggled.connect(
-                lambda checked, n=nucleus: self.on_nucleus_changed(n)
-                if checked
-                else None
+                lambda checked, n=nucleus: (
+                    self.on_nucleus_changed(n) if checked else None
+                )
             )
             self.nucleus_button_group.addButton(btn)
             self.nucleus_buttons[nucleus] = btn
@@ -947,9 +947,7 @@ class NMRDialog(QDialog, _NMRMergeMixin, _NMRPlotMixin, _NMRExportMixin):
 
         # Built-ins come from the one shared table; a second hand-kept copy
         # here could drift out of sync with it.
-        is_default = current_ref in DEFAULT_REFERENCE_STANDARDS.get(
-            current_nucleus, {}
-        )
+        is_default = current_ref in DEFAULT_REFERENCE_STANDARDS.get(current_nucleus, {})
 
         # Prevent deletion of "Custom" placeholder AND "No Reference"
         if current_ref in ["Custom", "No Reference"]:

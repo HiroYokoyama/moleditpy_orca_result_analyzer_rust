@@ -17,6 +17,7 @@ from PySide6.QtWidgets import (
     QListWidgetItem,
     QSizePolicy,
     QApplication,
+    QComboBox,
 )
 from PySide6.QtGui import QAction, QIcon, QDesktopServices
 from PySide6.QtCore import QSize, Qt, QObject, QEvent, QTimer, QUrl
@@ -113,20 +114,20 @@ except ImportError:
     Point3D = None
 
 # Imported Modules for Analysis
-from .mo_analysis import MODialog  # noqa: E402
-from .freq_analysis import FrequencyDialog  # noqa: E402
-from .traj_analysis import TrajectoryResultDialog  # noqa: E402
-from .force_analysis import ForceViewerDialog, ConvergenceGraphDialog  # noqa: E402
-from .charge_analysis import ChargeDialog  # noqa: E402
-from .dipole_analysis import DipoleDialog  # noqa: E402
-from .nmr_analysis import NMRDialog  # noqa: E402
-from .tddft_analysis import TDDFTDialog  # noqa: E402
-from .thermal_analysis import ThermalTableDialog  # noqa: E402
-from .scf_analysis import SCFTraceDialog  # noqa: E402
-from .nics_bridge import nics_analyzer_available, open_nics_analyzer  # noqa: E402
+from .mo_analysis import MODialog
+from .freq_analysis import FrequencyDialog
+from .traj_analysis import TrajectoryResultDialog
+from .force_analysis import ForceViewerDialog, ConvergenceGraphDialog
+from .charge_analysis import ChargeDialog
+from .dipole_analysis import DipoleDialog
+from .nmr_analysis import NMRDialog
+from .tddft_analysis import TDDFTDialog
+from .thermal_analysis import ThermalTableDialog
+from .scf_analysis import SCFTraceDialog
+from .nics_bridge import nics_analyzer_available, open_nics_analyzer
 
-from . import PLUGIN_VERSION  # noqa: E402
-import logging  # noqa: E402
+from . import PLUGIN_VERSION
+import logging
 
 
 class _DirectoryFilePicker(QDialog):
@@ -470,6 +471,13 @@ class OrcaResultAnalyzerDialog(QDialog):
             "color: #555; font-size: 9pt; background: transparent; border: none; padding: 0;"
         )
         file_info_layout.addWidget(self.lbl_version)
+
+        # Job selector: only shown for compound / $new_job outputs
+        self.cmb_job = QComboBox()
+        self.cmb_job.setToolTip("Which job of this multi-job output to analyse")
+        self.cmb_job.currentIndexChanged.connect(lambda idx: self.select_job(idx))
+        self.cmb_job.setVisible(False)
+        file_info_layout.addWidget(self.cmb_job)
 
         # Initial call to update labels
         self.update_file_info_labels()
@@ -965,6 +973,7 @@ class OrcaResultAnalyzerDialog(QDialog):
 
             self.parser = new_parser
             self.file_path = path
+            self._refresh_job_selector()
 
             # --- Sync with Main Window Title ---
             sync_main_window_file(self.mw, path, self.context)
@@ -982,6 +991,46 @@ class OrcaResultAnalyzerDialog(QDialog):
         # Qt slot: a slot must never crash the app (CONTRIBUTING.md 4B)
         except Exception as e:  # pylint: disable=broad-exception-caught
             QMessageBox.critical(self, "Error", f"Failed to load file:\n{e}")
+
+    def _refresh_job_selector(self):
+        """List the jobs of the loaded output; the last one is active."""
+        jobs = self.parser.data.get("jobs") or []
+        job_data = getattr(self.parser, "job_data", None) or [self.parser.data]
+        if len(job_data) != len(jobs):
+            jobs, job_data = [], [self.parser.data]
+        self._jobs, self._job_data = jobs, job_data
+        combo = getattr(self, "cmb_job", None)
+        if combo is None:
+            return
+        combo.blockSignals(True)
+        combo.clear()
+        for job in jobs:
+            combo.addItem(f"Job {job['index']}: {job.get('keywords') or ''}".strip())
+        combo.setCurrentIndex(len(jobs) - 1)
+        combo.blockSignals(False)
+        combo.setVisible(len(jobs) > 1)
+
+    def select_job(self, idx):
+        """Show job *idx* (0-based) of a multi-job output in every dialog."""
+        job_data = getattr(self, "_job_data", None) or []
+        if self.parser is None or not 0 <= idx < len(job_data):
+            return
+        if self.parser.data is job_data[idx]:
+            return
+        if not self.close_all_sub_dialogs():
+            current = next(
+                (i for i, d in enumerate(job_data) if d is self.parser.data), idx
+            )
+            self.cmb_job.blockSignals(True)
+            self.cmb_job.setCurrentIndex(current)
+            self.cmb_job.blockSignals(False)
+            return
+        clear_atom_color_overrides(self.mw)
+        self.parser.data = job_data[idx]
+        self.update_file_info_labels()
+        self.load_structure_3d(fit_camera=True)
+        self.update_button_states()
+        notify(self, f"Showing job {self._jobs[idx]['index']}", 3000)
 
     def update_file_info_labels(self):
         """Update the file info labels (Path, Time, Versions)"""
@@ -1391,7 +1440,12 @@ class OrcaResultAnalyzerDialog(QDialog):
     def show_tddft(self):
         """Open the TD-DFT dialog on the parsed excitation energies."""
         self.load_structure_3d()
-        excitations = self.parser.data.get("tddft", [])
+        ground_mult = self.parser.data.get("mult") or 1
+        excitations = [
+            s
+            for s in self.parser.data.get("tddft", [])
+            if s.get("mult", ground_mult) == ground_mult
+        ]
         if not excitations:
             QMessageBox.warning(
                 self, "No Analysis", "No TDDFT/TDA excitation energies found."
@@ -1437,7 +1491,9 @@ class OrcaResultAnalyzerDialog(QDialog):
     def show_nmr(self):
         """Open the NMR dialog on the parsed shielding and coupling data."""
         self.load_structure_3d()
-        data = self.parser.data.get("nmr_shielding", [])
+        data = [
+            e for e in self.parser.data.get("nmr_shielding", []) if not e.get("ghost")
+        ]
         couplings = self.parser.data.get("nmr_couplings", [])
         if not data:
             QMessageBox.warning(

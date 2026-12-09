@@ -17,7 +17,7 @@ import unittest
 from unittest.mock import MagicMock, patch
 
 sys.path.insert(0, os.path.dirname(__file__))
-import gui_harness  # noqa: E402
+import gui_harness
 
 F = gui_harness.load_isolated("force_analysis")
 
@@ -381,7 +381,9 @@ class TestUnavailableCycleEnergy(_ForceCase):
         with patch.object(self.dlg, "update_structure") as structure:
             self.dlg.on_trajectory_change(0)
         self.assertEqual(self.dlg.traj_info.text(), "Energy: not available")
-        structure.assert_called_once_with(self.dlg.traj_steps[0]["atoms"], self.dlg.traj_steps[0]["coords"])
+        structure.assert_called_once_with(
+            self.dlg.traj_steps[0]["atoms"], self.dlg.traj_steps[0]["coords"]
+        )
 
     def test_zero_is_a_valid_energy_when_explicitly_present(self):
         self.dlg.traj_steps[0]["energy"] = 0.0

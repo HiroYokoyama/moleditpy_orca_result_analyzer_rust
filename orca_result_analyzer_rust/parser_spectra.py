@@ -18,6 +18,7 @@ class _SpectraParsingMixin:
             "nmr_shielding"
         ] = []  # List of {atom_idx, atom_sym, shielding, shift=None}
         self.data["nmr_couplings"] = []
+        self.data["nics"] = []
 
         # Look for "CHEMICAL SHIELDING SUMMARY (PPM)" or individual nucleus blocks
         # Last block wins, like every other section: an optimization + NMR
@@ -65,6 +66,20 @@ class _SpectraParsingMixin:
                             "NMR: could not parse the shielding row %r: %s", line, e
                         )
                 curr += 1
+
+        ghosts = self.data.get("atom_ghost") or []
+        coords = self.data.get("coords") or []
+        for entry in self.data["nmr_shielding"]:
+            idx = entry["atom_idx"]
+            entry["ghost"] = 0 <= idx < len(ghosts) and ghosts[idx]
+            if entry["ghost"]:
+                self.data["nics"].append(
+                    {
+                        "atom_idx": idx,
+                        "nics": -entry["shielding"],
+                        "coords": coords[idx] if idx < len(coords) else None,
+                    }
+                )
 
         # Parse Couplings
         # "SUMMARY OF ISOTROPIC COUPLING CONSTANTS (Hz)"
@@ -180,15 +195,18 @@ class _SpectraParsingMixin:
         - Correctly parses both Length (Electric Dipole) and Velocity gauges.
         - Stores data in 'osc_len', 'osc_vel', 'rot_len', 'rot_vel'.
         - Handles '0-1A -> 1-1A' transition lines and auto-calculates eV from nm.
+        - Every state carries 'mult'; states of another multiplicity than the
+          ground state (triplets of a closed-shell run) keep zero strengths.
         """
         self.data["tddft"] = []
-        states_dict = {}  # state_id (int) -> dict
+        states_dict = {}  # (mult, state_id) -> dict
 
         # Helper to ensure state dict exists with all gauge keys initialized
-        def get_state(idx):
-            if idx not in states_dict:
-                states_dict[idx] = {
+        def get_state(idx, mult=None):
+            if (mult, idx) not in states_dict:
+                states_dict[(mult, idx)] = {
                     "state": idx,
+                    "mult": mult,
                     "energy_ev": 0.0,
                     "energy_nm": 0.0,
                     "energy_cm": 0.0,
@@ -200,7 +218,7 @@ class _SpectraParsingMixin:
                     "rot_vel": 0.0,  # Velocity Gauge
                     "transitions": [],
                 }
-            return states_dict[idx]
+            return states_dict[(mult, idx)]
 
         # -------------------------------------------------------------------------
         # PASS 1: Parse Detailed Excited States (Energy + Transitions)
@@ -220,19 +238,24 @@ class _SpectraParsingMixin:
         ]
         run_start = singlet_heads[-1] if singlet_heads else 0
 
-        # Triplet states restart at STATE 1 and used to overwrite the singlet
-        # of the same number; they carry no oscillator strength, so skip them.
-        in_triplets = False
+        # Triplets restart at STATE 1 before ORCA 6, so states are keyed by
+        # multiplicity too; unrestricted runs label neither and get None.
+        ground_mult = self.data.get("mult") or 1
+        block_mult = ground_mult
+        current_mult = ground_mult
         for i in range(run_start, len(self.lines)):
             line = self.lines[i]
             line_strip = line.strip()
             line_upper = line.upper()
 
             if header_re.match(line_strip):
-                in_triplets = "TRIPLETS" in line_strip
+                if "TRIPLETS" in line_strip:
+                    block_mult = 3
+                elif "SINGLETS" in line_strip:
+                    block_mult = 1
+                else:
+                    block_mult = ground_mult
                 current_state_id = -1
-                continue
-            if in_triplets:
                 continue
 
             # Detect State Header
@@ -240,7 +263,11 @@ class _SpectraParsingMixin:
             if match_state:
                 try:
                     current_state_id = int(match_state.group(1))
-                    state_entry = get_state(current_state_id)
+                    match_mult = re.search(r"\bMULT\s+(\d+)", line_upper)
+                    current_mult = (
+                        int(match_mult.group(1)) if match_mult else block_mult
+                    )
+                    state_entry = get_state(current_state_id, current_mult)
 
                     # Extract Energies
                     match_ev = re.search(r"([-+]?\d*\.\d+)\s*eV", line, re.IGNORECASE)
@@ -267,8 +294,9 @@ class _SpectraParsingMixin:
                         trans_desc = parts[0].strip()
                         coeff = parts[1].strip()
                         t_str = f"{trans_desc} (coeff: {coeff})"
-                        if t_str not in get_state(current_state_id)["transitions"]:
-                            get_state(current_state_id)["transitions"].append(t_str)
+                        entry = get_state(current_state_id, current_mult)
+                        if t_str not in entry["transitions"]:
+                            entry["transitions"].append(t_str)
 
         # -------------------------------------------------------------------------
         # PASS 2: Parse Summary Tables (All Gauges)
@@ -359,7 +387,9 @@ class _SpectraParsingMixin:
                                 match = re.search(r"^(\d+)", target_state_str)
                             if match:
                                 s_id = int(match.group(1))
-                                entry = get_state(s_id)
+                                entry = get_state(
+                                    s_id, int(dst.group(1)) if dst else ground_mult
+                                )
 
                                 # 2. Values (intensity)
                                 entry[data_key] = float(parts[arrow_idx + 5])
@@ -413,7 +443,7 @@ class _SpectraParsingMixin:
                 elif len(parts) >= 4 and parts[0].isdigit():
                     try:
                         s_id = int(parts[0])
-                        entry = get_state(s_id)
+                        entry = get_state(s_id, ground_mult)
 
                         entry[data_key] = float(parts[3])
 

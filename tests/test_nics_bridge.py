@@ -113,8 +113,38 @@ class TestOpenNicsAnalyzer(unittest.TestCase):
         mod = _fake_nics_module()
         mod.open_file = MagicMock()
         host = _host([{"name": "nics", "module": mod}])
-        bridge.open_nics_analyzer(host, "job.out")
-        mod.open_file.assert_called_once_with("job.out", mod._context)
+        ok, _ = bridge.open_nics_analyzer(host, "job.out")
+        self.assertTrue(ok)
+        mod.open_file.assert_called_once_with("job.out")
+        mod._open_file.assert_not_called()
+
+    def test_the_public_opener_needs_no_private_context(self):
+        mod = _fake_nics_module()
+        mod.open_file = MagicMock()
+        del mod._context
+        del mod._open_file
+        host = _host([{"name": "nics", "module": mod}])
+        ok, message = bridge.open_nics_analyzer(host, "job.out")
+        self.assertTrue(ok)
+        self.assertEqual(message, "")
+        mod.open_file.assert_called_once_with("job.out")
+
+    def test_a_failing_public_opener_is_reported_not_raised(self):
+        mod = _fake_nics_module()
+        mod.open_file = MagicMock(side_effect=ValueError("bad ghost block"))
+        host = _host([{"name": "nics", "module": mod}])
+        ok, message = bridge.open_nics_analyzer(host, "job.out")
+        self.assertFalse(ok)
+        self.assertIn("bad ghost block", message)
+
+    def test_an_old_release_without_context_falls_back_to_the_menu(self):
+        mod = _fake_nics_module()
+        mod._context = None
+        host = _host([{"name": "nics", "module": mod}])
+        with patch.object(bridge, "_trigger_menu_action", return_value=True) as menu:
+            ok, _ = bridge.open_nics_analyzer(host, "job.out")
+        self.assertTrue(ok)
+        menu.assert_called_once()
         mod._open_file.assert_not_called()
 
     def test_a_failing_hand_off_is_reported_not_raised(self):

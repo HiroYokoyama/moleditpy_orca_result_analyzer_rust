@@ -170,7 +170,7 @@ def clear_atom_color_overrides(mw) -> None:
     if v3d is not None and hasattr(v3d, "_plugin_color_overrides"):
         try:
             v3d._plugin_color_overrides.clear()
-        except (AttributeError, RuntimeError) as exc:  # noqa: BLE001
+        except (AttributeError, RuntimeError) as exc:
             logging.warning("clear_atom_color_overrides: %s", exc)
 
 

@@ -279,16 +279,16 @@ def _install_nmr_stubs():
     # which consults sys.modules["numpy"] from its C extensions at call time.
     # Prefer the genuine packages whenever they are importable.
     try:
-        import numpy as _np  # noqa: F401
+        import numpy as _np
     except ImportError:
         _np = types.ModuleType("numpy")
         _np.array = list
         _np.zeros_like = lambda a: [0] * len(a)
 
     try:
-        import matplotlib as _mpl  # noqa: F401
-        from matplotlib import figure as _mpl_fig  # noqa: F401
-        from matplotlib import ticker as _mpl_tick  # noqa: F401
+        import matplotlib as _mpl
+        from matplotlib import figure as _mpl_fig
+        from matplotlib import ticker as _mpl_tick
     except ImportError:
         _mpl = types.ModuleType("matplotlib")
         _mpl.use = MagicMock()
@@ -303,7 +303,7 @@ def _install_nmr_stubs():
     # backend_agg through it on demand (figure.tight_layout resolves a renderer
     # that way), and a bare stub has no __path__ for that import to traverse.
     try:
-        from matplotlib import backends as _mpl_back  # noqa: F401
+        from matplotlib import backends as _mpl_back
     except ImportError:
         _mpl_back = types.ModuleType("matplotlib.backends")
 
