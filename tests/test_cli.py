@@ -41,11 +41,18 @@ class Summary(unittest.TestCase):
         self.assertIn("Program:     ORCA 6.1.1", out)
         self.assertIn("Status:      Terminated normally", out)
         self.assertIn("Molecule:    C3H6O, 10 atoms, charge 0, multiplicity 1", out)
-        self.assertIn("SCF energy:  -192.8958723644 Eh\n", out)
+        self.assertIn("Energy:      -192.8958723644 Eh (final single point)\n", out)
         self.assertIn("Optimised:   converged", out)
         self.assertIn("Frequencies: 24 modes, 0 imaginary", out)
         self.assertIn("Gibbs:       -192.84077533 Eh at 298.15 K", out)
         self.assertIn("Steps:       5 opt_cycle, 1 opt_final", out)
+
+    def test_the_mp2_total_is_not_called_the_scf_energy(self):
+        # FINAL SINGLE POINT ENERGY is the MP2 total; the SCF energy is -75.9609839786.
+        code, out, err = _run("parse", _sample("mp2-test.out"))
+        self.assertEqual(code, 0, err)
+        self.assertIn("Energy:      -76.1621234984 Eh (final single point)\n", out)
+        self.assertNotIn("SCF energy", out)
 
     def test_an_open_shell_reports_spin_contamination(self):
         code, out, _ = _run("parse", _sample("o2-opt_orb.out"))
@@ -72,6 +79,19 @@ class Summary(unittest.TestCase):
         code, out, _ = _run("parse", _sample("benzene-opt-nmr.out"))
         self.assertEqual(code, 0)
         self.assertIn("NMR:         12 shieldings", out)
+
+
+class ImaginaryModes(unittest.TestCase):
+    def test_every_imaginary_mode_is_listed_and_small_ones_are_marked(self):
+        data = {"frequencies": [{"freq": f} for f in [0.0] * 6 + [-521.4, -4.7, 900.0]]}
+        line = next(
+            t for t in M.summary_lines("x.out", data) if t.startswith("Frequencies")
+        )
+        self.assertEqual(
+            line,
+            "Frequencies: 3 modes, 2 imaginary (-521.4, -4.7 cm-1; "
+            "1 below 10 cm-1 (may be numerical noise; check the mode))",
+        )
 
 
 class Json(unittest.TestCase):
@@ -162,7 +182,7 @@ class Xyz(unittest.TestCase):
     def test_all_without_steps_is_an_error(self):
         code, out, err = _run("xyz", _sample("benzene-opt-nmr.out"), "--all")
         self.assertEqual((code, out), (1, ""))
-        self.assertIn("no optimisation, scan or IRC steps", err)
+        self.assertIn("no optimisation or scan steps", err)
 
     def test_output_file(self):
         with tempfile.TemporaryDirectory() as tmp:

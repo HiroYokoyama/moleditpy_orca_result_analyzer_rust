@@ -13,19 +13,30 @@ import logging
 import re
 import os
 
-from .parser_structure import _StructureParsingMixin
+from .parser_structure import _StructureParsingMixin, irc_trajectory_steps
 from .parser_electronic import _ElectronicParsingMixin
 from .parser_properties import _PropertyParsingMixin
-from .parser_spectra import _SpectraParsingMixin
+from .parser_spectra import (
+    _SpectraParsingMixin,
+    IMAGINARY_FREQ_THRESHOLD,
+    classify_imaginary,
+    format_imaginary,
+)
+
+__all__ = [
+    "AU_TO_DEBYE",
+    "IMAGINARY_FREQ_THRESHOLD",
+    "OrcaParser",
+    "ParseCancelled",
+    "classify_imaginary",
+    "format_imaginary",
+    "irc_trajectory_steps",
+]
 
 #: 1 atomic unit of electric dipole moment (e*a0) in Debye.
 #: Mirrors the Python plugin's module constant — part of the drop-in surface,
 #: and the crate keeps its own copy in sync.
 AU_TO_DEBYE = 2.541746473
-
-#: Modes below this magnitude are translations/rotations or numerical noise,
-#: not genuine imaginary frequencies (cm^-1).
-IMAGINARY_FREQ_THRESHOLD = 10.0
 
 try:
     from . import orca_parser_rs as _rs
@@ -68,6 +79,8 @@ class ParseCancelled(Exception):
 #: Steps run by the shared Python mixins after the native pass.
 PYTHON_STEPS = frozenset(
     {
+        "parse_irc_path",
+        "parse_orca_signs",
         "parse_spin_contamination",
         "parse_nbo_orbitals",
         "parse_nbo_hybrids",
@@ -91,6 +104,7 @@ class OrcaParser(_StructureParsingMixin, _ElectronicParsingMixin, _PropertyParsi
         ("parse_basic", "Reading job information"),
         ("parse_gradients", "Reading gradients"),
         ("parse_trajectory", "Reading trajectory"),
+        ("parse_irc_path", "Reading IRC path"),
         ("parse_frequencies", "Reading vibrational frequencies"),
         ("parse_thermal", "Reading thermochemistry"),
         ("parse_mo_coeffs", "Reading MO coefficients"),
@@ -112,6 +126,7 @@ class OrcaParser(_StructureParsingMixin, _ElectronicParsingMixin, _PropertyParsi
         ("parse_tddft", "Reading TD-DFT excitations"),
         ("parse_nmr", "Reading NMR data"),
         ("parse_basis_set", "Reading basis set"),
+        ("parse_orca_signs", "Converting orbital sign conventions"),
         ("parse_scf_trace", "Reading SCF convergence"),
         ("parse_scan_results_table", "Reading scan results"),
     )
@@ -207,6 +222,8 @@ class OrcaParser(_StructureParsingMixin, _ElectronicParsingMixin, _PropertyParsi
                 self.lines = job_lines
                 self.parse_all(progress=self._job_progress(progress, k, len(bounds)))
                 self.job_data.append(self.data)
+        for data in self.job_data:
+            self.attach_irc_trajectory(data)
         numbers = [int(self.JOB_BANNER.match(lines[i]).group(1)) for i in banners]
         numbers = numbers or [1]
         self.data["jobs"] = [
@@ -263,10 +280,12 @@ class OrcaParser(_StructureParsingMixin, _ElectronicParsingMixin, _PropertyParsi
         if progress is not None:
             progress(total, total, "Finished")
 
-    def parse_xyz_content(self, content):
-        """Parse multi-frame XYZ content (e.g. NEB trajectory files)."""
+    def parse_xyz_content(self, content, skip_marked=True):
+        """Parse multi-frame XYZ content; *skip_marked* drops frames marked TS or CI."""
         if not _RUST_AVAILABLE:
             _rust_required()
+        if not skip_marked:
+            return _StructureParsingMixin.parse_xyz_content(self, content, skip_marked=False)
         return _rs.parse_xyz_content(content)
 
     # ------------------------------------------------------------------
@@ -303,7 +322,9 @@ class OrcaParser(_StructureParsingMixin, _ElectronicParsingMixin, _PropertyParsi
 
 def job_summary(index, data, keywords=""):
     """The per-job values listed under ``data["jobs"]`` (same as the Python plugin)."""
-    freqs = [m["freq"] for m in data.get("frequencies") or [] if m.get("freq")]
+    all_freqs = [m.get("freq", 0.0) for m in data.get("frequencies") or []]
+    freqs = [f for f in all_freqs if f]
+    imaginary, soft = classify_imaginary(all_freqs)
     thermal = data.get("thermal") or {}
     s2 = data.get("spin_s2")
     return {
@@ -317,7 +338,10 @@ def job_summary(index, data, keywords=""):
         or None,
         "thermal": dict(thermal) if thermal else None,
         "n_frequencies": len(freqs),
-        "n_imaginary": sum(1 for f in freqs if f < -IMAGINARY_FREQ_THRESHOLD),
+        "n_imaginary": len(imaginary),
+        "n_soft_imaginary": len(soft),
+        "imaginary_freqs": imaginary,
         "n_excited_states": len(data.get("tddft") or []),
         "n_nmr_shieldings": len(data.get("nmr_shielding") or []),
+        "n_irc_points": len(data.get("irc_path") or []),
     }

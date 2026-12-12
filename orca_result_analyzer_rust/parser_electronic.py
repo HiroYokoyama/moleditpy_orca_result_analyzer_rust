@@ -3,6 +3,24 @@
 import re
 import logging
 
+#: ORCA's basis-function label in an MO coefficient row: "1s", "2pz", "1f+3".
+_AO_LABEL = re.compile(r"^\d+[spdfghik]")
+
+#: ORCA's shell letters and their angular momentum. The engine renders S
+#: through I; K is read too, so the engine refuses it by name instead of the
+#: MO dialog reporting a coefficient-count mismatch.
+_SHELL_L = {letter: l_val for l_val, letter in enumerate("SPDFGHIK")}
+
+#: Spherical components (l: m values) whose sign ORCA defines inverted
+#: relative to the standard real solid harmonics the engine evaluates. The
+#: Molden analyzer applies the same table to files written by orca_2mkl.
+ORCA_INVERTED_COMPONENTS = {
+    3: (3, -3),
+    4: (3, -3, 4, -4),
+    5: (3, -3, 4, -4),
+    6: (3, -3, 4, -4),
+}
+
 
 class _ElectronicParsingMixin:
     """MO coefficient, orbital energy, basis set and SCF trace parsing for OrcaParser."""
@@ -76,7 +94,7 @@ class _ElectronicParsingMixin:
                 if not line:
                     curr += 1
                     continue
-                if "TIMINGS" in line:
+                if "TIMINGS" in line or line.startswith("*"):
                     break
                 if "--------" in line:
                     curr += 1
@@ -193,6 +211,11 @@ class _ElectronicParsingMixin:
                             orb = parts[2]
                             val_strs = parts[3:]
                         else:
+                            curr += 1
+                            continue
+                        if not _AO_LABEL.match(orb):
+                            # A population-analysis row ("0 C :  0.0164")
+                            # whose value count matches a short last block.
                             curr += 1
                             continue
 
@@ -357,6 +380,51 @@ class _ElectronicParsingMixin:
 
                 curr += 1
 
+    def orca_component_signs(self):
+        """Per-basis-function sign mapping ORCA's components onto standard real harmonics."""
+        signs = []
+        for shell in self.data.get("basis_set_shells") or []:
+            l_val = shell["l"]
+            inverted = ORCA_INVERTED_COMPONENTS.get(l_val, ())
+            # ORCA orders each shell m = 0, +1, -1, +2, -2, ...
+            ms = [0] + [m for k in range(1, l_val + 1) for m in (k, -k)]
+            signs += [-1.0 if m in inverted else 1.0 for m in ms]
+        return signs
+
+    def parse_orca_signs(self):
+        """Convert the MO coefficients to the engine's sign convention.
+
+        ORCA's f(+-3), g(+-3) and g(+-4) functions are the negatives of the
+        standard real solid harmonics. Read unchanged, those contributions enter
+        with the wrong sign: the orbital still looks plausible, but C^T S C for
+        the def2-QZVP benzene sample deviates from the identity by up to 580.
+        """
+        signs = self.orca_component_signs()
+        if -1.0 not in signs:
+            return
+        letters = "spdfghik"
+        expected = [
+            letters[shell["l"]]
+            for shell in self.data.get("basis_set_shells") or []
+            for _ in range(2 * shell["l"] + 1)
+        ]
+        for key, mo in (self.data.get("mo_coeffs") or {}).items():
+            rows = mo.get("coeffs") or []
+            if len(rows) != len(signs):
+                continue  # the MO dialog refuses a basis-set mismatch
+            shells = [str(r.get("orb", "")).lstrip("0123456789")[:1] for r in rows]
+            if any(s and s != e for s, e in zip(shells, expected)):
+                logging.warning(
+                    "ORCA: AO labels of MO %s do not follow the basis-set shell"
+                    " order; its f/g signs were left as printed",
+                    key,
+                )
+                continue
+            for row, sign in zip(rows, signs):
+                if sign < 0:
+                    row["coeff"] = -row["coeff"]
+            self.data["orca_sign_fix"] = True
+
     def parse_basis_set(self):
         """Parse Basis Set information needed for MO visualization"""
         self.data["basis_set_shells"] = []
@@ -403,7 +471,7 @@ class _ElectronicParsingMixin:
 
             # Shell definition header: "S   3" or "P   2"
             parts = line.split()
-            if len(parts) >= 2 and parts[0].upper() in ["S", "P", "D", "F", "G"]:
+            if len(parts) >= 2 and parts[0].upper() in _SHELL_L:
                 sh_type = parts[0].upper()
                 try:
                     n_prim = int(parts[1])
@@ -427,8 +495,7 @@ class _ElectronicParsingMixin:
                             coeffs.append(float(pp[2]))
                         curr += 1
 
-                    l_map = {"S": 0, "P": 1, "D": 2, "F": 3, "G": 4}
-                    l_val = l_map.get(sh_type, 0)
+                    l_val = _SHELL_L[sh_type]
 
                     if exps:
                         current_shells.append(
@@ -522,7 +589,16 @@ class _ElectronicParsingMixin:
                 or "INCREMENTAL FOCK MATRIX" in uu
             ):
                 header_idx = -1
+                # ORCA 6 prints the Fock-formation line under the DIIS header;
+                # searching only forward skipped to the SOSCF header.
+                for k in range(1, 4):
+                    uu_k = self.lines[max(i - k, 0)].upper()
+                    if "ITER" in uu_k and "ENERGY" in uu_k:
+                        header_idx = max(i - k, 0)
+                        break
                 for k in range(1, 15):
+                    if header_idx != -1:
+                        break
                     if i + k >= len(self.lines):
                         break
                     uu_k = self.lines[i + k].upper()

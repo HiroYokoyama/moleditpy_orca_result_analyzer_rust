@@ -126,7 +126,7 @@ class TestSummaryNamesTheJob(unittest.TestCase):
     def test_values_are_tagged_and_every_job_is_listed(self):
         code, out, _ = _cli(self.path)
         self.assertEqual(code, 0)
-        scf = next(line for line in out.splitlines() if line.startswith("SCF energy:"))
+        scf = next(line for line in out.splitlines() if line.startswith("Energy:"))
         self.assertTrue(scf.endswith("[job 2]"))
         self.assertNotIn("Gibbs:", out)
         self.assertIn("Jobs:        2 in this run; values above are from job 2", out)

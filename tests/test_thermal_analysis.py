@@ -232,6 +232,20 @@ class TestEnergyUnits(unittest.TestCase):
         self.assertEqual(dlg.table.units()["Temperature"], "K")
         self.assertEqual(pairs["Imaginary Frequencies"], "1")
 
+    def test_imaginary_values_are_listed_and_leave_the_energy_unit_alone(self):
+        data = {
+            "imaginary_freq_count": 2,
+            "imaginary_freqs": [-521.4, -4.7],
+            "corr_vib": 0.001,
+        }
+        dlg = _bare_dialog(data, show_details=True, unit="kcal/mol")
+        dlg.update_table()
+        pairs = dict(dlg.table.rows_as_pairs())
+        units = dlg.table.units()
+        self.assertEqual(pairs["Imaginary Frequencies"], "2 (-521.4, -4.7)")
+        self.assertEqual(units["Imaginary Frequencies"], "cm-1")
+        self.assertEqual(units["Thermal Vib Correction"], "kcal/mol")
+
     def test_missing_value_keeps_the_dash_with_the_unit(self):
         dlg = _bare_dialog({}, unit="kJ/mol")
         dlg.update_table()

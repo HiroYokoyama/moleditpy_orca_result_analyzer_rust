@@ -57,6 +57,7 @@ class SpectrumWidget(QWidget):
         self.invert_y = invert_y
         self.normalization_mode = "height"  # 'height' or 'area'
         self.broaden_in_energy = False  # If True, broaden in cm-1
+        self.stick_extra_columns = []  # (header, key) pairs added to the stick CSV
 
         self.x_range = None
         self.y_range = None
@@ -167,6 +168,15 @@ class SpectrumWidget(QWidget):
         """Save the current plot as a PNG."""
         self.canvas.figure.savefig(path, dpi=300, bbox_inches="tight")
 
+    def _wavelength_band_limits(self, xs, n_sigma):
+        """Wavelengths (nm) within which bands broadened in cm-1 reach n_sigma widths."""
+        cms = [1e7 / x for x in xs if x > 1e-6]
+        if not cms:
+            return min(xs), max(xs)
+        reach = n_sigma * self.sigma
+        red_edge = max(min(cms) - reach, min(cms) * 0.1)
+        return 1e7 / (max(cms) + reach), 1e7 / red_edge
+
     def save_csv(self, path):
         """Write the broadened curve, sampled over its visible range, to CSV."""
         # Filter valid data
@@ -186,12 +196,10 @@ class SpectrumWidget(QWidget):
         # Determine Range for CSV
         if self.x_range:
             min_x, max_x = min(self.x_range), max(self.x_range)
+        elif self.broaden_in_energy and not is_energy_axis:
+            min_x, max_x = self._wavelength_band_limits(xs, 5.0)
         else:
-            if self.broaden_in_energy and not is_energy_axis:
-                span = max(xs) - min(xs) if xs else 100
-                margin = max(50.0, span * 0.1)
-            else:
-                margin = self.sigma * 5  # A bit wider for CSV than plot default
+            margin = self.sigma * 5  # A bit wider for CSV than plot default
             min_x = min(xs) - margin
             max_x = max(xs) + margin
 
@@ -264,13 +272,18 @@ class SpectrumWidget(QWidget):
             x = item.get(self.x_key, 0.0)
             y = item.get(stick_key, 0.0)
             if abs(y) > 1e-12:
-                points.append((x, y))
+                points.append((x, y, item))
 
         if not points:
             return False
 
         # Sort by X
         points.sort(key=lambda p: p[0])
+        extras = [
+            (head, key)
+            for head, key in self.stick_extra_columns
+            if any(key in item for _x, _y, item in points)
+        ]
 
         try:
             with open(path, "w", newline="", encoding="utf-8") as f:
@@ -278,9 +291,11 @@ class SpectrumWidget(QWidget):
                 # Header
                 x_head = self.x_unit if self.x_unit else "X"
                 y_head = stick_unit if stick_unit else "Y"
-                writer.writerow([x_head, y_head])
-                for x, y in points:
-                    writer.writerow([x, y])
+                writer.writerow([x_head, y_head] + [head for head, _key in extras])
+                for x, y, item in points:
+                    writer.writerow(
+                        [x, y] + [item.get(key, "") for _head, key in extras]
+                    )
             return True
         except (OSError, IndexError, ValueError):
             return False
@@ -376,19 +391,13 @@ class SpectrumWidget(QWidget):
             if self.x_range:
                 new_xmin, new_xmax = min(self.x_range), max(self.x_range)
             else:
-                # Calculate margin based on broadening type and axis unit
                 if self.broaden_in_energy and not is_energy_axis:
-                    # Case: Plotting in nm, but Sigma is in cm-1 (e.g. 3000)
-                    # We cannot use sigma directly for nm margin.
-                    # Use a heuristic margin: 50 nm or 10% of data span
-                    span = max(xs) - min(xs) if xs else 100
-                    margin = max(50.0, span * 0.1)
+                    # Sigma is in cm-1, so the band's reach in nm depends on where it lies
+                    new_xmin, new_xmax = self._wavelength_band_limits(xs, 3.0)
                 else:
                     # Standard case: Sigma matches axis unit
-                    margin = self.sigma * 3
-
-                new_xmin = min(xs) - margin
-                new_xmax = max(xs) + margin
+                    new_xmin = min(xs) - self.sigma * 3
+                    new_xmax = max(xs) + self.sigma * 3
                 if new_xmax - new_xmin < 1.0:
                     new_xmin -= 10
                     new_xmax += 10
@@ -400,12 +409,13 @@ class SpectrumWidget(QWidget):
 
             # Recalculate plot margin for consistency
             if self.broaden_in_energy and not is_energy_axis:
-                plot_margin = max(100.0, (data_max_x - data_min_x) * 0.2)
+                band_min_x, band_max_x = self._wavelength_band_limits(xs, 5.0)
+                plot_min_x = min(band_min_x, new_xmin)
+                plot_max_x = max(band_max_x, new_xmax)
             else:
                 plot_margin = max(self.sigma * 10, 500)
-
-            plot_min_x = data_min_x - plot_margin
-            plot_max_x = data_max_x + plot_margin
+                plot_min_x = data_min_x - plot_margin
+                plot_max_x = data_max_x + plot_margin
 
             # Use wavenumber grid if broadening in energy
             is_energy = is_energy_axis

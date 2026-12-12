@@ -7,6 +7,7 @@ concrete values extracted from those files.
 """
 
 import os
+import re
 import sys
 import unittest
 
@@ -1811,6 +1812,67 @@ class TestValidOutputsParseQuietly(unittest.TestCase):
         self.assertEqual(
             records, [], "parser warned on valid input:\n" + "\n".join(records)
         )
+
+
+# ---------------------------------------------------------------------------
+# SCF trace: every printed iteration of every SCF run
+# ---------------------------------------------------------------------------
+
+_ITER_LINE = re.compile(r"^\s*(\d+)\s+(-?\d+\.\d+)\s")
+
+
+def _printed_scf_runs(filename):
+    """Iterations ORCA printed for each SCF run, from its first header to SCF CONVERGED."""
+    runs, cur = [], None
+    with open(os.path.join(_SAMPLES, filename), encoding="utf-8", errors="replace") as f:
+        for line in f:
+            s = line.strip()
+            u = s.upper()
+            if s.startswith(("Iteration", "ITER")) and "ENERGY" in u:
+                if cur is None:
+                    cur = []
+                continue
+            if cur is not None:
+                m = _ITER_LINE.match(line)
+                if m:
+                    cur.append((int(m.group(1)), float(m.group(2))))
+                if "SCF CONVERGED" in u or "SCF NOT CONVERGED" in u:
+                    runs.append(cur)
+                    cur = None
+    return runs
+
+
+class TestScfTraceKeepsDiisIterations(unittest.TestCase):
+    """ORCA 6 prints the Fock-formation note under the DIIS header of later runs.
+
+    The trace used to start at the SOSCF header and lose the DIIS iterations.
+    """
+
+    def _traces(self, filename):
+        return [
+            [(d["iter"], d["energy"]) for d in t["iterations"]]
+            for t in _load(filename).data["scf_traces"]
+        ]
+
+    def test_acetone_cycle_2_starts_at_iteration_1(self):
+        trace = self._traces("acetone-opt.out")[1]
+        self.assertEqual([it for it, _ in trace], [1, 2, 3, 4, 5, 6, 7])
+        self.assertAlmostEqual(trace[0][1], -192.8952785858, places=9)
+        self.assertAlmostEqual(trace[1][1], -192.8953690229, places=9)
+
+    def test_ethane_scan_keeps_all_227_iterations(self):
+        self.assertEqual(sum(map(len, self._traces("ethane-scan.out"))), 227)
+
+    def test_o2_cycle_2_keeps_its_first_four_iterations(self):
+        trace = self._traces("o2-opt_orb.out")[1]
+        self.assertEqual([it for it, _ in trace], list(range(1, 10)))
+
+    def test_every_run_of_every_sample_matches_the_printout(self):
+        for name in sorted(os.listdir(_SAMPLES)):
+            if not name.endswith(".out"):
+                continue
+            with self.subTest(sample=name):
+                self.assertEqual(self._traces(name), _printed_scf_runs(name))
 
 
 if __name__ == "__main__":

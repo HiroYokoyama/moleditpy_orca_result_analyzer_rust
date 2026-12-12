@@ -637,6 +637,15 @@ class _TreeWidget(_StatefulBase):
         self._top = []
         self._current = None
 
+    def setHeaderLabels(self, labels):
+        self._headers = [str(label) for label in labels]
+
+    def headerItem(self):
+        return _TreeItem(getattr(self, "_headers", []))
+
+    def columnCount(self):
+        return len(getattr(self, "_headers", []))
+
     def addTopLevelItem(self, item):
         self._top.append(item)
 

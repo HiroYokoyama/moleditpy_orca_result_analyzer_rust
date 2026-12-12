@@ -53,10 +53,15 @@ def _element_weights(atoms, kind):
     return np.array(weights)
 
 
-def anchor_point(mode, atoms, coords, weights=_element_weights):
-    """The point the arrow is placed relative to, in Angstrom."""
+def anchor_point(mode, atoms, coords, weights=_element_weights, ghosts=None):
+    """The point the arrow is placed relative to, in Angstrom; ghost atoms are left out."""
     if mode == "origin" or not coords:
         return np.zeros(3)
+    if ghosts and len(ghosts) == len(coords) and not all(ghosts):
+        keep = [i for i, g in enumerate(ghosts) if not g]
+        coords = [coords[i] for i in keep]
+        if len(atoms) == len(ghosts):
+            atoms = [atoms[i] for i in keep]
     xyz = np.asarray(coords, dtype=float)
     if mode in ("mass", "charge") and len(atoms) == len(xyz):
         try:
@@ -287,6 +292,7 @@ class DipoleDialog(QDialog):
                 self.combo_anchor.currentData() or DEFAULT_ANCHOR,
                 data.get("atoms", []),
                 data.get("coords", []),
+                ghosts=data.get("atom_ghost"),
             )
             # Debye throughout, so the arrow length matches the number shown.
             placed = arrow_placement(

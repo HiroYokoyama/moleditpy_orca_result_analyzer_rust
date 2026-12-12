@@ -63,6 +63,8 @@ class TestSphericalShellShapes(unittest.TestCase):
         2: [0, 1, -1, 2, -2],
         3: [0, 1, -1, 2, -2, 3, -3],
         4: [0, 1, -1, 2, -2, 3, -3, 4, -4],
+        5: [0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5],
+        6: [0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 6, -6],
     }
 
     @staticmethod
@@ -121,6 +123,20 @@ class TestSphericalShellShapes(unittest.TestCase):
                     self._cos_similarity(4, component, m), 1.0, places=6
                 )
 
+    def test_every_h_component_matches_its_harmonic(self):
+        for component, m in enumerate(self.ORDERS[5]):
+            with self.subTest(m=m):
+                self.assertAlmostEqual(
+                    self._cos_similarity(5, component, m), 1.0, places=6
+                )
+
+    def test_every_i_component_matches_its_harmonic(self):
+        for component, m in enumerate(self.ORDERS[6]):
+            with self.subTest(m=m):
+                self.assertAlmostEqual(
+                    self._cos_similarity(6, component, m), 1.0, places=6
+                )
+
 
 @unittest.skipIf(BasisSetEngine is None, f"extension not built: {_IMPORT_ERROR}")
 class TestNodalAngles(unittest.TestCase):
@@ -172,18 +188,18 @@ class TestUnsupportedShellsAreRejected(unittest.TestCase):
     shell read the wrong slice of the MO coefficient vector.
     """
 
-    def test_s_through_g_are_accepted(self):
-        eng = BasisSetEngine([_shell(i) for i in range(5)])
-        self.assertEqual(eng.n_basis, 1 + 3 + 5 + 7 + 9)
+    def test_s_through_i_are_accepted(self):
+        eng = BasisSetEngine([_shell(i) for i in range(7)])
+        self.assertEqual(eng.n_basis, 1 + 3 + 5 + 7 + 9 + 11 + 13)
 
-    def test_an_h_shell_is_rejected(self):
+    def test_a_k_shell_is_rejected(self):
         with self.assertRaises(UnsupportedBasisError):
-            BasisSetEngine([_shell(0), _shell(5)])
+            BasisSetEngine([_shell(0), _shell(7)])
 
     def test_the_message_names_the_shell_letter(self):
         with self.assertRaises(UnsupportedBasisError) as ctx:
-            BasisSetEngine([_shell(5)])
-        self.assertIn("H shell", str(ctx.exception))
+            BasisSetEngine([_shell(7)])
+        self.assertIn("K shell", str(ctx.exception))
 
     def test_an_out_of_range_type_is_rejected(self):
         with self.assertRaises(UnsupportedBasisError):

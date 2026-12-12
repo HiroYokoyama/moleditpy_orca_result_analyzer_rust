@@ -178,9 +178,9 @@ class _NMRExportMixin:
         for c in self.couplings:
             idx1 = c["atom_idx1"]
             idx2 = c["atom_idx2"]
-            j_val = abs(c["coupling"])
+            j_val = c["coupling"]
 
-            if j_val < 0.1:
+            if abs(j_val) < 0.1:
                 continue  # Ignore tiny couplings
 
             partner = None

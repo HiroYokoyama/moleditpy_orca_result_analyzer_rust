@@ -125,22 +125,41 @@ class TestImaginaryFrequencyCount(unittest.TestCase):
             data = _parse(name).data
             self.assertEqual(data["thermal"]["imaginary_freq_count"], 0, name)
 
-    def test_small_negative_noise_is_not_counted(self):
-        """Unprojected rotations arrive as tiny negative values; counting them
-        reported a transition state for a perfectly good minimum."""
-        from orca_result_analyzer_rust.parser import IMAGINARY_FREQ_THRESHOLD
+    def test_every_negative_frequency_is_counted(self):
+        """As ORCA flags them and cclib reports them: no magnitude cutoff."""
+        from orca_result_analyzer_rust.parser import classify_imaginary
 
-        self.assertGreater(IMAGINARY_FREQ_THRESHOLD, 0.0)
-        noise = [-0.02, -3.1, 0.0, 120.0]
-        counted = [f for f in noise if f < -IMAGINARY_FREQ_THRESHOLD]
-        self.assertEqual(counted, [])
+        imaginary, soft = classify_imaginary([0.0] * 6 + [-521.4, -4.7, 120.0])
+        self.assertEqual(imaginary, [-521.4, -4.7])
+        self.assertEqual(soft, [-4.7])
 
-    def test_a_genuine_imaginary_mode_is_still_counted(self):
-        from orca_result_analyzer_rust.parser import IMAGINARY_FREQ_THRESHOLD
+    def test_projected_zero_modes_are_not_imaginary(self):
+        from orca_result_analyzer_rust.parser import classify_imaginary
 
-        modes = [-521.4, -0.01, 0.0, 300.0]
-        counted = [f for f in modes if f < -IMAGINARY_FREQ_THRESHOLD]
-        self.assertEqual(counted, [-521.4])
+        self.assertEqual(classify_imaginary([0.0] * 6 + [34.1]), ([], []))
+
+    def test_a_small_imaginary_mode_in_a_real_output_is_counted(self):
+        """acetone-opt.out with mode 6 edited in memory to -4.70 cm-1;
+        the fixture file itself is unchanged."""
+        from orca_result_analyzer_rust.parser import OrcaParser
+
+        path = os.path.join(SAMPLES, "acetone-opt.out")
+        with open(path, "r", encoding="utf-8", errors="ignore") as fh:
+            content = fh.read()
+        edited = content.replace(
+            "     6:      34.13 cm**-1", "     6:      -4.70 cm**-1"
+        )
+        self.assertEqual(
+            sum(a != b for a, b in zip(content.splitlines(), edited.splitlines())), 1
+        )
+        content = edited
+        parser = OrcaParser()
+        parser.load_from_memory(content, path)
+        thermal = parser.data["thermal"]
+        self.assertEqual(thermal["imaginary_freq_count"], 1)
+        self.assertEqual(thermal["imaginary_freqs"], [-4.7])
+        self.assertEqual(thermal["soft_imaginary_count"], 1)
+        self.assertEqual(parser.data["jobs"][-1]["n_imaginary"], 1)
 
 
 # ---------------------------------------------------------------------------

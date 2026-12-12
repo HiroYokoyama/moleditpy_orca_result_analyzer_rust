@@ -84,6 +84,12 @@ def _nbo_totals_text(totals):
     return text
 
 
+def _nbo_atom_number(hybrid):
+    """NBO's own 1-based atom number for a hybrid, matching the orbital's label."""
+    idx = hybrid.get("atom_idx")
+    return idx + 1 if isinstance(idx, int) else "?"
+
+
 def _dev(value):
     """Format a bond-bending deviation, '--' when NBO printed none."""
     return f"{value:.1f}" if value is not None else "--"
@@ -537,7 +543,7 @@ class BondAnalysisDialog(QDialog):
             for h in hybrids:
                 weight = f"  weight {h['weight_pct']:.2f}%" if "weight_pct" in h else ""
                 lines.append(
-                    f"  {h['atom_sym']} {h['atom_idx']}:"
+                    f"  {h['atom_sym']} {_nbo_atom_number(h)}:"
                     f"  s {h['s_pct']:.2f}%,  p {h['p_pct']:.2f}%,"
                     f"  d {h['d_pct']:.2f}%   [{h['label']}]{weight}"
                 )
@@ -546,7 +552,9 @@ class BondAnalysisDialog(QDialog):
                 lines.append("Raw (from ORCA output):")
                 for h in hybrids:
                     if h.get("raw"):
-                        lines.append(f"  {h['atom_sym']} {h['atom_idx']}:  {h['raw']}")
+                        lines.append(
+                            f"  {h['atom_sym']} {_nbo_atom_number(h)}:  {h['raw']}"
+                        )
         QMessageBox.information(self, f"NBO #{o['index']} detail", "\n".join(lines))
 
     def reject(self):

@@ -2,7 +2,8 @@
 
 ``moleditpy -r orca_result_analyzer_rust parse FILE`` prints a summary, and
 ``--json`` the parsed data that every dialog reads, for scripts and ``jq``;
-``xyz FILE`` writes the final structure, and ``xyz --all`` every step.
+``xyz FILE`` writes the final structure, and ``xyz --all`` every step, or the
+IRC points when ORCA's ``<name>_IRC_Full_trj.xyz`` lies beside the output.
 No QApplication is created.
 """
 
@@ -14,7 +15,13 @@ from collections import Counter
 
 from . import PLUGIN_VERSION
 from .loading import read_orca_text
-from .parser import IMAGINARY_FREQ_THRESHOLD, OrcaParser
+from .parser import (
+    IMAGINARY_FREQ_THRESHOLD,
+    OrcaParser,
+    classify_imaginary,
+    format_imaginary,
+    irc_trajectory_steps,
+)
 
 PROGRAM = "ORCA"
 _PACKAGE = __package__ or "orca_result_analyzer_rust"
@@ -101,12 +108,13 @@ def _frontier(orbitals):
 
 _TAGGED = (
     "Molecule:",
-    "SCF energy:",
+    "Energy:",
     "<S**2>:",
     "HOMO/LUMO:",
     "Dipole:",
     "Steps:",
     "Optimised:",
+    "IRC:",
     "Frequencies:",
     "Gibbs:",
     "Excited:",
@@ -131,17 +139,50 @@ def _job_lines(jobs):
         if job.get("optimized"):
             values.append("optimised")
         if job.get("n_frequencies"):
-            values.append(
-                f"{job['n_frequencies']} modes ({job['n_imaginary']} imaginary)"
-            )
+            text = f"{job['n_frequencies']} modes ({job['n_imaginary']} imaginary"
+            imaginary = job.get("imaginary_freqs") or []
+            if imaginary:
+                soft = [f for f in imaginary if f > -IMAGINARY_FREQ_THRESHOLD]
+                text += ": " + format_imaginary(imaginary, soft)
+            values.append(text + ")")
         gibbs = (job.get("thermal") or {}).get("gibbs")
         if gibbs is not None:
             values.append(f"G {gibbs:.8f} Eh")
+        if job.get("n_irc_points"):
+            values.append(f"{job['n_irc_points']} IRC points")
         if job.get("n_excited_states"):
             values.append(f"{job['n_excited_states']} excited states")
         if job.get("n_nmr_shieldings"):
             values.append(f"{job['n_nmr_shieldings']} NMR shieldings")
         lines.append("             " + (", ".join(values) or "(no results)"))
+    return lines
+
+
+def _irc_lines(data):
+    """The IRC path: points, TS and end energies, and where its geometries came from."""
+    points = data.get("irc_path") or []
+    if not points:
+        return []
+    text = f"IRC:         {len(points)} points"
+    ts = [p for p in points if p.get("ts")]
+    if ts and ts[0].get("energy") is not None:
+        text += f", TS at point {ts[0]['step']} ({ts[0]['energy']:.6f} Eh)"
+    ends = [p for p in (points[0], points[-1]) if p.get("energy") is not None]
+    if len(ends) == 2:
+        text += (
+            f", ends {ends[0]['energy']:.6f} Eh (point {ends[0]['step']}) "
+            f"and {ends[1]['energy']:.6f} Eh (point {ends[1]['step']})"
+        )
+    lines = [text]
+    if data.get("irc_trj_path"):
+        lines.append(
+            f"             geometries from {os.path.basename(data['irc_trj_path'])}"
+        )
+    elif data.get("irc_trj_warning"):
+        lines.append(f"             no geometries: {data['irc_trj_warning']}")
+    else:
+        name = data.get("irc_trj_file") or "<name>_IRC_Full_trj.xyz"
+        lines.append(f"             no geometries: {name} not found beside the output")
     return lines
 
 
@@ -163,7 +204,9 @@ def summary_lines(path, data):
             f"multiplicity {data.get('mult', 1)}"
         )
     if data.get("scf_energy") is not None:
-        lines.append(f"SCF energy:  {data['scf_energy']:.10f} Eh")
+        lines.append(
+            f"Energy:      {data['scf_energy']:.10f} Eh (final single point)"
+        )
     s2 = data.get("spin_s2")
     if isinstance(s2, dict) and s2.get("actual") is not None:
         lines.append(f"<S**2>:      {s2['actual']:.4f} (ideal {s2.get('ideal')})")
@@ -186,12 +229,14 @@ def summary_lines(path, data):
         if kinds.get("opt_cycle") and not data.get("is_scan"):
             state = "converged" if _optimisation_converged(data) else "not converged"
             lines.append(f"Optimised:   {state}")
-    modes = [m for m in data.get("frequencies") or [] if m.get("freq")]
+    lines += _irc_lines(data)
+    all_freqs = [m.get("freq", 0.0) for m in data.get("frequencies") or []]
+    modes = [f for f in all_freqs if f]
     if modes:
-        imaginary = [m["freq"] for m in modes if m["freq"] < -IMAGINARY_FREQ_THRESHOLD]
+        imaginary, soft = classify_imaginary(all_freqs)
         text = f"Frequencies: {len(modes)} modes, {len(imaginary)} imaginary"
         if imaginary:
-            text += f" (lowest {min(imaginary):.1f} cm-1)"
+            text += f" ({format_imaginary(imaginary, soft)})"
         lines.append(text)
     thermal = data.get("thermal") or {}
     if thermal.get("gibbs") is not None:
@@ -289,15 +334,17 @@ def _build_parser():
         "xyz",
         help="write the final structure, or every step, as XYZ",
         description="Write the final structure as XYZ in Angstrom, or with --all "
-        "every step as a multi-frame XYZ: the points of a scan or IRC, otherwise "
-        "the optimisation cycles.",
+        "every step as a multi-frame XYZ: the points of a scan, otherwise the "
+        "points of an IRC path, otherwise the optimisation cycles. An IRC output "
+        "holds no geometries along the path; they are read from ORCA's "
+        "<name>_IRC_Full_trj.xyz beside it.",
     )
     xyz.add_argument("file", help=f"{PROGRAM} output file")
     xyz.add_argument(
         "--all",
         action="store_true",
-        help="every scan or IRC point, or every optimisation cycle, one frame "
-        "each with its energy in the comment line",
+        help="every scan point, IRC point (from <name>_IRC_Full_trj.xyz) or "
+        "optimisation cycle, one frame each with its energy in the comment line",
     )
     xyz.add_argument(
         "-o",
@@ -342,7 +389,22 @@ def xyz_frame(atoms, coords, comment):
     return "\n".join(lines)
 
 
+def _without_ghosts(atoms, coords, ghost):
+    """Drop ghost points (ZA = 0), which an XYZ file would read as real atoms."""
+    if len(ghost) != len(atoms):
+        return atoms, coords
+    kept = [(a, c) for a, c, g in zip(atoms, coords, ghost) if not g]
+    return [a for a, _ in kept], [c for _, c in kept]
+
+
 def _step_comment(step):
+    if step.get("type") == "irc_point":
+        parts = [f"IRC point {step['step']}"]
+        if step.get("energy") is not None:
+            parts.append(f"E = {step['energy']:.12f} Eh")
+        if step.get("irc_ts"):
+            parts.append("TS")
+        return "  ".join(parts)
     if step.get("type") == "scan_step" and step.get("scan_step_id") is not None:
         parts = [f"point {step['scan_step_id']}"]
     else:
@@ -355,12 +417,17 @@ def _step_comment(step):
 
 
 def trajectory_steps(data):
-    """The steps to write: a scan's or IRC's points, otherwise every cycle."""
+    """The steps to write: a scan's points, otherwise the IRC points, otherwise every cycle."""
     steps = [
         s for s in data.get("scan_steps") or [] if s.get("atoms") and s.get("coords")
     ]
     points = [s for s in steps if s.get("type") == "scan_step"]
-    return points or steps
+    irc = [
+        s
+        for s in irc_trajectory_steps(data.get("irc_path"))
+        if s["atoms"] and s["coords"]
+    ]
+    return points or irc or steps
 
 
 def _xyz_command(args):
@@ -368,16 +435,25 @@ def _xyz_command(args):
     if data is None:
         return status
     name = os.path.basename(args.file)
+    ghost = data.get("atom_ghost") or []
     if args.all:
         steps = trajectory_steps(data)
         if not steps:
-            print(
-                f"Error: {name} has no optimisation, scan or IRC steps.",
-                file=sys.stderr,
-            )
+            message = f"Error: {name} has no optimisation or scan steps"
+            if data.get("irc_path"):
+                trj = data.get("irc_trj_file") or "<name>_IRC_Full_trj.xyz"
+                reason = data.get("irc_trj_warning") or f"{trj} was not found beside it"
+                message += (
+                    f", and the geometries of its {len(data['irc_path'])} IRC "
+                    f"points are not in the output: {reason}"
+                )
+            print(message + ".", file=sys.stderr)
             return 1
         frames = [
-            xyz_frame(s["atoms"], s["coords"], f"{name}  {_step_comment(s)}")
+            xyz_frame(
+                *_without_ghosts(s["atoms"], s["coords"], ghost),
+                f"{name}  {_step_comment(s)}",
+            )
             for s in steps
         ]
     else:
@@ -387,7 +463,9 @@ def _xyz_command(args):
         comment = name
         if data.get("scf_energy") is not None:
             comment += f"  E = {data['scf_energy']:.10f} Eh"
-        frames = [xyz_frame(data["atoms"], data["coords"], comment)]
+        frames = [
+            xyz_frame(*_without_ghosts(data["atoms"], data["coords"], ghost), comment)
+        ]
     _write(args, "\n".join(frames))
     return 0
 

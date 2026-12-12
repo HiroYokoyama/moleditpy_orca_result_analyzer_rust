@@ -1,5 +1,6 @@
 """NMR dialog mixin: stick/simulated spectrum plotting, highlighting and 3D labels."""
 
+import math
 import re
 import logging
 import threading
@@ -17,9 +18,14 @@ except ImportError as e:
 from matplotlib.ticker import MaxNLocator
 
 from .utils import notify
+from .nmr_merge import usable_merge_groups
 
-# Lines broadcast against the grid at once: bounds memory and cancel latency
-_LINE_CHUNK = 256
+# Lines x grid points broadcast at once: bounds memory and cancel latency
+_BROADCAST_BUDGET = 2_000_000
+# Grid spacing as a fraction of the line width, and the grid size bounds
+_POINTS_PER_WIDTH = 10
+_MIN_POINTS = 8192
+_MAX_POINTS = 2**19
 
 
 def _simulate_lineshape(specs, x_grid, width_hz, cancel):
@@ -31,17 +37,18 @@ def _simulate_lineshape(specs, x_grid, width_hz, cancel):
     y = np.zeros_like(x_grid)
     hw2 = (0.5 * width_hz) ** 2
     scale = 0.5 / width_hz
+    chunk = max(1, _BROADCAST_BUDGET // max(1, len(x_grid)))
     for centre, intensity, couplings in specs:
         if cancel.is_set():
             return None
         peaks = np.asarray(
             first_order_multiplet((centre, intensity), couplings), dtype=float
         )
-        for i in range(0, len(peaks), _LINE_CHUNK):
+        for i in range(0, len(peaks), chunk):
             if cancel.is_set():
                 return None
-            v0 = peaks[i : i + _LINE_CHUNK, 0][:, None]
-            amp = peaks[i : i + _LINE_CHUNK, 1][:, None]
+            v0 = peaks[i : i + chunk, 0][:, None]
+            amp = peaks[i : i + chunk, 1][:, None]
             y += (scale * amp * hw2 / (hw2 + (x_grid - v0) ** 2)).sum(axis=0)
     return y
 
@@ -242,7 +249,7 @@ class _NMRPlotMixin:
         processed_indices = set()
 
         # 1. Merged groups
-        for group in self.merged_peaks:
+        for group in usable_merge_groups(self.merged_peaks, self.data):
             indices = group["indices"]
             # Include the group only if one of its atoms is on screen
             if any(idx in displayed_indices for idx in indices):
@@ -610,7 +617,6 @@ class _NMRPlotMixin:
             ratio = abs(self.GAMMA[element_only]) / self.GAMMA["H"]
 
         spectrometer_freq = base_freq_mhz * ratio
-        points = 8192
         width_hz = (
             max(0.1, self.spin_real_width.value())
             if getattr(self, "spin_real_width", None) is not None
@@ -618,8 +624,9 @@ class _NMRPlotMixin:
         )
 
         # --- J-coupling and multiplet construction ---
+        groups = usable_merge_groups(self.merged_peaks, self.data)
         atom_to_group_size = {
-            idx: len(g["indices"]) for g in self.merged_peaks for idx in g["indices"]
+            idx: len(g["indices"]) for g in groups for idx in g["indices"]
         }
         all_multiplets = []
 
@@ -664,7 +671,7 @@ class _NMRPlotMixin:
                                     pid = next(
                                         (
                                             min(g["indices"])
-                                            for g in self.merged_peaks
+                                            for g in groups
                                             if other in g["indices"]
                                         ),
                                         other,
@@ -712,6 +719,17 @@ class _NMRPlotMixin:
         l_low_sim = l_low - span * 0.1
         l_high_sim = l_high + span * 0.1
 
+        # A grid coarser than the line width misses the Lorentzian maxima
+        points = int(
+            min(
+                _MAX_POINTS,
+                max(
+                    _MIN_POINTS,
+                    math.ceil((l_high_sim - l_low_sim) * _POINTS_PER_WIDTH / width_hz)
+                    + 1,
+                ),
+            )
+        )
         x_hz_grid = np.linspace(l_low_sim, l_high_sim, points)
         y_total = np.zeros_like(x_hz_grid)
         gamma = width_hz / 2.0

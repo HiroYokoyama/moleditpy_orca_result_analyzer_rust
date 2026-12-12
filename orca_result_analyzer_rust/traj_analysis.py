@@ -101,8 +101,9 @@ class TrajectoryResultDialog(QDialog):
         is_neb = any(
             s.get("type", None) in ["neb_image", "neb_step"] for s in self.all_steps
         )
+        is_irc = any(s.get("type") == "irc_point" for s in self.all_steps)
 
-        self.show_relative = self.showing_scan_points or is_neb
+        self.show_relative = self.showing_scan_points or is_neb or is_irc
 
         # Default X-axis to Coordinate for NEB (always) or if scan coord values are present.
         # NEB path distance is always the meaningful x-axis even when dist=0.0 on the first image.
@@ -722,6 +723,8 @@ class TrajectoryResultDialog(QDialog):
             cv = step.get("dist", None)
         if cv is not None:
             coord_info = f" | Coord: {cv:.6f}"
+        if step.get("irc_ts"):
+            coord_info += " | TS"
 
         if self.show_relative:
             self.lbl_info.setText(
@@ -1165,6 +1168,9 @@ class TrajectoryResultDialog(QDialog):
                     ]
                     if has_coord:
                         header.insert(1, "Coordinate")
+                    has_ts = any(s.get("irc_ts") for s in self.steps)
+                    if has_ts:
+                        header.append("TS")
                     writer.writerow(header)
                     mode = "Relative" if self.show_relative else "Absolute"
                     for i, step in enumerate(self.steps):
@@ -1176,6 +1182,8 @@ class TrajectoryResultDialog(QDialog):
                             if cv is None:
                                 cv = step.get("dist")
                             row.insert(1, cv if cv is not None else "")
+                        if has_ts:
+                            row.append("TS" if step.get("irc_ts") else "")
                         writer.writerow(row)
                 notify(self, f"Data saved to: {os.path.basename(path)}", 5000)
             # Qt slot: a slot must never crash the app (CONTRIBUTING.md 4B)

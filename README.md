@@ -11,7 +11,7 @@
 A comprehensive plugin for MoleditPy to analyze and visualize results from ORCA quantum chemistry calculations.
 
 This edition synchronizes its UI, analysis features and complete test suite with
-Python plugin **5.4.1**, commit `d031d2b3f5b5284e9a57be9e766f2f1707f12318`.
+Python plugin **5.8.1**, commit `0fedb63196539554aee9fdc4fea97f0937605a29`.
 The bulk output parser and MO grid evaluator remain compiled Rust extensions.
 Shared Python mixins provide helper APIs and NBO/spin parsing. See
 [PYTHON_SYNC.md](PYTHON_SYNC.md) for the file-by-file classification and
@@ -237,7 +237,7 @@ python run_tests.py tests/ -p pytest_cov --cov=orca_result_analyzer_rust --cov-r
 Build the extensions first. The runner disables pytest plugin autoload so a local
 pytest-qt installation cannot replace the headless Qt test stubs. Coverage reports
 Python wrappers/UI only; the native Rust numerical assertions are separate tests.
-The build-artifact and plugin versions are aligned at 5.4.1 for this synchronization.
+The build-artifact and plugin versions are aligned at 5.8.1 for this synchronization.
 
 This edition retains its existing GPLv3 license. Synced LGPL source and dependency
 notices are documented in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
