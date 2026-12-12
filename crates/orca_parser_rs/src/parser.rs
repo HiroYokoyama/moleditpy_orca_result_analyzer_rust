@@ -61,6 +61,9 @@ static RE_FUSED_LABEL: Lazy<Regex> =
 static RE_MERGED_ATOM: Lazy<Regex> = Lazy::new(|| Regex::new(r"^(\d+)([A-Za-z]+)$").unwrap());
 static RE_NEB_TRJ: Lazy<Regex> =
     Lazy::new(|| Regex::new(r"(?i)Current trajectory will be written to\s*\.+\s*(.+)").unwrap());
+static RE_NEB_KEYWORD: Lazy<Regex> =
+    Lazy::new(|| Regex::new(r"(?i)^\|\s*\d+>\s*!.*\bNEB\b").unwrap());
+static RE_AO_LABEL: Lazy<Regex> = Lazy::new(|| Regex::new(r"^\d+[spdfghik]").unwrap());
 static RE_MAX_STATS: Lazy<Regex> =
     Lazy::new(|| Regex::new(r"(?i)(Max\([^)]+\))\s+([-\d\.]+)").unwrap());
 static RE_FLOATS_IN_LINE: Lazy<Regex> =
@@ -86,12 +89,11 @@ fn parse_f64(s: &str) -> Option<f64> {
 /// column, so counting "(cm**-1)" shifts every lookup one place right —
 /// Raman activity would be read from the depolarization column, and ORCA 4's
 /// "Mode freq (cm**-1) T**2 ..." IR header would resolve to TX.
-fn find_intensity_column(
+fn find_optional_intensity_column(
     lines: &[&str],
     section_start: usize,
     wanted: &[&str],
-    default: usize,
-) -> usize {
+) -> Option<usize> {
     let start = (section_start + 1).min(lines.len());
     let end = (section_start + 6).min(lines.len());
     for line in &lines[start..end] {
@@ -106,11 +108,20 @@ fn find_intensity_column(
             .collect();
         for name in wanted {
             if let Some(pos) = lowered.iter().position(|c| c == name) {
-                return pos;
+                return Some(pos);
             }
         }
     }
-    default
+    None
+}
+
+fn find_intensity_column(
+    lines: &[&str],
+    section_start: usize,
+    wanted: &[&str],
+    default: usize,
+) -> usize {
+    find_optional_intensity_column(lines, section_start, wanted).unwrap_or(default)
 }
 
 fn parse_i32(s: &str) -> Option<i32> {
@@ -147,6 +158,7 @@ struct ParsedData {
     is_scan: bool,
     is_neb: bool,
     neb_trj_file: Option<String>,
+    irc_trj_file: Option<String>,
 
     scf_traces: Vec<ScfTrace>,
     frequencies: Vec<FreqEntry>,
@@ -160,6 +172,9 @@ struct ParsedData {
     atom_ghost: Vec<bool>,
     nics: Vec<NicsPoint>,
     thermal: HashMap<String, f64>,
+    thermal_imag_freqs: Option<Vec<f64>>,
+    thermal_imag_count: Option<usize>,
+    thermal_soft_imag_count: Option<usize>,
     scan_steps: Vec<ScanStep>,
     all_gradients: Vec<GradientBlock>,
     gradients: Vec<Gradient>,
@@ -205,6 +220,7 @@ struct FreqEntry {
     freq: f64,
     ir: f64,
     raman: f64,
+    raman_depol: Option<f64>,
     vector: Vec<[f64; 3]>,
     dipole_deriv: Option<[f64; 3]>,
 }
@@ -450,7 +466,7 @@ impl<'a> OrcaRustParser<'a> {
             if uu.contains("RELAXED SURFACE SCAN") {
                 data.is_scan = true;
             }
-            if uu.contains("NUDGED ELASTIC BAND") || uu.contains(" NEB ") {
+            if uu.contains("NUDGED ELASTIC BAND") || RE_NEB_KEYWORD.is_match(line) {
                 data.is_neb = true;
             }
             if uu.contains("CURRENT TRAJECTORY WILL BE WRITTEN TO") {
@@ -458,6 +474,11 @@ impl<'a> OrcaRustParser<'a> {
                     data.neb_trj_file = Some(cap[1].trim().to_string());
                 } else {
                     data.neb_trj_file = stripped.split_whitespace().last().map(|s| s.to_string());
+                }
+            }
+            if uu.contains("STORING FULL IRC TRAJECTORY IN") {
+                if let Some((_, rhs)) = line.split_once("....") {
+                    data.irc_trj_file = Some(rhs.trim().to_string());
                 }
             }
             if uu.contains("CARTESIAN COORDINATES (ANGSTROEM)") {
@@ -695,7 +716,11 @@ impl<'a> OrcaRustParser<'a> {
             let uu_line = self.upper(i);
 
             // --- NEB PATH SUMMARY ---
-            if uu_line.contains("PATH SUMMARY") && i > 0 && self.get(i - 1).contains("----") {
+            if uu_line.contains("PATH SUMMARY")
+                && !uu_line.contains("IRC PATH SUMMARY")
+                && i > 0
+                && self.get(i - 1).contains("----")
+            {
                 let mut curr = i + 1;
                 let mut header_found = false;
                 while curr < self.len() && curr < i + 10 {
@@ -913,10 +938,11 @@ impl<'a> OrcaRustParser<'a> {
                         u.contains("RELAXED SURFACE SCAN STEP")
                             || u.contains("OPTIMIZATION CYCLE")
                             || u.contains("FINAL ENERGY EVALUATION AT THE STATIONARY POINT")
+                            || u.contains("ORCA TERMINATED NORMALLY")
                     })
                     .unwrap_or(self.len());
                 let mut final_en = f64::NAN;
-                for k in i..next_marker.min(i + 1500) {
+                for k in (i + 1)..next_marker {
                     let uu_k = self.get(k).to_uppercase();
                     if uu_k.contains("FINAL SINGLE POINT ENERGY") {
                         if let Some(v) = self.get(k).split_whitespace().last().and_then(parse_f64) {
@@ -1067,6 +1093,7 @@ impl<'a> OrcaRustParser<'a> {
         }
         if let Some(rs) = raman_start {
             let raman_col = find_intensity_column(&self.lines, rs, &["activity"], 2);
+            let depol_col = find_optional_intensity_column(&self.lines, rs, &["depolarization"]);
             let mut curr = rs + 5;
             while curr < self.len() {
                 let line = self.get(curr).trim();
@@ -1084,6 +1111,13 @@ impl<'a> OrcaRustParser<'a> {
                     {
                         if let Some(&idx) = frequencies_by_id.get(&idx) {
                             data.frequencies[idx].raman = act;
+                            if let Some(dc) = depol_col {
+                                if parts.len() > dc {
+                                    if let Some(depol) = parse_f64(parts[dc]) {
+                                        data.frequencies[idx].raman_depol = Some(depol);
+                                    }
+                                }
+                            }
                         }
                     }
                 }
@@ -1239,13 +1273,19 @@ impl<'a> OrcaRustParser<'a> {
             data.thermal.insert("gibbs_corr".to_string(), g - e);
         }
 
-        let imag_count = data
+        let imaginary: Vec<f64> = data
             .frequencies
             .iter()
-            .filter(|f| f.freq < -IMAGINARY_FREQ_THRESHOLD)
-            .count() as f64;
-        data.thermal
-            .insert("imaginary_freq_count".to_string(), imag_count);
+            .map(|f| f.freq)
+            .filter(|&f| f < 0.0)
+            .collect();
+        let soft_count = imaginary
+            .iter()
+            .filter(|&&f| f > -IMAGINARY_FREQ_THRESHOLD)
+            .count();
+        data.thermal_imag_count = Some(imaginary.len());
+        data.thermal_soft_imag_count = Some(soft_count);
+        data.thermal_imag_freqs = Some(imaginary);
     }
 
     // -----------------------------------------------------------------------
@@ -1390,7 +1430,7 @@ impl<'a> OrcaRustParser<'a> {
                     curr += 1;
                     continue;
                 }
-                if line.contains("TIMINGS") {
+                if line.contains("TIMINGS") || line.starts_with('*') {
                     break;
                 }
                 if line.contains("--------") {
@@ -1488,6 +1528,12 @@ impl<'a> OrcaRustParser<'a> {
                             curr += 1;
                             continue;
                         };
+                    if !RE_AO_LABEL.is_match(&orb) {
+                        // A population-analysis row ("0 C :  0.0164") whose value
+                        // count matches a short last block.
+                        curr += 1;
+                        continue;
+                    }
 
                     let joined = val_strs.join(" ");
                     let values: Vec<&str> =
@@ -1523,6 +1569,7 @@ impl<'a> OrcaRustParser<'a> {
         let mut hirshfeld_start: i64 = -1;
         let mut mayer_start: i64 = -1;
         let mut nbo_start: i64 = -1;
+        let mut nbo_run_read = false;
         let mut chelpg_start: i64 = -1;
         let mut mk_start: i64 = -1;
         let mut mbis_start: i64 = -1;
@@ -1539,8 +1586,13 @@ impl<'a> OrcaRustParser<'a> {
                 hirshfeld_start = i as i64;
             } else if uu.contains("MAYER POPULATION ANALYSIS") {
                 mayer_start = i as i64;
-            } else if uu.contains("NATURAL POPULATIONS") {
+            } else if uu.contains("N A T U R A L   A T O M I C   O R B I T A L") {
+                nbo_run_read = false;
+            } else if uu.contains("NATURAL POPULATIONS") && !nbo_run_read {
+                // The first table of an NBO run is the spin-summed one; an
+                // open-shell run follows it with alpha and beta tables.
                 nbo_start = i as i64;
+                nbo_run_read = true;
             } else if (uu.contains("CHELPG ATOMIC CHARGES") || uu.contains("CHELPG CHARGES"))
                 && !uu.contains("GENERATION")
                 && !uu.contains("CALCULATED")
@@ -1633,12 +1685,20 @@ impl<'a> OrcaRustParser<'a> {
             res
         };
 
-        let mulliken = parse_standard(mulliken_start, 2, false, false);
+        let has_spin_col = |start_idx: i64| -> bool {
+            start_idx >= 0
+                && self
+                    .get(start_idx as usize)
+                    .to_uppercase()
+                    .contains("SPIN POPULATIONS")
+        };
+
+        let mulliken = parse_standard(mulliken_start, 2, has_spin_col(mulliken_start), false);
         if !mulliken.is_empty() {
             data.charges.insert("Mulliken".to_string(), mulliken);
         }
 
-        let loewdin = parse_standard(loewdin_start, 2, false, false);
+        let loewdin = parse_standard(loewdin_start, 2, has_spin_col(loewdin_start), false);
         if !loewdin.is_empty() {
             data.charges.insert("Loewdin".to_string(), loewdin);
         }
@@ -2350,7 +2410,8 @@ impl<'a> OrcaRustParser<'a> {
                 }
             }
             if line_upper.contains("CD SPECTRUM") {
-                if line_upper.contains("ELECTRIC DIPOLE") {
+                // ORCA 5 titles the length-gauge table plain "CD SPECTRUM".
+                if line_upper.contains("ELECTRIC DIPOLE") || line_upper.trim() == "CD SPECTRUM" {
                     parse_summary_table(&mut states_dict, &self.lines, i, "rot_len");
                     parse_summary_table(&mut states_dict, &self.lines, i, "rotatory_strength");
                 } else if line_upper.contains("VELOCITY DIPOLE") {
@@ -2612,10 +2673,19 @@ impl<'a> OrcaRustParser<'a> {
             }
 
             let parts: Vec<&str> = line.split_whitespace().collect();
-            let l_map: HashMap<&str, i32> = [("S", 0), ("P", 1), ("D", 2), ("F", 3), ("G", 4)]
-                .iter()
-                .cloned()
-                .collect();
+            let l_map: HashMap<&str, i32> = [
+                ("S", 0),
+                ("P", 1),
+                ("D", 2),
+                ("F", 3),
+                ("G", 4),
+                ("H", 5),
+                ("I", 6),
+                ("K", 7),
+            ]
+            .iter()
+            .cloned()
+            .collect();
             if parts.len() >= 2 && l_map.contains_key(parts[0].to_uppercase().as_str()) {
                 let sh_type = parts[0].to_uppercase();
                 if let Some(&l_val) = l_map.get(sh_type.as_str()) {
@@ -2706,7 +2776,20 @@ impl<'a> OrcaRustParser<'a> {
                 || uu.contains("INCREMENTAL FOCK MATRIX")
             {
                 let mut header_idx: i64 = -1;
+                // ORCA 6 prints the Fock-formation line under the DIIS header;
+                // searching only forward skipped to the SOSCF header.
+                for k in 1..4usize {
+                    let back = i.saturating_sub(k);
+                    let uu_k = self.get(back).to_uppercase();
+                    if uu_k.contains("ITER") && uu_k.contains("ENERGY") {
+                        header_idx = back as i64;
+                        break;
+                    }
+                }
                 for k in 1..15usize {
+                    if header_idx >= 0 {
+                        break;
+                    }
                     if i + k >= self.len() {
                         break;
                     }
@@ -3024,6 +3107,9 @@ fn to_python<'py>(py: Python<'py>, data: &ParsedData) -> PyResult<Bound<'py, PyD
     }
     d.set_item("is_neb", data.is_neb)?;
     d.set_item("neb_trj_file", data.neb_trj_file.clone().into_py(py))?;
+    if let Some(ref f) = data.irc_trj_file {
+        d.set_item("irc_trj_file", f.clone())?;
+    }
 
     // atoms / coords
     let atoms_list = PyList::new_bound(py, &data.atoms);
@@ -3060,6 +3146,9 @@ fn to_python<'py>(py: Python<'py>, data: &ParsedData) -> PyResult<Bound<'py, PyD
         fd.set_item("freq", f.freq)?;
         fd.set_item("ir", f.ir)?;
         fd.set_item("raman", f.raman)?;
+        if let Some(depol) = f.raman_depol {
+            fd.set_item("raman_depol", depol)?;
+        }
         let vl = PyList::empty_bound(py);
         for v in &f.vector {
             let row = PyList::new_bound(py, v);
@@ -3091,9 +3180,35 @@ fn to_python<'py>(py: Python<'py>, data: &ParsedData) -> PyResult<Bound<'py, PyD
     d.set_item("orbital_energies", &oe_list)?;
     d.set_item("mos", oe_list)?;
 
-    // charges
+    // charges (canonical Python insertion order)
     let charges_dict = PyDict::new_bound(py);
-    for (k, entries) in &data.charges {
+    const CHARGE_ORDER: [&str; 10] = [
+        "Mulliken",
+        "Loewdin",
+        "Hirshfeld",
+        "CHELPG",
+        "MBIS",
+        "MK",
+        "RESP",
+        "NBO",
+        "Mayer",
+        "FMO",
+    ];
+    let mut ordered_charge_keys: Vec<&String> = Vec::with_capacity(data.charges.len());
+    for name in &CHARGE_ORDER {
+        if let Some((k, _)) = data.charges.get_key_value(*name) {
+            ordered_charge_keys.push(k);
+        }
+    }
+    let mut extra_charge_keys: Vec<&String> = data
+        .charges
+        .keys()
+        .filter(|k| !CHARGE_ORDER.contains(&k.as_str()))
+        .collect();
+    extra_charge_keys.sort();
+    ordered_charge_keys.extend(extra_charge_keys);
+    for k in ordered_charge_keys {
+        let entries = &data.charges[k];
         let el = PyList::empty_bound(py);
         for e in entries {
             let ed = PyDict::new_bound(py);
@@ -3275,6 +3390,15 @@ fn to_python<'py>(py: Python<'py>, data: &ParsedData) -> PyResult<Bound<'py, PyD
     let thermal_dict = PyDict::new_bound(py);
     for (k, v) in &data.thermal {
         thermal_dict.set_item(k, v)?;
+    }
+    if let Some(c) = data.thermal_imag_count {
+        thermal_dict.set_item("imaginary_freq_count", c)?;
+    }
+    if let Some(ref freqs) = data.thermal_imag_freqs {
+        thermal_dict.set_item("imaginary_freqs", PyList::new_bound(py, freqs))?;
+    }
+    if let Some(c) = data.thermal_soft_imag_count {
+        thermal_dict.set_item("soft_imaginary_count", c)?;
     }
     d.set_item("thermal", thermal_dict)?;
 

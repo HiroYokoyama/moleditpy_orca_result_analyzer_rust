@@ -212,7 +212,7 @@ if _rs is None or not hasattr(_rs, "BasisSetEngineRust"):
     )
 
 
-MAX_SUPPORTED_L = 4
+MAX_SUPPORTED_L = 6
 
 class BasisSetEngine:
     """
@@ -238,16 +238,14 @@ class BasisSetEngine:
                 )
                 raise UnsupportedBasisError(
                     f"This basis set contains {letter} shells, which the "
-                    "orbital renderer does not support (S through G only)."
+                    "orbital renderer does not support (S through I only)."
                     "\n\nVisualization is blocked rather than showing an "
                     "orbital that would be silently incorrect."
                 )
 
         self.shells = [dict(shell) for shell in shells]
-        offset = 0
-        for shell in self.shells:
-            shell["start_idx"] = offset
-            offset += 2 * int(shell["type"]) + 1
+        self._prepare_definitions()
+        self._precompute_shells()
         rust_shells = [
             {
                 "type": int(sh["type"]),
@@ -262,12 +260,396 @@ class BasisSetEngine:
 
     def _normalization_prefactor(self, alpha, l, m, n):  # noqa: E741
         L = l + m + n
-        fact = {0: 1, 1: 1, 2: 2, 3: 6, 4: 24, 5: 120}
-        fact2 = {0: 1, 1: 2, 2: 24, 3: 720, 4: 40320, 5: 3628800}
+        fact = {0: 1, 1: 1, 2: 2, 3: 6, 4: 24, 5: 120, 6: 720, 7: 5040, 8: 40320}
+        fact2 = {
+            0: 1,
+            1: 2,
+            2: 24,
+            3: 720,
+            4: 40320,
+            5: 3628800,
+            6: 479001600,
+            7: 87178291200,
+            8: 20922789888000,
+        }
 
         num = (8 * alpha) ** L * fact[l] * fact[m] * fact[n]
         den = fact2[l] * fact2[m] * fact2[n]
         return ((2 * alpha / np.pi) ** 0.75) * np.sqrt(num / den)
+
+    def _prepare_definitions(self):
+        # Cartesian Definitions (1:1)
+        cart_s = [[(1.0, (0, 0, 0))]]  # S
+        # ORCA P-order: pz, px, py (based on standard output observation)
+        # Engine expects: [0] -> pz, [1] -> px, [2] -> py
+        # Definitions must map these to (0,0,1), (1,0,0), (0,1,0)
+        cart_p = [
+            [(1.0, (0, 0, 1))],
+            [(1.0, (1, 0, 0))],
+            [(1.0, (0, 1, 0))],
+        ]  # Pz, Px, Py
+
+        # d shells
+        # ORCA usually uses Spherical Harmonics for d/f in standard output unless explicitly Cartesian.
+        # But "BASIS SET IN INPUT FORMAT" defines primitives. The *contracted* layout depends on the calculation.
+        # IMPORTANT: ORCA coefficients (MOs) correspond to the order used in calculation.
+        # Assuming Spherical (5D, 7F) is standard for ORCA.
+
+        # Spherical D (5 components)
+        # Order check needed: ORCA usually d0, d+1, d-1, d+2, d-2
+        # d0 (3z2-r2), d1(xz), d-1(yz), d2(x2-y2), d-2(xy)
+        # Verify normalization.
+
+        sph_d = [
+            [
+                (-0.5, (2, 0, 0)),
+                (-0.5, (0, 2, 0)),
+                (1.0, (0, 0, 2)),
+            ],  # d(3z^2-r^2) -> 3zz - (xx+yy+zz) = 2zz-xx-yy
+            [(1.0, (1, 0, 1))],  # d(xz)
+            [(1.0, (0, 1, 1))],  # d(yz)
+            # d(x^2-y^2) = sqrt(3)/2 (xx - yy) over unit-norm Cartesians; the
+            # old 6-digit 0.866025 left this function at norm 0.9999991.
+            [(np.sqrt(3) / 2, (2, 0, 0)), (-np.sqrt(3) / 2, (0, 2, 0))],
+            [(1.0, (1, 1, 0))],  # d(xy)
+        ]
+
+        # F-shells are built dynamically below, alongside the G-shells: each
+        # Cartesian component carries its own primitive normalization, so a
+        # single scalar per component distorts any combination that mixes
+        # different (l,m,n) topologies. See _add_f_shell_defs.
+
+        # Spherical G (9 components)
+        # Using general formulas for real spherical harmonics in terms of Cartesians
+        # g0 (9):  (35z^4 - 30z^2r^2 + 3r^4)/8  -> ~ z^4, z^2(x^2+y^2), (x^2+y^2)^2
+        # But commonly:
+        # g0: 35z4 - 30z2r2 + 3r4
+        # g1: z(7z2 - 3r2)x
+        # g-1: z(7z2 - 3r2)y
+        # g2: (7z2 - r2)(x2-y2)
+        # g-2: (7z2 - r2)xy
+        # g3: z(x2 - 3y2)x
+        # g-3: z(3x2 - y2)y
+        # g4: x4 - 6x2y2 + y4 (part of r^4*cos4phi)
+        # g-4: 4x3y - 4xy3
+
+        # Simplified mappings (Need verification of ORCA's specific normalization/order)
+        # Assuming standard Real Spherical Harmonics order 0, +1, -1, +2, -2, +3, -3, +4, -4
+
+        # NOTE: Normalization factors here are approximate placeholders for "support".
+        # Precise values require derived Real Spherical Harmonic expansions.
+        # Given this is a visualization tool, capturing the nodal structure is primary priority.
+
+        # g0 = (35z^4 - 30z^2(x^2+y^2+z^2) + 3(x^2+y^2+z^2)^2)/8
+        #    = (35z^4 - 30z^4 - 30z^2(x^2+y^2) + 3z^4 + 6z^2(x^2+y^2) + 3(x^2+y^2)^2)/8
+        #    = (8z^4 - 24z^2(x^2+y^2) + 3(x^2+y^2)^2)/8
+        #    = z^4 - 3z^2x^2 - 3z^2y^2 + 0.375x^4 + 0.75x^2y^2 + 0.375y^4
+
+        self.basis_definitions = {
+            0: cart_s,
+            1: cart_p,
+            2: sph_d,
+            # F- and G-shells are added dynamically below
+        }
+
+        # Extended factorials for F/G-shell normalization
+        self.fact = {0: 1, 1: 1, 2: 2, 3: 6, 4: 24, 5: 120, 6: 720, 7: 5040, 8: 40320}
+        self.fact2 = {
+            0: 1,
+            1: 2,
+            2: 24,
+            3: 720,
+            4: 40320,
+            5: 3628800,
+            6: 479001600,
+            7: 87178291200,
+            8: 20922789888000,
+        }  # (2n)! values
+
+        # Add F-, G-, H- and I-shells dynamically with proper normalization
+        self._add_f_shell_defs()
+        self._add_g_shell_defs()
+        self._add_h_shell_defs()
+        self._add_i_shell_defs()
+
+    def _get_n_cart_part(self, l, m, n):
+        """Angular part of the Cartesian Gaussian normalization.
+
+        N_cart includes a factorial part: sqrt( (2l-1)!! (2m-1)!! (2n-1)!! / ... )
+        Here derived from standard Gaussian normalization formulas.
+        """
+        return np.sqrt(
+            (self.fact[l] * self.fact[m] * self.fact[n])
+            / (self.fact2[l] * self.fact2[m] * self.fact2[n])
+        )
+
+    @staticmethod
+    def _odd_double_factorial(k):
+        """(k-1)!! for even k — the 1-D Gaussian moment integral factor."""
+        result = 1.0
+        while k > 1:
+            result *= k - 1
+            k -= 2
+        return result
+
+    def _angular_overlap(self, a, b):
+        """Overlap of two normalized Cartesian Gaussians in the same shell.
+
+        Scaled so a single component overlaps itself as 1.0. The radial part
+        is identical for every component of a shell, so it cancels and the
+        result is independent of the exponent.
+        """
+        moment = 1.0
+        for ka, kb in zip(a, b):
+            k = ka + kb
+            if k % 2:
+                return 0.0  # odd power integrates to zero over all space
+            moment *= self._odd_double_factorial(k)
+        total_l = sum(a)
+        return (
+            (2.0**total_l)
+            * moment
+            * self._get_n_cart_part(*a)
+            * self._get_n_cart_part(*b)
+        )
+
+    def _build_sph_defs(self, polys):
+        """Convert real-solid-harmonic polynomials into component weights.
+
+        Two corrections the old hard-coded tables got wrong:
+
+        1. Each component is evaluated as N_cart(l,m,n) * x^l y^m z^n, and
+           N_cart differs between topologies (N(0,0,3) is N(2,0,1)/sqrt(5)).
+           Feeding the raw polynomial coefficient straight through squashes
+           any component that mixes topologies — it put the f(z^3) nodal cone
+           at 29 degrees instead of 39.2.
+
+        2. The overall scale per component was a hand-typed textbook
+           prefactor. Those were a uniform 8.2x too large across the f-shell
+           and inconsistent *between* g components (g2 came out 2x the norm of
+           g1), so a g orbital's lobes had the wrong relative sizes.
+
+        Normalizing each component against the exact angular overlap fixes
+        both at once and matches the s/p/d shells, which are already unit
+        normalized.
+        """
+        defs = []
+        for poly in polys:
+            # Weight on the normalized-Cartesian basis: divide out N_cart.
+            weights = [
+                (c_poly / self._get_n_cart_part(*lmn), lmn) for c_poly, lmn in poly
+            ]
+            norm_sq = sum(
+                wa * wb * self._angular_overlap(a, b)
+                for wa, a in weights
+                for wb, b in weights
+            )
+            scale = 1.0 / np.sqrt(norm_sq) if norm_sq > 0 else 1.0
+            defs.append([(w * scale, lmn) for w, lmn in weights])
+        return defs
+
+    def _add_f_shell_defs(self):
+        """Generate F-shell (L=3) definitions, in ORCA's m order 0,+1,-1,...
+
+        Polynomials are the real solid harmonics r^3 * Y_3m written out in
+        Cartesian monomials; _build_sph_defs supplies the normalization.
+        """
+        f_polys = [
+            # f0: z(5z^2 - 3r^2) = 2z^3 - 3x^2 z - 3y^2 z
+            [(2.0, (0, 0, 3)), (-3.0, (2, 0, 1)), (-3.0, (0, 2, 1))],
+            # f1: x(5z^2 - r^2) = 4xz^2 - x^3 - xy^2
+            [(4.0, (1, 0, 2)), (-1.0, (3, 0, 0)), (-1.0, (1, 2, 0))],
+            # f-1: y(5z^2 - r^2) = 4yz^2 - x^2 y - y^3
+            [(4.0, (0, 1, 2)), (-1.0, (2, 1, 0)), (-1.0, (0, 3, 0))],
+            # f2: z(x^2 - y^2)
+            [(1.0, (2, 0, 1)), (-1.0, (0, 2, 1))],
+            # f-2: xyz
+            [(1.0, (1, 1, 1))],
+            # f3: x(x^2 - 3y^2)
+            [(1.0, (3, 0, 0)), (-3.0, (1, 2, 0))],
+            # f-3: y(3x^2 - y^2)
+            [(3.0, (2, 1, 0)), (-1.0, (0, 3, 0))],
+        ]
+
+        self.basis_definitions[3] = self._build_sph_defs(f_polys)
+
+    def _add_g_shell_defs(self):
+        """Generate G-shell (L=4) definitions, in ORCA's m order 0,+1,-1,...
+
+        Polynomials are the real solid harmonics r^4 * Y_4m written out in
+        Cartesian monomials; _build_sph_defs supplies the normalization.
+        """
+
+        # Polynomial Definitions (Raw Coefficients of x^l y^m z^n terms)
+        # These define the shape of the orbital in terms of Cartesian products.
+        g_polys = [
+            # g0 (z^4 term dominating)
+            [
+                (1.0, (0, 0, 4)),
+                (-3.0, (2, 0, 2)),
+                (-3.0, (0, 2, 2)),
+                (0.375, (4, 0, 0)),
+                (0.375, (0, 4, 0)),
+                (0.75, (2, 2, 0)),
+            ],
+            # g1 (z^3 term)
+            [(4.0, (1, 0, 3)), (-3.0, (3, 0, 1)), (-3.0, (1, 2, 1))],
+            # g-1
+            [(4.0, (0, 1, 3)), (-3.0, (0, 3, 1)), (-3.0, (2, 1, 1))],
+            # g2
+            [(6.0, (2, 0, 2)), (-6.0, (0, 2, 2)), (-1.0, (4, 0, 0)), (1.0, (0, 4, 0))],
+            # g-2
+            [(6.0, (1, 1, 2)), (-1.0, (3, 1, 0)), (-1.0, (1, 3, 0))],
+            # g3
+            [(1.0, (3, 0, 1)), (-3.0, (1, 2, 1))],
+            # g-3
+            [(3.0, (2, 1, 1)), (-1.0, (0, 3, 1))],
+            # g4
+            [(1.0, (4, 0, 0)), (-6.0, (2, 2, 0)), (1.0, (0, 4, 0))],
+            # g-4
+            [(4.0, (3, 1, 0)), (-4.0, (1, 3, 0))],
+        ]
+
+        self.basis_definitions[4] = self._build_sph_defs(g_polys)
+
+    def _add_h_shell_defs(self):
+        """Generate H-shell (L=5) definitions, in ORCA's m order 0,+1,-1,...
+
+        Polynomials are the real solid harmonics r^5 * Y_5m written out in
+        Cartesian monomials, with the same phase as the f and g tables (no
+        Condon-Shortley factor; +m ~ cos(m phi), -m ~ sin(m phi), leading
+        term positive); _build_sph_defs supplies the normalization. Which of
+        these ORCA defines with the opposite sign is resolved in the parser
+        (ORCA_INVERTED_COMPONENTS), not here, exactly as for f and g.
+        """
+        # Written with rho^2 = x^2 + y^2 and r^2 = rho^2 + z^2 eliminated:
+        h_polys = [
+            # h0: z(63z^4 - 70z^2 r^2 + 15r^4) / 8 = z(8z^4 - 40z^2 rho^2 + 15rho^4)
+            [
+                (8.0, (0, 0, 5)),
+                (-40.0, (2, 0, 3)),
+                (-40.0, (0, 2, 3)),
+                (15.0, (4, 0, 1)),
+                (30.0, (2, 2, 1)),
+                (15.0, (0, 4, 1)),
+            ],
+            # h1: x(21z^4 - 14z^2 r^2 + r^4) = x(8z^4 - 12z^2 rho^2 + rho^4)
+            [
+                (8.0, (1, 0, 4)),
+                (-12.0, (3, 0, 2)),
+                (-12.0, (1, 2, 2)),
+                (1.0, (5, 0, 0)),
+                (2.0, (3, 2, 0)),
+                (1.0, (1, 4, 0)),
+            ],
+            # h-1: y(8z^4 - 12z^2 rho^2 + rho^4)
+            [
+                (8.0, (0, 1, 4)),
+                (-12.0, (2, 1, 2)),
+                (-12.0, (0, 3, 2)),
+                (1.0, (4, 1, 0)),
+                (2.0, (2, 3, 0)),
+                (1.0, (0, 5, 0)),
+            ],
+            # h2: (x^2 - y^2) z (3z^2 - r^2) = (x^2 - y^2)(2z^3 - rho^2 z)
+            [
+                (2.0, (2, 0, 3)),
+                (-2.0, (0, 2, 3)),
+                (-1.0, (4, 0, 1)),
+                (1.0, (0, 4, 1)),
+            ],
+            # h-2: xyz(3z^2 - r^2) = xyz(2z^2 - rho^2)
+            [(2.0, (1, 1, 3)), (-1.0, (3, 1, 1)), (-1.0, (1, 3, 1))],
+            # h3: x(x^2 - 3y^2)(9z^2 - r^2) = x(x^2 - 3y^2)(8z^2 - rho^2)
+            [
+                (8.0, (3, 0, 2)),
+                (-24.0, (1, 2, 2)),
+                (-1.0, (5, 0, 0)),
+                (2.0, (3, 2, 0)),
+                (3.0, (1, 4, 0)),
+            ],
+            # h-3: y(3x^2 - y^2)(8z^2 - rho^2)
+            [
+                (24.0, (2, 1, 2)),
+                (-8.0, (0, 3, 2)),
+                (-3.0, (4, 1, 0)),
+                (-2.0, (2, 3, 0)),
+                (1.0, (0, 5, 0)),
+            ],
+            # h4: z(x^4 - 6x^2 y^2 + y^4)
+            [(1.0, (4, 0, 1)), (-6.0, (2, 2, 1)), (1.0, (0, 4, 1))],
+            # h-4: z(4x^3 y - 4x y^3)
+            [(4.0, (3, 1, 1)), (-4.0, (1, 3, 1))],
+            # h5: x^5 - 10x^3 y^2 + 5x y^4
+            [(1.0, (5, 0, 0)), (-10.0, (3, 2, 0)), (5.0, (1, 4, 0))],
+            # h-5: 5x^4 y - 10x^2 y^3 + y^5
+            [(5.0, (4, 1, 0)), (-10.0, (2, 3, 0)), (1.0, (0, 5, 0))],
+        ]
+
+        self.basis_definitions[5] = self._build_sph_defs(h_polys)
+
+    def _add_i_shell_defs(self):
+        """Generate I-shell (L=6) definitions, in ORCA's m order 0,+1,-1,..."""
+        i_polys = [
+            [(16.0, (0, 0, 6)), (-120.0, (2, 0, 4)), (-120.0, (0, 2, 4)), (90.0, (4, 0, 2)), (180.0, (2, 2, 2)), (90.0, (0, 4, 2)), (-5.0, (6, 0, 0)), (-15.0, (4, 2, 0)), (-15.0, (2, 4, 0)), (-5.0, (0, 6, 0))],
+            [(8.0, (1, 0, 5)), (-20.0, (3, 0, 3)), (-20.0, (1, 2, 3)), (5.0, (5, 0, 1)), (10.0, (3, 2, 1)), (5.0, (1, 4, 1))],
+            [(8.0, (0, 1, 5)), (-20.0, (2, 1, 3)), (-20.0, (0, 3, 3)), (5.0, (4, 1, 1)), (10.0, (2, 3, 1)), (5.0, (0, 5, 1))],
+            [(16.0, (2, 0, 4)), (-16.0, (0, 2, 4)), (-16.0, (4, 0, 2)), (16.0, (0, 4, 2)), (1.0, (6, 0, 0)), (1.0, (4, 2, 0)), (-1.0, (2, 4, 0)), (-1.0, (0, 6, 0))],
+            [(16.0, (1, 1, 4)), (-16.0, (3, 1, 2)), (-16.0, (1, 3, 2)), (1.0, (5, 1, 0)), (2.0, (3, 3, 0)), (1.0, (1, 5, 0))],
+            [(8.0, (3, 0, 3)), (-24.0, (1, 2, 3)), (-3.0, (5, 0, 1)), (6.0, (3, 2, 1)), (9.0, (1, 4, 1))],
+            [(24.0, (2, 1, 3)), (-8.0, (0, 3, 3)), (-9.0, (4, 1, 1)), (-6.0, (2, 3, 1)), (3.0, (0, 5, 1))],
+            [(10.0, (4, 0, 2)), (-60.0, (2, 2, 2)), (10.0, (0, 4, 2)), (-1.0, (6, 0, 0)), (5.0, (4, 2, 0)), (5.0, (2, 4, 0)), (-1.0, (0, 6, 0))],
+            [(10.0, (3, 1, 2)), (-10.0, (1, 3, 2)), (-1.0, (5, 1, 0)), (1.0, (1, 5, 0))],
+            [(1.0, (5, 0, 1)), (-10.0, (3, 2, 1)), (5.0, (1, 4, 1))],
+            [(5.0, (4, 1, 1)), (-10.0, (2, 3, 1)), (1.0, (0, 5, 1))],
+            [(1.0, (6, 0, 0)), (-15.0, (4, 2, 0)), (15.0, (2, 4, 0)), (-1.0, (0, 6, 0))],
+            [(3.0, (5, 1, 0)), (-10.0, (3, 3, 0)), (3.0, (1, 5, 0))],
+        ]
+        self.basis_definitions[6] = self._build_sph_defs(i_polys)
+
+    def _precompute_shells(self):
+        """Prepare shell data for fast evaluation"""
+        current_idx = 0
+        for sh in self.shells:
+            l_type = sh["type"]
+            defs = self.basis_definitions.get(l_type, None)
+            if not defs:
+                # Skipping used to leave start_idx unset and current_idx
+                # unadvanced, so every later shell read the wrong slice of the
+                # MO coefficient vector -- a silently wrong orbital with
+                # nothing on screen to say so. Refuse the basis set instead.
+                letter = (
+                    SHELL_LETTERS[l_type]
+                    if 0 <= l_type < len(SHELL_LETTERS)
+                    else f"l={l_type}"
+                )
+                raise UnsupportedBasisError(
+                    f"This basis set contains {letter} shells, which the "
+                    "orbital renderer does not support (S through I only).\n\n"
+                    "Visualization is blocked rather than showing an orbital "
+                    "that would be silently incorrect."
+                )
+
+            sh["defs"] = defs
+
+            func_norm_coeffs = []
+            for basis_func_def in defs:
+                comps_data = []
+                for weight, (l, m, n) in basis_func_def:
+                    prim_norms = np.array(
+                        [self._normalization_prefactor(a, l, m, n) for a in sh["exps"]]
+                    )
+                    # Combined Coeff = Input_Coeff * Normalization * Weight
+                    comp_coeffs = sh["coeffs"] * prim_norms * weight
+
+                    comps_data.append({"l": l, "m": m, "n": n, "coeffs": comp_coeffs})
+                func_norm_coeffs.append(comps_data)
+
+            sh["basis_data"] = func_norm_coeffs
+            sh["start_idx"] = current_idx
+            current_idx += len(defs)
+
+        self.n_basis = current_idx
 
     def evaluate_mo_on_grid(self, mo_idx, grid_coords, mo_coeffs_all):
         """

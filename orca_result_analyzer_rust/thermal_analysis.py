@@ -214,7 +214,11 @@ class ThermalTableDialog(QDialog):
 
         imag_count = data.get("imaginary_freq_count")
         if imag_count is not None:
-            rows.append(("Imaginary Frequencies", str(imag_count), ""))
+            text = str(imag_count)
+            listed = data.get("imaginary_freqs") or []
+            if listed:
+                text += " (" + ", ".join(f"{f:.1f}" for f in listed) + ")"
+            rows.append(("Imaginary Frequencies", text, "cm-1" if listed else ""))
 
         if self.chk_details.isChecked():
             rows.append(("Detailed Corrections", _SECTION))

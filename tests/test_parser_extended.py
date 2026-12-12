@@ -440,6 +440,20 @@ class TestSpectrumColumnsRealHeaders(unittest.TestCase):
         self.assertAlmostEqual(p.data["frequencies"][6]["raman"], 45.678, places=3)
         self.assertAlmostEqual(p.data["frequencies"][7]["raman"], 12.345, places=3)
 
+    def test_orca5_raman_depolarization_column(self):
+        p = _parse_method(_REAL_ORCA5_SPECTRA, "parse_frequencies")
+        self.assertEqual(p.data["frequencies"][6]["raman_depol"], 0.750)
+        self.assertEqual(p.data["frequencies"][7]["raman_depol"], 0.111)
+        self.assertNotIn("raman_depol", p.data["frequencies"][0])
+
+    def test_raman_table_without_depolarization_header(self):
+        text = _REAL_ORCA5_SPECTRA.replace("   Depolarization", "").replace(
+            "       0.750", ""
+        ).replace("       0.111", "")
+        p = _parse_method(text, "parse_frequencies")
+        self.assertAlmostEqual(p.data["frequencies"][6]["raman"], 45.678, places=3)
+        self.assertNotIn("raman_depol", p.data["frequencies"][6])
+
     def test_orca4_ir_intensity_not_tx(self):
         p = _parse_method(_REAL_ORCA4_IR, "parse_frequencies")
         self.assertAlmostEqual(p.data["frequencies"][6]["ir"], 66.66, places=2)
@@ -647,6 +661,58 @@ class TestParseTrajectoryNeb(unittest.TestCase):
         self.assertAlmostEqual(neb[0]["dist"], 0.000, places=3)
         self.assertAlmostEqual(neb[1]["dist"], 0.500, places=3)
         self.assertAlmostEqual(neb[2]["dist"], 1.000, places=3)
+
+
+# The head of hcn_irc.out's IRC PATH SUMMARY (ORCA 6.1.1), cut to four rows.
+_IRC_PATH_SUMMARY = """\
+---------------------------------------------------------------
+                       IRC PATH SUMMARY              
+---------------------------------------------------------------
+All gradients are in Eh/Bohr.
+
+Step        E(Eh)      dE(kcal/mol)  max(|G|)   RMS(G) 
+   1       -93.300413   -47.774421    0.000676  0.000281
+  33       -93.226261   -1.243548    0.012564  0.007917
+  34       -93.224280    0.000000    0.000014  0.000008 <= TS
+  68       -93.278634   -34.107904    0.001093  0.000498
+
+--------------------------------
+SUGGESTED CITATIONS FOR THIS RUN
+--------------------------------
+"""
+
+
+class TestParseIrcPathSummary(unittest.TestCase):
+    def test_irc_summary_is_not_an_neb(self):
+        p = _parse_method(_IRC_PATH_SUMMARY, "parse_trajectory")
+        self.assertEqual(p.data["scan_steps"], [])
+
+    def test_irc_points(self):
+        p = _parse_method(_IRC_PATH_SUMMARY, "parse_irc_path")
+        self.assertEqual(
+            [(q["step"], q["energy"], q["de_kcal"], q["ts"]) for q in p.data["irc_path"]],
+            [
+                (1, -93.300413, -47.774421, False),
+                (33, -93.226261, -1.243548, False),
+                (34, -93.22428, 0.0, True),
+                (68, -93.278634, -34.107904, False),
+            ],
+        )
+        self.assertEqual(
+            (p.data["irc_path"][2]["max_grad"], p.data["irc_path"][2]["rms_grad"]),
+            (0.000014, 0.000008),
+        )
+
+    def test_neb_summary_is_not_an_irc(self):
+        p = _parse_method(_NEB_PATH_SUMMARY, "parse_irc_path")
+        self.assertEqual(p.data["irc_path"], [])
+
+    def test_summary_without_header_is_logged(self):
+        text = _IRC_PATH_SUMMARY.replace("Step        E(Eh)", "Point       Energy")
+        with self.assertLogs(level="WARNING") as logs:
+            p = _parse_method(text, "parse_irc_path")
+        self.assertEqual(p.data["irc_path"], [])
+        self.assertIn("no Step/E(Eh) header", logs.output[0])
 
 
 # ---------------------------------------------------------------------------

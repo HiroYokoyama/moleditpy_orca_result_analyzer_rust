@@ -2,11 +2,30 @@
 
 from __future__ import annotations
 
+import os
 import re
 import logging
 import math
 
 _XYZ_NUMBER = r"[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][-+]?\d+)?"
+
+#: An NEB, NEB-CI, NEB-TS or ZOOM-NEB keyword in the echoed "!" input line.
+_NEB_KEYWORD = re.compile(r"^\|\s*\d+>\s*!.*\bNEB\b", re.IGNORECASE)
+
+
+def irc_trajectory_steps(irc_path: list[dict]) -> list[dict]:
+    """Trajectory-window steps for IRC points, with the trajectory file's energy where read."""
+    return [
+        {
+            "type": "irc_point",
+            "step": point["step"],
+            "energy": point.get("trj_energy", point.get("energy")),
+            "irc_ts": point.get("ts", False),
+            "atoms": point.get("atoms") or [],
+            "coords": point.get("coords") or [],
+        }
+        for point in irc_path or []
+    ]
 
 
 class _StructureParsingMixin:
@@ -31,8 +50,8 @@ class _StructureParsingMixin:
             logging.debug("Not a coordinate row: %r", line)
             return None
 
-    def parse_xyz_content(self, content: str) -> list[dict]:
-        """Parse multi-frame XYZ content."""
+    def parse_xyz_content(self, content: str, skip_marked: bool = True) -> list[dict]:
+        """Parse multi-frame XYZ content; *skip_marked* drops frames marked TS or CI."""
         lines = content.splitlines()
         steps = []
         i = 0
@@ -77,7 +96,7 @@ class _StructureParsingMixin:
                 if "CI-NEB" not in upper_comment:
                     is_excluded = True
 
-            if is_excluded:
+            if is_excluded and skip_marked:
                 # Skip this step (atoms + coords)
                 # We need to advance i by natoms
                 i += 1 + natoms
@@ -223,7 +242,8 @@ class _StructureParsingMixin:
 
             if "RELAXED SURFACE SCAN" in uu:
                 self.data["is_scan"] = True
-            if "NUDGED ELASTIC BAND" in uu or " NEB " in uu:
+            # Not a bare " NEB ": every ORCA header credits its NEB authors.
+            if "NUDGED ELASTIC BAND" in uu or _NEB_KEYWORD.match(line):
                 self.data["is_neb"] = True
 
             if "CURRENT TRAJECTORY WILL BE WRITTEN TO" in uu:
@@ -245,6 +265,9 @@ class _StructureParsingMixin:
                             line,
                             e,
                         )
+
+            if "STORING FULL IRC TRAJECTORY IN" in uu and "...." in line:
+                self.data["irc_trj_file"] = line.split("....", 1)[1].strip()
 
             if "CARTESIAN COORDINATES (ANGSTROEM)" in uu:
                 # Read geometry
@@ -282,6 +305,119 @@ class _StructureParsingMixin:
             except ValueError:
                 break
         return charges
+
+    #: Columns of ORCA's IRC PATH SUMMARY, by header token.
+    _IRC_COLUMNS = (
+        ("e(eh)", "energy"),
+        ("de(kcal/mol)", "de_kcal"),
+        ("max(|g|)", "max_grad"),
+        ("rms(g)", "rms_grad"),
+    )
+
+    def parse_irc_path(self):
+        """Read the last IRC PATH SUMMARY table into data["irc_path"]."""
+        self.data["irc_path"] = []
+        start = None
+        for i, line in enumerate(self.lines):
+            if "IRC PATH SUMMARY" in line.upper():
+                start = i
+        if start is None:
+            return
+        columns = None
+        header = start
+        for header in range(start + 1, min(start + 10, len(self.lines))):
+            lowered = [t.lower() for t in self.lines[header].split()]
+            if lowered[:1] == ["step"] and "e(eh)" in lowered:
+                columns = {
+                    key: lowered.index(name)
+                    for name, key in self._IRC_COLUMNS
+                    if name in lowered
+                }
+                break
+        if columns is None:
+            logging.warning(
+                "IRC: no Step/E(Eh) header under the path summary at line %d", start + 1
+            )
+            return
+        points = []
+        for line in self.lines[header + 1 :]:
+            tokens = line.split()
+            if not tokens or not tokens[0].isdigit():
+                break
+            try:
+                point = {
+                    key: float(tokens[col])
+                    for key, col in columns.items()
+                    if col < len(tokens)
+                }
+            except ValueError as e:
+                logging.warning(
+                    "IRC: could not parse the path-summary row %r: %s", line, e
+                )
+                continue
+            point["step"] = int(tokens[0])
+            point["ts"] = "<= TS" in line
+            point["atoms"] = []
+            point["coords"] = []
+            points.append(point)
+        self.data["irc_path"] = points
+
+    def irc_trajectory_candidates(self, data: dict) -> list[str]:
+        """Paths where ORCA's full IRC trajectory for *data* may lie, beside the output."""
+        if not self.filename:
+            return []
+        out_dir = os.path.dirname(os.path.abspath(self.filename))
+        candidates = []
+        printed = data.get("irc_trj_file")
+        if printed:
+            candidates.append(os.path.join(out_dir, printed))
+        base = os.path.splitext(os.path.abspath(self.filename))[0]
+        fallback = base + "_IRC_Full_trj.xyz"
+        if fallback not in candidates:
+            candidates.append(fallback)
+        return candidates
+
+    def attach_irc_trajectory(self, data: dict) -> None:
+        """Give *data*'s IRC points the geometries of a matching <name>_IRC_Full_trj.xyz."""
+        points = data.get("irc_path") or []
+        if not points:
+            return
+        path = next(
+            (p for p in self.irc_trajectory_candidates(data) if os.path.isfile(p)), None
+        )
+        if path is None:
+            return
+        try:
+            with open(path, "r", encoding="utf-8", errors="replace") as handle:
+                frames = self.parse_xyz_content(handle.read(), skip_marked=False)
+        except OSError as e:
+            logging.warning("IRC: reading the trajectory %s failed: %s", path, e)
+            data["irc_trj_warning"] = f"{os.path.basename(path)} could not be read: {e}"
+            return
+        problem = None
+        if len(frames) != len(points):
+            problem = (
+                f"{os.path.basename(path)} has {len(frames)} frames, "
+                f"the IRC path summary {len(points)} points"
+            )
+        else:
+            for point, frame in zip(points, frames):
+                if "energy" in point and abs(frame["energy"] - point["energy"]) > 1e-5:
+                    problem = (
+                        f"{os.path.basename(path)} frame {point['step']} has "
+                        f"E = {frame['energy']:.6f} Eh, the IRC path summary "
+                        f"{point['energy']:.6f} Eh"
+                    )
+                    break
+        if problem:
+            logging.warning("IRC: not using the trajectory %s: %s", path, problem)
+            data["irc_trj_warning"] = problem
+            return
+        for point, frame in zip(points, frames):
+            point["atoms"] = frame["atoms"]
+            point["coords"] = frame["coords"]
+            point["trj_energy"] = frame["energy"]
+        data["irc_trj_path"] = path
 
     def parse_termination_status(self):
         """Parse the termination status from the bottom of the file."""
@@ -358,7 +494,12 @@ class _StructureParsingMixin:
             uu_line = line.upper()
 
             # --- NEB Parsing ---
-            if "PATH SUMMARY" in uu_line and i > 0 and "----" in self.lines[i - 1]:
+            if (
+                "PATH SUMMARY" in uu_line
+                and "IRC PATH SUMMARY" not in uu_line
+                and i > 0
+                and "----" in self.lines[i - 1]
+            ):
                 # Found the summary table
                 # Skip header lines
                 # Line i: ---------------------------
@@ -687,8 +828,18 @@ class _StructureParsingMixin:
             elif "FINAL ENERGY EVALUATION AT THE STATIONARY POINT" in uu_line:
                 # Read energy from this section
                 final_en = None
-                for k in range(i, min(i + 1500, len(self.lines))):
+                for k in range(i + 1, len(self.lines)):
                     uu_k = self.lines[k].strip().upper()
+                    if any(
+                        marker in uu_k
+                        for marker in (
+                            "OPTIMIZATION CYCLE",
+                            "RELAXED SURFACE SCAN STEP",
+                            "FINAL ENERGY EVALUATION AT THE STATIONARY POINT",
+                            "ORCA TERMINATED NORMALLY",
+                        )
+                    ):
+                        break
                     if "FINAL SINGLE POINT ENERGY" in uu_k:
                         try:
                             final_en = float(self.lines[k].split()[-1])

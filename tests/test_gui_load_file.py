@@ -237,5 +237,55 @@ class TestNebTrajectoryAutoload(_LoadCase):
         self.assertEqual(self.dlg.file_path, path)
 
 
+_IRC_DIR = os.path.join(
+    os.path.dirname(__file__), "sample_outputs", "feature_reference", "orca_hcn_ts_irc"
+)
+
+
+class TestIrcTrajectory(_LoadCase):
+    """hcn_irc.out (68 IRC points), with and without ORCA's full IRC trajectory."""
+
+    def _copy(self, *names):
+        for src, dst in names:
+            with open(os.path.join(_IRC_DIR, src), encoding="utf-8") as fh:
+                self._write(dst, fh.read())
+        return os.path.join(self.tmp, "hcn_irc.out")
+
+    def _messages(self):
+        return [str(c.args[0]) for c in self.context.show_status_message.call_args_list]
+
+    def test_the_full_trajectory_is_attached_and_reported(self):
+        path = self._copy(
+            ("hcn_irc.out", "hcn_irc.out"),
+            ("hcn_irc_IRC_Full_trj.xyz", "hcn_irc_IRC_Full_trj.xyz"),
+        )
+        self.dlg.load_file(path)
+        points = self.dlg.parser.data["irc_path"]
+        self.assertEqual(len(points), 68)
+        self.assertEqual(points[33]["trj_energy"], -93.22427959141)
+        self.assertEqual(points[0]["atoms"], ["C", "N", "H"])
+        self.assertIn(
+            "Loaded IRC path geometries from hcn_irc_IRC_Full_trj.xyz", self._messages()
+        )
+        # The output's own structure (the TS) stays the one shown.
+        self.assertEqual(self.dlg.parser.data["scan_steps"], [])
+        self.assertTrue(self.dlg.btn_traj.isEnabled())
+
+    def test_a_mismatched_trajectory_is_reported_not_used(self):
+        path = self._copy(
+            ("hcn_irc.out", "hcn_irc.out"),
+            ("hcn_irc_IRC_B_trj.xyz", "hcn_irc_IRC_Full_trj.xyz"),
+        )
+        self.dlg.load_file(path)
+        self.assertTrue(
+            all(p["atoms"] == [] for p in self.dlg.parser.data["irc_path"])
+        )
+        self.assertIn(
+            "IRC path shown without geometries: hcn_irc_IRC_Full_trj.xyz has 33 "
+            "frames, the IRC path summary 68 points",
+            self._messages(),
+        )
+
+
 if __name__ == "__main__":
     unittest.main()

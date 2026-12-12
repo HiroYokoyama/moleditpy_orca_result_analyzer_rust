@@ -2,7 +2,9 @@
 Tests for force_analysis.py including ConvergenceGraphDialog.
 """
 
+import os
 import sys
+import tempfile
 import unittest
 from unittest.mock import MagicMock
 
@@ -72,6 +74,16 @@ from orca_result_analyzer_rust.force_analysis import ConvergenceGraphDialog
 
 
 class TestForceAnalysis(unittest.TestCase):
+    def setUp(self):
+        # closeEvent saves the force colour beside the module; keep it out of the package.
+        import orca_result_analyzer_rust.force_analysis as fa
+
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        saved = fa.__file__
+        fa.__file__ = os.path.join(tmp.name, "force_analysis.py")
+        self.addCleanup(lambda: setattr(fa, "__file__", saved))
+
     def test_convergence_graph_dialog_plot_data(self):
         """Test the data parsing logic inside ConvergenceGraphDialog plot_data"""
         # Create a mock figure to capture ax.plot

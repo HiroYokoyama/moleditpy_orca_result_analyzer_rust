@@ -4,9 +4,29 @@ import re
 import logging
 
 
-#: Modes below this magnitude are translations/rotations or numerical noise,
-#: not genuine imaginary frequencies (cm^-1).
+#: Imaginary vibrations smaller than this (cm^-1) are counted but marked "soft":
+#: often numerical noise (methyl rotors, grid, loose convergence), but not always.
 IMAGINARY_FREQ_THRESHOLD = 10.0
+
+
+def classify_imaginary(freqs):
+    """Every negative frequency, as ORCA flags ***imaginary mode*** and cclib reports it; and the soft ones."""
+    imaginary = [f for f in freqs if f < 0]
+    soft = [f for f in imaginary if f > -IMAGINARY_FREQ_THRESHOLD]
+    return imaginary, soft
+
+
+def format_imaginary(imaginary, soft):
+    """'-521.4, -4.7 cm-1; 1 below 10 cm-1 (may be numerical noise; check the mode)', or '' when there are none."""
+    if not imaginary:
+        return ""
+    text = ", ".join(f"{f:.1f}" for f in imaginary) + " cm-1"
+    if soft:
+        text += (
+            f"; {len(soft)} below {IMAGINARY_FREQ_THRESHOLD:.0f} cm-1"
+            " (may be numerical noise; check the mode)"
+        )
+    return text
 
 
 class _SpectraParsingMixin:
@@ -500,7 +520,11 @@ class _SpectraParsingMixin:
 
             # CD Spectrum
             if "CD SPECTRUM" in line_upper:
-                if "ELECTRIC DIPOLE" in line_upper:
+                # ORCA 5 titles the length-gauge table plain "CD SPECTRUM".
+                if (
+                    "ELECTRIC DIPOLE" in line_upper
+                    or line_upper.strip() == "CD SPECTRUM"
+                ):
                     # Parse as 'rot_len' AND default 'rotatory_strength'
                     parse_summary_table(i, "rot_len")
                     parse_summary_table(i, "rotatory_strength")
@@ -646,14 +670,11 @@ class _SpectraParsingMixin:
             if "gibbs" in t_data and "electronic_energy" in t_data:
                 t_data["gibbs_corr"] = t_data["gibbs"] - t_data["electronic_energy"]
 
-            # Count imaginary frequencies. Unprojected translations/rotations
-            # come through as small negative values; counting those reported a
-            # transition state for a perfectly good minimum.
-            freqs = self.data.get("frequencies", [])
-            imaginary_count = sum(
-                1 for f in freqs if f.get("freq", 0) < -IMAGINARY_FREQ_THRESHOLD
-            )
-            t_data["imaginary_freq_count"] = imaginary_count
+            freqs = [f.get("freq", 0.0) for f in self.data.get("frequencies", [])]
+            imaginary, soft = classify_imaginary(freqs)
+            t_data["imaginary_freq_count"] = len(imaginary)
+            t_data["imaginary_freqs"] = imaginary
+            t_data["soft_imaginary_count"] = len(soft)
 
             return
 
@@ -787,6 +808,9 @@ class _SpectraParsingMixin:
             raman_col = self._find_intensity_column(
                 raman_start, ("activity",), default=2
             )
+            depol_col = self._find_intensity_column(
+                raman_start, ("depolarization",), default=None
+            )
 
             curr = raman_start + 5
             while curr < len(self.lines):
@@ -804,9 +828,16 @@ class _SpectraParsingMixin:
                         act = float(parts[raman_col])
                         if idx in frequencies_by_id:
                             frequencies_by_id[idx]["raman"] = act
+                            if depol_col is not None and len(parts) > depol_col:
+                                frequencies_by_id[idx]["raman_depol"] = float(
+                                    parts[depol_col]
+                                )
                     except ValueError:
                         logging.debug(
-                            "Raman row not parsed at column %d: %r", raman_col, line
+                            "Raman row not parsed at columns %d/%s: %r",
+                            raman_col,
+                            depol_col,
+                            line,
                         )
                 curr += 1
 

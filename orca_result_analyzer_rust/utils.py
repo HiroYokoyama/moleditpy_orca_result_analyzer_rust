@@ -103,6 +103,39 @@ def normalize_atom_symbol(raw: str) -> str:
     return sym
 
 
+def drop_scan_summaries(steps):
+    """Drop each "scan_step" summary whose scan point also has its own optimization cycles.
+
+    The summary repeats that point's converged geometry, energy and convergence
+    table, so mixed in with the cycles it showed the converged point twice, the
+    first time before cycle 1.
+    """
+    steps = steps or []
+    detailed = {
+        s.get("scan_step_id")
+        for s in steps
+        if s.get("type") in ("opt_cycle", "opt_final")
+    }
+    return [
+        s
+        for s in steps
+        if not (s.get("type") == "scan_step" and s.get("scan_step_id") in detailed)
+    ]
+
+
+def structure_symbols(atoms, ghosts=None):
+    """RDKit symbols for *atoms*, with ghost atoms (ORCA's ``H:``, ZA = 0) as dummies.
+
+    A ghost carries basis functions but no nucleus; drawn as its element it
+    was bonded to nearby atoms and broke bond-order perception.
+    """
+    ghosts = ghosts or []
+    return [
+        "*" if i < len(ghosts) and ghosts[i] else normalize_atom_symbol(sym)
+        for i, sym in enumerate(atoms)
+    ]
+
+
 def determine_bonds_without_dummies(mol, charge: int = 0, bond_orders: bool = True):
     """Run RDKit bond determination on *mol* (an RWMol), skipping dummy atoms.
 

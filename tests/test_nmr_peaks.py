@@ -166,9 +166,13 @@ class TestJCoupling(_NMRCase):
         self.dlg.couplings = [{"atom_idx1": 1, "atom_idx2": 0, "coupling": 0.05}]
         self.assertEqual(self.dlg.get_j_coupling_string([1]), "")
 
-    def test_the_sign_of_a_coupling_is_ignored(self):
+    def test_the_sign_of_a_coupling_is_kept(self):
         self.dlg.couplings = [{"atom_idx1": 1, "atom_idx2": 0, "coupling": -7.4}]
-        self.assertEqual(self.dlg.get_j_coupling_string([1]), "C0=7.4")
+        self.assertEqual(self.dlg.get_j_coupling_string([1]), "C0=-7.4")
+
+    def test_a_negative_coupling_below_the_cutoff_is_ignored(self):
+        self.dlg.couplings = [{"atom_idx1": 1, "atom_idx2": 0, "coupling": -0.05}]
+        self.assertEqual(self.dlg.get_j_coupling_string([1]), "")
 
     def test_an_atom_with_no_partners_yields_nothing(self):
         self.assertEqual(self.dlg.get_j_coupling_string([99]), "")

@@ -571,5 +571,59 @@ class TestFilterAndExport(_NMRCase):
         closer.assert_called_once()
 
 
+# ---------------------------------------------------------------------------
+# J column keeps ORCA's sign (nmr-coupling-test.out, methane)
+# ---------------------------------------------------------------------------
+
+
+class TestSignedCouplingsFromSample(_NMRCase):
+    """ORCA prints J(H,H) = -12.003 Hz; the table must not drop the sign."""
+
+    def setUp(self):
+        super().setUp()
+        from _parser_loader import load_standalone_parser
+
+        path = os.path.join(
+            os.path.dirname(__file__), "sample_outputs", "nmr-coupling-test.out"
+        )
+        parser = load_standalone_parser("orca_parser_nmr_sign").OrcaParser()
+        with open(path, encoding="utf-8", errors="replace") as fh:
+            parser.load_from_memory(fh.read(), path)
+        self.dlg.data = [
+            e for e in parser.data["nmr_shielding"] if not e.get("ghost")
+        ]
+        self.dlg.displayed_data = list(self.dlg.data)
+        self.dlg.couplings = parser.data["nmr_couplings"]
+
+    def _row(self, first_cell):
+        return next(
+            r for r in range(self.table.rowCount())
+            if self.table.cell(r, 0) == first_cell
+        )
+
+    def test_a_negative_hh_coupling_is_shown_negative(self):
+        self.dlg.recalc()
+        self.assertEqual(
+            self.table.cell(self._row("1"), 4),
+            "C0=165.1, H2=-12.0, H3=-12.0, H4=-12.0",
+        )
+
+    def test_a_merged_group_averages_signed_couplings(self):
+        self.dlg.merged_peaks = [{"indices": [1, 2]}]
+        self.dlg.recalc()
+        self.assertEqual(
+            self.table.cell(self._row("[1, 2]"), 4), "C0=165.1, H3=-12.0, H4=-12.0"
+        )
+
+    def test_the_table_csv_keeps_the_sign(self):
+        self.dlg.recalc()
+        path = os.path.join(self.tmp, "j.csv")
+        with patch.object(NE.QFileDialog, "getSaveFileName", return_value=(path, "")):
+            self.dlg.export_table_csv()
+        with open(path, encoding="utf-8") as fh:
+            rows = {row[0]: row for row in csv.reader(fh)}
+        self.assertIn("H2=-12.0", rows["1"][4])
+
+
 if __name__ == "__main__":
     unittest.main()

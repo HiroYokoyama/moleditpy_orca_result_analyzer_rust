@@ -513,12 +513,16 @@ class TestPopulateListColouring(unittest.TestCase):
             )
 
     def test_zero_freq_not_red(self):
-        """Zero is not negative → not imaginary."""
-        freqs = [{"freq": 0.0, "ir": 0.0, "raman": 0.0}]
+        """Zero is not negative → not imaginary (a 0.00 after a vibration is listed)."""
+        freqs = [
+            {"freq": 500.0, "ir": 0.0, "raman": 0.0},
+            {"freq": 0.0, "ir": 0.0, "raman": 0.0},
+        ]
         dlg = _make_dialog(freqs)
         dlg.populate_list()
         items = self._get_items(dlg)
-        fg = items[0].foreground(0)
+        self.assertEqual(len(items), 2)
+        fg = items[1].foreground(0)
         self.assertNotEqual(_color_name(fg), _REAL_COLOR)
 
     def test_mixed_modes_colouring(self):

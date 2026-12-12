@@ -9,6 +9,11 @@ import logging
 AU_TO_DEBYE = 2.541746473
 
 
+def _has_spin_column(lines, start):
+    """Whether the population table headed at *start* is open-shell and carries spins."""
+    return start != -1 and "SPIN POPULATIONS" in lines[start].upper()
+
+
 def _split_atom_label(line):
     """Split a table row, separating a fused label such as "Cl101" from 100 on."""
     return re.sub(r"^\s*([A-Z][a-z]?)(\d+)(?=\s)", r"\1 \2", line).split()
@@ -719,6 +724,7 @@ class _PropertyParsingMixin:
         hirshfeld_start = -1
         mayer_start = -1
         nbo_start = -1
+        nbo_run_read = False
         chelpg_start = -1
         mbis_start = -1
         resp_start = -1
@@ -734,8 +740,13 @@ class _PropertyParsingMixin:
                 hirshfeld_start = i
             elif "MAYER POPULATION ANALYSIS" in uu:
                 mayer_start = i
-            elif "NATURAL POPULATIONS" in uu:
+            elif "N A T U R A L   A T O M I C   O R B I T A L" in uu:
+                nbo_run_read = False
+            elif "NATURAL POPULATIONS" in uu and not nbo_run_read:
+                # The first table of an NBO run is the spin-summed one; an
+                # open-shell run follows it with alpha and beta tables.
                 nbo_start = i
+                nbo_run_read = True
             elif (
                 "CHELPG CHARGES" in uu
                 and "GENERATION" not in uu
@@ -761,7 +772,7 @@ class _PropertyParsingMixin:
                 fmo_start = i
 
         def parse_standard_block(
-            start_idx, header_lines=2, hirshfeld=False, mbis=False
+            start_idx, header_lines=2, spin=False, mbis=False
         ):
             res = []
             if start_idx == -1:
@@ -815,8 +826,8 @@ class _PropertyParsingMixin:
                             "charge": val,
                         }
 
-                        # Capture spin if available (Hirshfeld/MBIS)
-                        if hirshfeld:
+                        # Spin column: open-shell Mulliken/Loewdin, Hirshfeld, MBIS
+                        if spin:
                             if len(values) >= 2:
                                 atom_data["spin"] = float(values[1])
                         elif mbis:
@@ -842,10 +853,14 @@ class _PropertyParsingMixin:
                 curr += 1
             return res
 
-        self.data["charges"]["Mulliken"] = parse_standard_block(mulliken_start)
-        self.data["charges"]["Loewdin"] = parse_standard_block(loewdin_start)
+        self.data["charges"]["Mulliken"] = parse_standard_block(
+            mulliken_start, spin=_has_spin_column(self.lines, mulliken_start)
+        )
+        self.data["charges"]["Loewdin"] = parse_standard_block(
+            loewdin_start, spin=_has_spin_column(self.lines, loewdin_start)
+        )
         self.data["charges"]["Hirshfeld"] = parse_standard_block(
-            hirshfeld_start, hirshfeld=True
+            hirshfeld_start, spin=True
         )
         self.data["charges"]["CHELPG"] = parse_standard_block(chelpg_start)
         self.data["charges"]["MBIS"] = parse_standard_block(

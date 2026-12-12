@@ -18,13 +18,16 @@ from PySide6.QtWidgets import (
     QSizePolicy,
     QApplication,
     QComboBox,
+    QInputDialog,
 )
 from PySide6.QtGui import QAction, QIcon, QDesktopServices
 from PySide6.QtCore import QSize, Qt, QObject, QEvent, QTimer, QUrl
+from .fixed_theme import FixedTheme
 from .loading import load_orca_parser
-from .parser import IMAGINARY_FREQ_THRESHOLD
+from .parser import classify_imaginary, format_imaginary, irc_trajectory_steps
 from .utils import (
-    normalize_atom_symbol,
+    drop_scan_summaries,
+    structure_symbols,
     determine_bonds_without_dummies,
     list_orca_output_files,
     clear_atom_color_overrides,
@@ -186,22 +189,14 @@ class _DirectoryFilePicker(QDialog):
 
 
 def build_status_suffix(data: dict) -> tuple[str, int]:
-    """Suffix for the status label: imaginary-mode count.
-
-    Returns (suffix, imaginary_count). suffix is "" when there is no
-    frequency data or no imaginary modes. Uses the parser's noise threshold,
-    as the thermochemistry count does, so an unprojected -3 cm-1 rotation
-    does not flag a minimum as a saddle point.
-    """
-    freqs = data.get("frequencies") or []
-    if not freqs:
-        return "", 0
-    imag = [f for f in freqs if f.get("freq", 0) < -IMAGINARY_FREQ_THRESHOLD]
+    """Suffix for the status label listing every imaginary mode; returns (suffix, count)."""
+    freqs = [f.get("freq", 0.0) for f in data.get("frequencies") or []]
+    imag, soft = classify_imaginary(freqs)
     if not imag:
         return "", 0
     n = len(imag)
     label = "imaginary mode" if n == 1 else "imaginary modes"
-    return f" ({n} {label})", n
+    return f" ({n} {label}: {format_imaginary(imag, soft)})", n
 
 
 class OrcaResultAnalyzerDialog(QDialog):
@@ -222,6 +217,7 @@ class OrcaResultAnalyzerDialog(QDialog):
         self.setAcceptDrops(True)  # enable folder/file drag-and-drop
         self._positioned = False
         self.init_ui()
+        self._fixed_theme = FixedTheme(self)
 
         # Install global picking logic
         self._click_filter = None
@@ -971,6 +967,20 @@ class OrcaResultAnalyzerDialog(QDialog):
                         "Could not load the NEB trajectory from %s: %s", trj_path, e
                     )
 
+            irc_data = new_parser.data
+            if irc_data.get("irc_trj_path"):
+                notify(
+                    self,
+                    f"Loaded IRC path geometries from {os.path.basename(irc_data['irc_trj_path'])}",
+                    5000,
+                )
+            elif irc_data.get("irc_trj_warning"):
+                notify(
+                    self,
+                    f"IRC path shown without geometries: {irc_data['irc_trj_warning']}",
+                    8000,
+                )
+
             self.parser = new_parser
             self.file_path = path
             self._refresh_job_selector()
@@ -1150,7 +1160,9 @@ class OrcaResultAnalyzerDialog(QDialog):
 
         # Scan / Optimization
         scan_steps = data.get("scan_steps", [])
-        has_scan = bool(scan_steps and len(scan_steps) > 0)
+        has_scan = bool(scan_steps and len(scan_steps) > 0) or bool(
+            data.get("irc_path")
+        )
         self.btn_traj.setEnabled(has_scan)
         self.btn_traj.setToolTip("" if has_scan else "No trajectory/scan steps found")
 
@@ -1233,9 +1245,9 @@ class OrcaResultAnalyzerDialog(QDialog):
             mol = Chem.RWMol()  # pylint: disable=no-member
             conf = Chem.Conformer(len(atoms))  # pylint: disable=no-member
 
-            for i, sym in enumerate(atoms):
-                # pylint: disable-next=no-member
-                idx = mol.AddAtom(Chem.Atom(normalize_atom_symbol(sym)))
+            symbols = structure_symbols(atoms, self.parser.data.get("atom_ghost"))
+            for i, sym in enumerate(symbols):
+                idx = mol.AddAtom(Chem.Atom(sym))  # pylint: disable=no-member
                 x, y, z = coords[i]
                 conf.SetAtomPosition(idx, Point3D(x, y, z))
 
@@ -1348,12 +1360,37 @@ class OrcaResultAnalyzerDialog(QDialog):
         )
         self.freq_dlg.show()
 
+    def _choose_trajectory_steps(self):
+        """The steps to show and their window title; asks when there are IRC and other steps."""
+        steps = drop_scan_summaries(self.parser.data.get("scan_steps", []))
+        irc = irc_trajectory_steps(self.parser.data.get("irc_path"))
+        if irc and steps:
+            choice, ok = QInputDialog.getItem(
+                self,
+                "Trajectory",
+                "Show:",
+                ["IRC path", "Optimization / scan steps"],
+                0,
+                False,
+            )
+            if not ok:
+                return None, None
+            if choice != "IRC path":
+                irc = []
+        if irc:
+            return irc, "IRC Path"
+        return steps, "Trajectory / NEB Analysis"
+
     def show_trajectory(self):
-        """Open the Trajectory/NEB dialog on the parsed optimization or scan steps."""
-        data = self.parser.data.get("scan_steps", [])
+        """Open the Trajectory/NEB dialog on the IRC path or the optimization/scan steps."""
+        data, title = self._choose_trajectory_steps()
+        if title is None:
+            return
         if not data:
             QMessageBox.warning(
-                self, "No Info", "No trajectory steps (Optimization / Scan) found."
+                self,
+                "No Info",
+                "No trajectory steps (Optimization / Scan / IRC) found.",
             )
             return
         if getattr(self, "traj_dlg", None) is not None and self.traj_dlg is not None:
@@ -1365,7 +1402,7 @@ class OrcaResultAnalyzerDialog(QDialog):
             self.mw,
             data,
             charge=charge,
-            title="Trajectory / NEB Analysis",
+            title=title,
             base_dir=base_dir,
             output_path=self.file_path,
             predicted_trj=parsed_trj,
@@ -1375,7 +1412,7 @@ class OrcaResultAnalyzerDialog(QDialog):
 
     def show_convergence_graph_direct(self):
         """Open the convergence graph directly (Shift+click shortcut), without the force viewer."""
-        scan_steps = self.parser.data.get("scan_steps", [])
+        scan_steps = drop_scan_summaries(self.parser.data.get("scan_steps", []))
         if not scan_steps:
             QMessageBox.warning(
                 self, "No Convergence Data", "No optimization trajectory steps found."

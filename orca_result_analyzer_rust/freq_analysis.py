@@ -44,6 +44,11 @@ except ImportError:
     Point3D = None
 
 
+#: SpectrumWidget draws exp(-((x-x0)/w)^2): a Gaussian of standard deviation
+#: sigma has w = sqrt(2)*sigma.
+SIGMA_TO_WIDTH = math.sqrt(2.0)
+
+
 class ResetSlider(QSlider):
     """QSlider that resets to 0 when double-clicked."""
 
@@ -113,7 +118,7 @@ class FreqSpectrumWindow(QWidget):
             y_key="ir",
             x_unit="Frequency (cm-1)",
             y_unit="Intensity (km/mol)",
-            sigma=20.0,
+            sigma=20.0 * SIGMA_TO_WIDTH,
         )
         self.spectrum.show_legend = False
         layout.addWidget(self.spectrum)
@@ -127,7 +132,10 @@ class FreqSpectrumWindow(QWidget):
         self.spin_sigma.setRange(1.0, 100.0)
         self.spin_sigma.setValue(20.0)
         self.spin_sigma.setDecimals(1)
-        self.spin_sigma.valueChanged.connect(self.spectrum.set_sigma)
+        self.spin_sigma.setToolTip(
+            "Gaussian standard deviation of each band (cm⁻¹); FWHM = 2.355 σ"
+        )
+        self.spin_sigma.valueChanged.connect(self.set_sigma)
         ctrl_layout.addWidget(self.spin_sigma)
 
         self.chk_sticks = QCheckBox("Sticks")
@@ -262,6 +270,10 @@ class FreqSpectrumWindow(QWidget):
         self.toggle_auto_x()  # Initialize state
         self.switch_spectrum_type()
 
+    def set_sigma(self, value):
+        """Draw each band as a Gaussian of standard deviation *value* (cm-1)."""
+        self.spectrum.set_sigma(value * SIGMA_TO_WIDTH)
+
     def on_spectrum_clicked(self, item):
         """Forward a clicked spectrum peak to the parent dialog to select the matching mode."""
         if self.freq_dialog:
@@ -300,6 +312,7 @@ class FreqSpectrumWindow(QWidget):
             self.spectrum.y_key = "raman"
             self.spectrum.x_unit = "Raman Shift (cm-1)"
             self.spectrum.y_unit = "Activity (Å⁴/amu)"
+            self.spectrum.stick_extra_columns = [("Depolarization", "raman_depol")]
             # Default Raman: Reversed X (standard), Normal Y
             self.chk_invert_x.setChecked(True)
             self.chk_invert_y.setChecked(False)
@@ -307,6 +320,7 @@ class FreqSpectrumWindow(QWidget):
             self.spectrum.y_key = "ir"
             self.spectrum.x_unit = "Frequency (cm-1)"
             self.spectrum.y_unit = "Intensity (km/mol)"
+            self.spectrum.stick_extra_columns = []
             # Default IR: Inverted X (High->Low) AND Inverted Y (Transmittance-style)
             self.chk_invert_x.setChecked(True)
             self.chk_invert_y.setChecked(True)
@@ -545,9 +559,17 @@ class FrequencyDialog(QDialog):
 
         # List
         self.tree = QTreeWidget()
-        self.tree.setHeaderLabels(
-            ["Mode", "Freq (cm⁻¹)", "Unscaled (cm⁻¹)", "IR (km/mol)", "Raman (Å⁴/amu)"]
-        )
+        self.has_depol = any("raman_depol" in f for f in self.frequencies)
+        headers = [
+            "Mode",
+            "Freq (cm⁻¹)",
+            "Unscaled (cm⁻¹)",
+            "IR (km/mol)",
+            "Raman (Å⁴/amu)",
+        ]
+        if self.has_depol:
+            headers.append("Depolarization")
+        self.tree.setHeaderLabels(headers)
         self.tree.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
         self.tree.currentItemChanged.connect(self.on_mode_selected)
         list_layout.addWidget(self.tree)
@@ -762,34 +784,19 @@ class FrequencyDialog(QDialog):
         self.load_settings()
 
     def populate_list(self):
-        """Fill the mode tree, hiding leading translation/rotation modes and colouring imaginary ones red."""
+        """Fill the mode tree, hiding ORCA's projected 0.00 modes and colouring imaginary ones red."""
         self.tree.clear()
         a = self.spin_sf_a.value()
         b = self.spin_sf_b.value()
 
-        # Determine if we should hide first 6 (translation/rotation)
-        # Usually they are 0.00 or very small imaginary.
-        # Let's check the first few.
+        # ORCA prints its projected translations and rotations as exactly 0.00.
         start_idx = 0
-        if len(self.frequencies) > 6:
-            # Check if first 6 are "small" (e.g. < 20 cm-1) - Non-Linear
-            is_trivial_6 = True
-            for k in range(6):
-                if abs(self.frequencies[k]["freq"]) > 20.0:
-                    is_trivial_6 = False
-                    break
-
-            if is_trivial_6:
-                start_idx = 6
-            else:
-                # Check if first 5 are "small" - Linear
-                is_trivial_5 = True
-                for k in range(5):
-                    if abs(self.frequencies[k]["freq"]) > 20.0:
-                        is_trivial_5 = False
-                        break
-                if is_trivial_5:
-                    start_idx = 5
+        while start_idx < min(6, len(self.frequencies)) and (
+            self.frequencies[start_idx]["freq"] == 0.0
+        ):
+            start_idx += 1
+        if start_idx == len(self.frequencies):
+            start_idx = 0
 
         _imaginary_color = QColor("#cc0000")  # red for imaginary modes
 
@@ -799,19 +806,21 @@ class FrequencyDialog(QDialog):
 
             raw_freq = f["freq"]  # unscaled — used to decide imaginary
             freq_val = raw_freq * a + b  # scaled — shown in the column
-            # Columns: Mode | Scaled | Unscaled | IR | Raman
-            item = QTreeWidgetItem(
-                [
-                    str(i),
-                    f"{freq_val:.2f}",
-                    f"{raw_freq:.2f}",
-                    f"{f.get('ir', 0.0):.2f}",
-                    f"{f.get('raman', 0.0):.2f}",
-                ]
-            )
+            # Columns: Mode | Scaled | Unscaled | IR | Raman [| Depolarization]
+            columns = [
+                str(i),
+                f"{freq_val:.2f}",
+                f"{raw_freq:.2f}",
+                f"{f.get('ir', 0.0):.2f}",
+                f"{f.get('raman', 0.0):.2f}",
+            ]
+            if getattr(self, "has_depol", False):
+                depol = f.get("raman_depol")
+                columns.append("" if depol is None else f"{depol:.4f}")
+            item = QTreeWidgetItem(columns)
             # Colour imaginary modes red based on the unscaled frequency
             if raw_freq < 0:
-                for col in range(5):
+                for col in range(len(columns)):
                     item.setForeground(col, _imaginary_color)
             self.tree.addTopLevelItem(item)
 

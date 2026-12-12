@@ -23,6 +23,7 @@ from PySide6.QtWidgets import (
 from PySide6.QtCore import Qt, QTimer
 from .loading import load_orca_parser
 from .settings import load_section, save_section
+from .utils import drop_scan_summaries
 import logging
 
 try:
@@ -388,7 +389,7 @@ class ForceViewerDialog(QDialog):
         self.traj_steps = []
         self.current_step_idx = -1  # -1 means current/final structure
         if self.parser and "scan_steps" in self.parser.data:
-            self.traj_steps = self.parser.data["scan_steps"]
+            self.traj_steps = drop_scan_summaries(self.parser.data["scan_steps"])
 
         main_layout = QVBoxLayout(self)
 
@@ -837,19 +838,26 @@ class ForceViewerDialog(QDialog):
             return
 
         try:
+            shown_job = self._shown_job_index()
             fresh = load_orca_parser(self.parser.filename, self)
             if fresh is None:  # cancelled by the user
                 return
 
             # Refresh in place — the other dialogs hold this parser object.
+            fresh_data = fresh.data
+            fresh_jobs = getattr(fresh, "job_data", None) or []
+            if shown_job is not None and shown_job < len(fresh_jobs) - 1:
+                fresh_data = fresh_jobs[shown_job]
             self.parser.data.clear()
-            self.parser.data.update(fresh.data)
+            self.parser.data.update(fresh_data)
             self.parser.lines = fresh.lines
             self.parser.raw_content = fresh.raw_content
 
             # Update local state
             self.gradients = self.parser.data.get("gradients", [])
-            self.traj_steps = self.parser.data.get("scan_steps", [])
+            self.traj_steps = drop_scan_summaries(
+                self.parser.data.get("scan_steps", [])
+            )
 
             # Update slider if it exists
             if getattr(self, "traj_slider", None) is not None:
@@ -890,12 +898,22 @@ class ForceViewerDialog(QDialog):
         finally:
             self._reloading = False
 
+    def _shown_job_index(self):
+        """Index of the job of a multi-job output shown now, or None for the last job."""
+        jobs = getattr(self.parser, "job_data", None)
+        if not isinstance(jobs, list) or len(jobs) < 2:
+            return None
+        for i, data in enumerate(jobs[:-1]):
+            if data is self.parser.data:
+                return i
+        return None
+
     def update_structure(self, atoms, coords):
         """Update the 3D structure visualization using RDKit"""
         try:
             from rdkit import Chem
             from rdkit.Geometry import Point3D
-            from .utils import normalize_atom_symbol, determine_bonds_without_dummies
+            from .utils import structure_symbols, determine_bonds_without_dummies
         except ImportError:
             return
 
@@ -906,9 +924,11 @@ class ForceViewerDialog(QDialog):
         conf = Chem.Conformer()  # pylint: disable=no-member
         pt = self._pt
 
+        ghosts = self.parser.data.get("atom_ghost") if self.parser else None
+        if not ghosts or len(ghosts) != len(atoms):
+            ghosts = None
         try:
-            for i, sym in enumerate(atoms):
-                sym = normalize_atom_symbol(sym)
+            for i, sym in enumerate(structure_symbols(atoms, ghosts)):
                 an = pt.GetAtomicNumber(sym)
                 mol.AddAtom(Chem.Atom(an))
                 conf.SetAtomPosition(

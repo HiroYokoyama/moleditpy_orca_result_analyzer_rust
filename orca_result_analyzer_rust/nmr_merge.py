@@ -8,6 +8,17 @@ from PySide6.QtWidgets import QMessageBox
 from .utils import save_json_atomic, notify
 
 
+def usable_merge_groups(merged_peaks, data):
+    """Merge groups whose atoms all exist in *data* and share one nucleus."""
+    symbols = {d.get("atom_idx"): d.get("atom_sym") for d in data}
+    return [
+        group
+        for group in merged_peaks
+        if all(idx in symbols for idx in group["indices"])
+        and len({symbols[idx] for idx in group["indices"]}) == 1
+    ]
+
+
 class _NMRMergeMixin:
     @staticmethod
     def _merged_peaks_path(file_path, data):
@@ -224,3 +235,13 @@ class _NMRMergeMixin:
                 and all(isinstance(i, int) and not isinstance(i, bool) for i in indices)
             ):
                 self.merged_peaks.append(group)
+        if getattr(self, "data", None) is None:
+            return
+        usable = usable_merge_groups(self.merged_peaks, self.data)
+        if len(usable) != len(self.merged_peaks):
+            logging.warning(
+                "NMR: ignoring merged-peak groups in %s that do not match this "
+                "result's atoms: %s",
+                self.merged_peaks_file,
+                [g["indices"] for g in self.merged_peaks if g not in usable],
+            )

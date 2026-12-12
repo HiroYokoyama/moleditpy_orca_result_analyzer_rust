@@ -37,7 +37,7 @@ from matplotlib.backends.backend_qtagg import (
 )
 from matplotlib.figure import Figure
 from .nmr_custom_ref_dialog import CustomReferenceDialog
-from .nmr_merge import _NMRMergeMixin
+from .nmr_merge import _NMRMergeMixin, usable_merge_groups
 from .nmr_plot import _NMRPlotMixin
 from .nmr_export import _NMRExportMixin
 from . import PLUGIN_VERSION
@@ -1079,15 +1079,16 @@ class NMRDialog(QDialog, _NMRMergeMixin, _NMRPlotMixin, _NMRExportMixin):
     def recalc(self):
         """Recalculate chemical shifts and update table + spectrum"""
         # Get merged peak groups
+        groups = usable_merge_groups(self.merged_peaks, self.data)
         merged_indices = set()
-        for group in self.merged_peaks:
+        for group in groups:
             merged_indices.update(group["indices"])
 
         # Track which rows to display
         rows_to_display = []
 
         # Add merged peaks first
-        for group in self.merged_peaks:
+        for group in groups:
             # Calculate averages dynamically based on current reference
             total_sigma = 0.0
             total_delta = 0.0

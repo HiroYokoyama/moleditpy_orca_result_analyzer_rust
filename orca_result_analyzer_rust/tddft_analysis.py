@@ -115,6 +115,8 @@ class TDDFTDialog(QDialog):
         row2_layout = QHBoxLayout()
         row2_layout.addWidget(QLabel("Broadening (FWHM):"))
         self.spin_sigma = QDoubleSpinBox()
+        # Qt's default 2 decimals rounded 3000 cm-1 to 0.37 eV (2984 cm-1)
+        self.spin_sigma.setDecimals(4)
         self.spin_sigma.setRange(0.1, 10000.0)
         self.spin_sigma.setValue(3000.0)
         self.spin_sigma.setSingleStep(10.0)
