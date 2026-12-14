@@ -132,6 +132,23 @@ def _overlap_matrix(functions):
     return s
 
 
+def canonical_coefficients(engine, values):
+    """ORCA-order coefficients in the engine's canonical component order.
+
+    ORCA prints p shells pz, px, py; the shared engine evaluates px, py, pz,
+    so each p block is permuted by [1, 2, 0] -- the same permutation the
+    dialog applies in mo_analysis.canonical_mo_coeffs, written out here so
+    the orthonormality check stays independent of it. *values* is one MO
+    vector or a matrix whose rows are basis functions.
+    """
+    out = np.array(values, dtype=float, copy=True)
+    for shell in engine.shells:
+        if shell["type"] == 1:
+            start = shell["start_idx"]
+            out[start : start + 3] = out[start : start + 3][[1, 2, 0]]
+    return out
+
+
 def _coefficients(mo, signs=None):
     """MO coefficients as parsed; with *signs*, mapped back to ORCA's own convention."""
     values = [c["coeff"] for c in mo["coeffs"]]
@@ -170,7 +187,9 @@ class TestRealOrbitalsAreOrthonormal(unittest.TestCase):
         self.assertTrue(mos)
         for spin in sorted({mo.get("spin", "") for mo in mos}):
             orbitals = [mo for mo in mos if mo.get("spin", "") == spin]
-            c = np.array([_coefficients(mo, undo) for mo in orbitals]).T
+            c = canonical_coefficients(
+                engine, np.array([_coefficients(mo, undo) for mo in orbitals]).T
+            )
             self.assertEqual(c.shape[0], engine.n_basis, f"{sample} {spin}")
             deviation = np.abs(c.T @ overlap @ c - np.eye(c.shape[1])).max()
             if not signed:

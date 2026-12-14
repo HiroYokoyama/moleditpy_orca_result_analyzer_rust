@@ -186,6 +186,11 @@ def _matrix():
     return np.array([[r["coeff"] for r in mos[k]["coeffs"]] for k in _keys()]).T
 
 
+def _canonical(values):
+    """ORCA-order coefficients in the engine's canonical order (p: px, py, pz)."""
+    return _ref._canonical(_dialog().dlg.get_engine(), values)
+
+
 def _printed_signs():
     rows = _parser().data["mo_coeffs"][_keys()[0]]["coeffs"]
     return np.array(
@@ -484,7 +489,7 @@ class TestOrbitalsAreOrthonormal(unittest.TestCase):
     """(1) C^T S C = I over the engine's valence basis."""
 
     def test_all_orbitals(self):
-        c = _matrix()
+        c = _canonical(_matrix())
         dev = np.abs(c.T @ _overlap() @ c - np.eye(_N_BASIS))
         self.assertLess(float(dev.max()), _ORTHO_TOL)  # measured 1.7e-6
         self.assertLess(float(dev[:_N_OCC, :_N_OCC].max()), _ORTHO_TOL)
@@ -507,8 +512,8 @@ class TestOrbitalsAreOrthonormal(unittest.TestCase):
     def test_undoing_the_sign_conversion_leaves_the_overlap_alone(self):
         # f(+-3) overlaps only f(+-3) on a z-axis molecule, so here, and only
         # here, C^T S C cannot see the convention (the Molden check can).
-        c = _matrix()
-        flipped = c * _printed_signs()[:, None]
+        c = _canonical(_matrix())
+        flipped = _canonical(_matrix() * _printed_signs()[:, None])
         s = _overlap()
         np.testing.assert_allclose(flipped.T @ s @ flipped, c.T @ s @ c, atol=1e-12)
 
@@ -535,7 +540,7 @@ class TestCubesFromOrcaPlot(unittest.TestCase):
                 engine, key, vector = _dialog().worker_args(str(mo))
                 self.assertEqual(key, f"{mo}_restricted")
                 self.assertEqual(engine.n_basis, _N_BASIS)
-                np.testing.assert_array_equal(vector, _matrix()[:, mo])
+                np.testing.assert_array_equal(vector, _canonical(_matrix()[:, mo]))
 
     def test_values_on_the_stated_grid(self):
         for mo in _CUBES:
@@ -566,7 +571,7 @@ class TestCubesFromOrcaPlot(unittest.TestCase):
         for mo in _CUBES:
             for other in (mo - 1, mo + 1):
                 with self.subTest(mo=mo, neighbour=other):
-                    r = _grid(mo, vector=_matrix()[:, other])
+                    r = _grid(mo, vector=_canonical(_matrix()[:, other]))
                     self.assertGreater(r["rel"], _NEIGHBOUR_FLOOR)
 
 
@@ -605,7 +610,7 @@ class TestOrca2mklMolden(unittest.TestCase):
         molden = _molden_matrix() * _printed_signs()[:, None]
         for mo in _CUBES:
             with self.subTest(mo=mo):
-                r = _grid(mo, vector=molden[:, mo], exact=True)
+                r = _grid(mo, vector=_canonical(molden[:, mo]), exact=True)
                 self.assertLess(r["max"], _MOLDEN_MAX_TOL)
                 self.assertLess(r["rel"], _MOLDEN_REL_TOL)
                 self.assertGreater(r["cos"], 1.0 - _CUBE_COS_TOL)

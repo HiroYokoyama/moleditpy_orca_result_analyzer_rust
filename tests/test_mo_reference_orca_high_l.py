@@ -77,6 +77,7 @@ def _parse_and_engine(job):
             "center": np.array(s["origin"], dtype=float) / _BOHR,
             "exps": np.array(s["exps"], dtype=float),
             "coeffs": np.array(s["coeffs"], dtype=float),
+            "cartesian": False,
         }
         for s in parser.data["basis_set_shells"]
     ]
@@ -110,6 +111,8 @@ class TestOrcaReferenceHighL(unittest.TestCase):
                     x["coeff"]
                     for x in parser.data["mo_coeffs"][f"{mo_idx}_restricted"]["coeffs"]
                 ]
+            # ORCA prints p as pz, px, py; canonical engine order px, py, pz.
+            C = _ortho.canonical_coefficients(eng, C)
             err = float(np.max(np.abs(C.T @ S @ C - np.eye(n))))
             with self.subTest(job=job, check="orthonormality"):
                 self.assertLess(err, ortho_tol)

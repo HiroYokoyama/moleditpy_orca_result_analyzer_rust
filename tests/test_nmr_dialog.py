@@ -5,7 +5,7 @@ recalculation against a reference standard, peak merging (isotope validation,
 conflict handling, persistence), selection remapping across table rebuilds,
 nucleus filtering, and the CSV exporters.
 
-Complements tests/test_nmr_merge_persistence.py and tests/test_nmr_mo_fixes.py,
+Complements tests/test_nmr_merge_persistence.py and tests/test_regression_nmr_mo.py,
 which install their own process-wide stubs; this module drives the real dialog
 through gui_harness instead.
 

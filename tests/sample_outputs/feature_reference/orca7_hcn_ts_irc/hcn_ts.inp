@@ -1,0 +1,9 @@
+# ORCA 7.0 verification step 1: HCN <-> HNC TS, writes hcn_ts.hess for the IRC step
+! B3LYP def2-SVP OptTS Freq
+%pal nprocs 4 end
+%maxcore 2000
+* xyz 0 1
+  C   0.00000000   0.00000000   0.00000000
+  N   1.17000000   0.00000000   0.00000000
+  H  -0.45000000   0.90000000   0.00000000
+*

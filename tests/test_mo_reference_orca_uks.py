@@ -184,6 +184,11 @@ def _matrix(spin):
     return np.array([[r["coeff"] for r in mos[k]["coeffs"]] for k in _keys(spin)]).T
 
 
+def _canonical(values):
+    """ORCA-order coefficients in the engine's canonical order (p: px, py, pz)."""
+    return _ref._canonical(_dialog().dlg.get_engine(), values)
+
+
 def _printed_signs():
     rows = _parser().data["mo_coeffs"][_keys("alpha")[0]]["coeffs"]
     return np.array(
@@ -469,6 +474,7 @@ class TestOrbitalsAreOrthonormalPerSpin(unittest.TestCase):
         c = _matrix(spin)
         if signs is not None:
             c = c * signs[:, None]
+        c = _canonical(c)
         dev = np.abs(c.T @ overlap @ c - np.eye(c.shape[1]))
         n = _N_OCC[spin]
         return float(dev.max()), float(dev[:n, :n].max())
@@ -512,7 +518,9 @@ class TestCubesFromOrcaPlot(unittest.TestCase):
                 engine, key, vector = _dialog().worker_args(_label(spin, mo))
                 self.assertEqual(key, f"{mo}_{spin}")
                 self.assertEqual(engine.n_basis, _N_BASIS)
-                np.testing.assert_array_equal(vector, _matrix(spin)[:, mo])
+                np.testing.assert_array_equal(
+                    vector, _canonical(_matrix(spin)[:, mo])
+                )
 
     def test_values_on_the_stated_grid(self):
         for spin, mo in _CUBES:
@@ -541,7 +549,7 @@ class TestCubesFromOrcaPlot(unittest.TestCase):
     def test_the_other_spin_does_not_reproduce_the_cube(self):
         for spin, mo in _CUBES:
             with self.subTest(spin=spin, mo=mo):
-                wrong = _matrix(_OTHER[spin])[:, mo]
+                wrong = _canonical(_matrix(_OTHER[spin])[:, mo])
                 r = _grid(spin, mo, vector=wrong)
                 self.assertGreater(r["rel"], _WRONG_FLOOR)
 
@@ -549,14 +557,16 @@ class TestCubesFromOrcaPlot(unittest.TestCase):
         for spin, mo in _CUBES:
             for other in (mo - 1, mo + 1):
                 with self.subTest(spin=spin, mo=mo, neighbour=other):
-                    r = _grid(spin, mo, vector=_matrix(spin)[:, other])
+                    r = _grid(spin, mo, vector=_canonical(_matrix(spin)[:, other]))
                     self.assertGreater(r["rel"], _NEIGHBOUR_FLOOR)
 
     def test_orcas_own_signs_do_not_reproduce_the_cubes(self):
         signs = _printed_signs()
         for spin, mo in _SIGN_SENSITIVE:
             with self.subTest(spin=spin, mo=mo):
-                r = _grid(spin, mo, vector=_matrix(spin)[:, mo] * signs)
+                r = _grid(
+                    spin, mo, vector=_canonical(_matrix(spin)[:, mo] * signs)
+                )
                 self.assertGreater(r["rel"], _SIGN_FLOOR)
 
 
@@ -601,7 +611,9 @@ class TestOrca2mklMolden(unittest.TestCase):
         for spin, mo in _CUBES:
             with self.subTest(spin=spin, mo=mo):
                 molden, _blocks = _molden_matrix(spin)
-                r = _grid(spin, mo, vector=molden[:, mo] * signs, exact=True)
+                r = _grid(
+                    spin, mo, vector=_canonical(molden[:, mo] * signs), exact=True
+                )
                 self.assertLess(r["max"], _MOLDEN_MAX_TOL)
                 self.assertLess(r["rel"], _MOLDEN_REL_TOL)
                 self.assertGreater(r["cos"], 1.0 - _CUBE_COS_TOL)

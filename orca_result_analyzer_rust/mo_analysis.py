@@ -38,6 +38,12 @@ from .settings import load_section, save_section
 import logging
 
 try:
+    from . import mo_engine
+
+    # The vendored mo_engine.py is byte-identical across the analyzers; the
+    # cube branding is assigned here, at import, before any cube is written
+    # or read back (read_generation_settings matches the same name).
+    mo_engine.ANALYZER_NAME = "ORCA Result Analyzer"
     from .mo_engine import (
         CANCELLED,
         BasisSetEngine,
@@ -48,6 +54,9 @@ try:
     from .vis import CubeVisualizer
 except ImportError:
     try:
+        import mo_engine
+
+        mo_engine.ANALYZER_NAME = "ORCA Result Analyzer"
         from mo_engine import (
             CANCELLED,
             BasisSetEngine,
@@ -83,6 +92,23 @@ _RUNNING_WORKERS = set()
 
 #: CODATA 2018 Hartree energy in eV, the value ORCA's own E(eV) column uses.
 HARTREE_TO_EV = 27.211386245988
+
+
+def canonical_mo_coeffs(engine, raw_coeffs):
+    """ORCA-order MO coefficients in the engine's canonical component order.
+
+    The shared mo_engine evaluates p shells as px, py, pz; ORCA prints them
+    pz, px, py, so each p block is permuted by [1, 2, 0]. Every other shell
+    is already canonical (spherical m = 0, +1, -1, ...), and ORCA's sign
+    convention for f/g/h/i was converted on parse
+    (parser_electronic.parse_orca_signs), so order is all that changes here.
+    """
+    dense_vec = np.array(raw_coeffs, dtype=float)
+    for shell in engine.shells:
+        if shell["type"] == 1:
+            start = shell["start_idx"]
+            dense_vec[start : start + 3] = dense_vec[start : start + 3][[1, 2, 0]]
+    return dense_vec
 
 
 class MODialog(QDialog):
@@ -648,6 +674,10 @@ class MODialog(QDialog):
                     "center": center_bohr,
                     "exps": np.array(s["exps"]),
                     "coeffs": np.array(s["coeffs"]),
+                    # ORCA prints pure spherical harmonics; the shared
+                    # engine's Cartesian path is for other programs and
+                    # its ORCA component order is not verified.
+                    "cartesian": False,
                 }
                 clean_shells.append(d)
 
@@ -937,7 +967,9 @@ class MODialog(QDialog):
             self.process_generation_queue()
             return
 
-        dense_vec = np.array(raw_coeffs, dtype=float)
+        # ORCA prints p as pz, px, py; the engine's canonical order is
+        # px, py, pz (see canonical_mo_coeffs).
+        dense_vec = canonical_mo_coeffs(engine, raw_coeffs)
 
         if np.sum(np.abs(dense_vec)) < 1e-9:
             QMessageBox.warning(

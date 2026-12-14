@@ -166,6 +166,7 @@ def _regenerate(out_name, grid, mo_indices):
                 "center": center_ang / BOHR_TO_ANG,
                 "exps": np.array(shell["exps"]),
                 "coeffs": np.array(shell["coeffs"]),
+                "cartesian": False,
             }
         )
 
@@ -179,6 +180,14 @@ def _regenerate(out_name, grid, mo_indices):
             ],
             dtype=float,
         )
+        # ORCA prints p as pz, px, py; the engine's canonical order is
+        # px, py, pz, as the dialog permutes it (canonical_mo_coeffs).
+        for shell in engine.shells:
+            if shell["type"] == 1:
+                start = shell["start_idx"]
+                coeffs[mo][start : start + 3] = coeffs[mo][start : start + 3][
+                    [1, 2, 0]
+                ]
         values[mo] = engine.evaluate_mo_on_grid(mo, grid, coeffs[mo])
     return engine, coeffs, values
 

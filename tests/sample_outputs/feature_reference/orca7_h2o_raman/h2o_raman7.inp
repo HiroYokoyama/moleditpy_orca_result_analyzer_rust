@@ -1,0 +1,10 @@
+# ORCA 7.0 verification: new !Raman simple keyword (analyzer issue #76)
+# B3LYP native is rejected for Raman (use LibXC version); PBE native works
+! PBE def2-SVP Opt Freq Raman
+%pal nprocs 4 end
+%maxcore 2000
+* xyz 0 1
+  O   0.00000000   0.00000000   0.00000000
+  H   0.75695033   0.00000000   0.58588228
+  H  -0.75695033   0.00000000   0.58588228
+*

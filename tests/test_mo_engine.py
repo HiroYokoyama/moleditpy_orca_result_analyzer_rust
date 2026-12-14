@@ -75,6 +75,10 @@ def _load_mo_engine():
         mod.__package__ = "orca_result_analyzer_rust"
         sys.modules["mo_engine_standalone"] = mod
         spec.loader.exec_module(mod)
+        # Mirror mo_analysis: the vendored engine is byte-identical across
+        # the analyzers and carries a generic default name; this repo
+        # assigns its own after import.
+        mod.ANALYZER_NAME = "ORCA Result Analyzer"
         return mod
     finally:
         for k, v in saved.items():
@@ -121,7 +125,7 @@ class TestCubeWriter(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as td:
             lines = self._write(td)
-        self.assertIn("MO 5", lines[0])
+        self.assertEqual(lines[0], "ORCA Result Analyzer Cube File: MO 5")
         self.assertTrue(lines[1])
 
     def test_second_comment_line_stamps_the_plugin_version(self):
@@ -338,23 +342,42 @@ class TestBasisSetEngine(unittest.TestCase):
         vals = eng.evaluate_mo_on_grid(0, pts, np.array([1.0]))
         self.assertAlmostEqual(vals[1] / vals[0], math.exp(-alpha * 1.5**2), places=8)
 
-    def test_p_shell_order_pz_px_py(self):
+    def test_p_shell_order_px_py_pz(self):
+        # Canonical shared-engine order; ORCA prints pz, px, py and the
+        # dialog permutes each p block by [1, 2, 0] (canonical_mo_coeffs).
         eng = BasisSetEngine([{**_s_shell(), "type": 1}])
         pt_z = np.array([[0.0, 0.0, 0.7]])
         pt_x = np.array([[0.7, 0.0, 0.0]])
-        # Component 0 = pz: nonzero along z, zero along x
-        c_pz = np.array([1.0, 0.0, 0.0])
+        pt_y = np.array([[0.0, 0.7, 0.0]])
+        # Component 0 = px: nonzero along x, zero along y and z
+        c_px = np.array([1.0, 0.0, 0.0])
+        self.assertGreater(eng.evaluate_mo_on_grid(0, pt_x, c_px)[0], 0.0)
+        self.assertAlmostEqual(eng.evaluate_mo_on_grid(0, pt_y, c_px)[0], 0.0)
+        self.assertAlmostEqual(eng.evaluate_mo_on_grid(0, pt_z, c_px)[0], 0.0)
+        # Component 1 = py, component 2 = pz
+        c_py = np.array([0.0, 1.0, 0.0])
+        self.assertGreater(eng.evaluate_mo_on_grid(0, pt_y, c_py)[0], 0.0)
+        self.assertAlmostEqual(eng.evaluate_mo_on_grid(0, pt_x, c_py)[0], 0.0)
+        c_pz = np.array([0.0, 0.0, 1.0])
         self.assertGreater(eng.evaluate_mo_on_grid(0, pt_z, c_pz)[0], 0.0)
         self.assertAlmostEqual(eng.evaluate_mo_on_grid(0, pt_x, c_pz)[0], 0.0)
-        # Component 1 = px: nonzero along x, zero along z
-        c_px = np.array([0.0, 1.0, 0.0])
-        self.assertGreater(eng.evaluate_mo_on_grid(0, pt_x, c_px)[0], 0.0)
-        self.assertAlmostEqual(eng.evaluate_mo_on_grid(0, pt_z, c_px)[0], 0.0)
+
+    def test_cartesian_shells_count_monomials(self):
+        # The shared engine's Cartesian path (unused for ORCA, whose shells
+        # are spherical): 6d/10f/15g/21h/28i instead of 5/7/9/11/13.
+        shells = [
+            {**_s_shell(), "type": t, "cartesian": True} for t in (2, 3, 4, 5, 6)
+        ]
+        eng = BasisSetEngine(shells)
+        self.assertEqual(eng.n_basis, 6 + 10 + 15 + 21 + 28)
+        # The flag is ignored for s/p, whose functions are the same either way.
+        eng = BasisSetEngine([{**_s_shell(), "type": 1, "cartesian": True}])
+        self.assertEqual(eng.n_basis, 3)
 
     def test_p_orbital_antisymmetric(self):
         eng = BasisSetEngine([{**_s_shell(), "type": 1}])
         pts = np.array([[0.0, 0.0, 0.9], [0.0, 0.0, -0.9]])
-        vals = eng.evaluate_mo_on_grid(0, pts, np.array([1.0, 0.0, 0.0]))
+        vals = eng.evaluate_mo_on_grid(0, pts, np.array([0.0, 0.0, 1.0]))  # pz
         self.assertAlmostEqual(vals[0], -vals[1], places=10)
 
     def test_shell_centered_off_origin(self):

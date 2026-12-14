@@ -352,13 +352,113 @@ fn build_i_shell_defs() -> Vec<Vec<BasisCompDef>> {
     build_sph_defs(&i_polys)
 }
 
+/// Cartesian d-i monomials in GAMESS print order (the canonical Cartesian
+/// order of the unified mo_engine.py), selected per shell by
+/// `"cartesian": True`. Each monomial carries its own primitive
+/// normalization in the evaluation, so every component is unit-norm.
+fn get_cartesian_definitions(l_type: u32) -> Vec<Vec<BasisCompDef>> {
+    let monomials: &[(u32, u32, u32)] = match l_type {
+        2 => &[(2, 0, 0), (0, 2, 0), (0, 0, 2), (1, 1, 0), (1, 0, 1), (0, 1, 1)],
+        3 => &[
+            (3, 0, 0),
+            (0, 3, 0),
+            (0, 0, 3),
+            (2, 1, 0),
+            (2, 0, 1),
+            (1, 2, 0),
+            (0, 2, 1),
+            (1, 0, 2),
+            (0, 1, 2),
+            (1, 1, 1),
+        ],
+        4 => &[
+            (4, 0, 0),
+            (0, 4, 0),
+            (0, 0, 4),
+            (3, 1, 0),
+            (3, 0, 1),
+            (1, 3, 0),
+            (0, 3, 1),
+            (1, 0, 3),
+            (0, 1, 3),
+            (2, 2, 0),
+            (2, 0, 2),
+            (0, 2, 2),
+            (2, 1, 1),
+            (1, 2, 1),
+            (1, 1, 2),
+        ],
+        5 => &[
+            (5, 0, 0),
+            (0, 5, 0),
+            (0, 0, 5),
+            (4, 1, 0),
+            (4, 0, 1),
+            (1, 4, 0),
+            (0, 4, 1),
+            (1, 0, 4),
+            (0, 1, 4),
+            (3, 2, 0),
+            (3, 0, 2),
+            (2, 3, 0),
+            (0, 3, 2),
+            (2, 0, 3),
+            (0, 2, 3),
+            (3, 1, 1),
+            (1, 3, 1),
+            (1, 1, 3),
+            (2, 2, 1),
+            (2, 1, 2),
+            (1, 2, 2),
+        ],
+        6 => &[
+            (6, 0, 0),
+            (0, 6, 0),
+            (0, 0, 6),
+            (5, 1, 0),
+            (5, 0, 1),
+            (1, 5, 0),
+            (0, 5, 1),
+            (1, 0, 5),
+            (0, 1, 5),
+            (4, 2, 0),
+            (4, 0, 2),
+            (2, 4, 0),
+            (0, 4, 2),
+            (2, 0, 4),
+            (0, 2, 4),
+            (4, 1, 1),
+            (1, 4, 1),
+            (1, 1, 4),
+            (3, 3, 0),
+            (3, 0, 3),
+            (0, 3, 3),
+            (3, 2, 1),
+            (3, 1, 2),
+            (2, 3, 1),
+            (1, 3, 2),
+            (2, 1, 3),
+            (1, 2, 3),
+            (2, 2, 2),
+        ],
+        _ => &[],
+    };
+    monomials
+        .iter()
+        .map(|&(l, m, n)| vec![(1.0, l, m, n)])
+        .collect()
+}
+
+/// Spherical definitions in canonical component order: m = 0, +1, -1, ...,
+/// except p, which is px, py, pz (ORCA prints pz, px, py; the dialog
+/// permutes each p block by [1, 2, 0] before evaluation).
 fn get_basis_definitions(l_type: u32) -> Vec<Vec<BasisCompDef>> {
     match l_type {
         0 => vec![vec![(1.0, 0, 0, 0)]],
         1 => vec![
-            vec![(1.0, 0, 0, 1)], // pz
             vec![(1.0, 1, 0, 0)], // px
             vec![(1.0, 0, 1, 0)], // py
+            vec![(1.0, 0, 0, 1)], // pz
         ],
         // d components each mix a single normalisation topology, so the
         // textbook weights are already exact here.
@@ -452,7 +552,17 @@ impl BasisSetEngineRust {
                 return Err(PyValueError::new_err("Shell exponents and coefficients must have matching nonempty lengths, finite values, and positive exponents."));
             }
 
-            let defs = get_basis_definitions(l_type);
+            // "cartesian" selects the Cartesian monomials for L>=2; s/p are
+            // the same functions either way, so the flag is ignored there.
+            let cartesian: bool = match sh.get_item("cartesian")? {
+                Some(v) => v.extract()?,
+                None => false,
+            };
+            let defs = if cartesian && l_type >= 2 {
+                get_cartesian_definitions(l_type)
+            } else {
+                get_basis_definitions(l_type)
+            };
             if defs.is_empty() {
                 // Skipping used to leave start_idx unset and current_idx
                 // unadvanced, so every later shell read the wrong slice of the
@@ -617,5 +727,8 @@ impl BasisSetEngineRust {
 #[pymodule]
 fn orca_mo_rs(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<BasisSetEngineRust>()?;
+    // Convention handshake: the Python wrapper refuses a stale binary whose
+    // component order predates the canonical sync (see mo_engine.py).
+    m.add("__version__", env!("CARGO_PKG_VERSION"))?;
     Ok(())
 }

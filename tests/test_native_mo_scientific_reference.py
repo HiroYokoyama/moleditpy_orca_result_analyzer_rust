@@ -52,7 +52,13 @@ def test_absolute_signed_components_match_independent_spherical_harmonics(
     radial = math.sqrt(2 * (2 * alpha) ** (degree + 1.5) / math.gamma(degree + 1.5))
     radial = radial * radius**degree * np.exp(-alpha * radius**2)
     engine = Engine([shell(degree, (alpha,), center=center)])
-    orders = [0] + [m for i in range(1, degree + 1) for m in (i, -i)]
+    # Canonical p order is px, py, pz (m = +1, -1, 0); other shells are
+    # m = 0, +1, -1, ...
+    orders = (
+        [1, -1, 0]
+        if degree == 1
+        else [0] + [m for i in range(1, degree + 1) for m in (i, -i)]
+    )
     for component, order in enumerate(orders):
         if hasattr(special, "sph_harm_y"):
             harmonic = special.sph_harm_y(degree, abs(order), theta, phi)

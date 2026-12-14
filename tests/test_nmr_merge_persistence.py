@@ -14,7 +14,7 @@ Regression tests for the NMR merged-peaks persistence fixes:
     peaks_metadata is rebuilt, so Merge/Unmerge can no longer act on the
     wrong peaks after a filter/reference change.
 
-Reuses the headless Qt/matplotlib/pyvista stubs from test_nmr_mo_fixes.
+Reuses the headless Qt/matplotlib/pyvista stubs from test_regression_nmr_mo.
 """
 
 import json
@@ -24,7 +24,7 @@ import tempfile
 import unittest
 from unittest.mock import MagicMock, patch
 
-from tests.test_nmr_mo_fixes import NMRDialog, _make_nmr_dialog, _nmr_mod  # noqa: F401
+from tests.test_regression_nmr_mo import NMRDialog, _make_nmr_dialog, _nmr_mod  # noqa: F401
 
 _merge_mod = sys.modules["orca_result_analyzer_rust.nmr_merge"]
 

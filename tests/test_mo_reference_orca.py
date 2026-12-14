@@ -24,7 +24,9 @@ check below.
 Every orbital goes through the plugin's normal path: OrcaParser on the output,
 then MODialog.get_engine (the dialog's own Angstrom -> Bohr shell conversion and
 BasisSetEngine), then the coefficient vector the dialog passes to CalcWorker
-(mo_coeffs[key]["coeffs"][*]["coeff"]) into evaluate_mo_on_grid.
+(mo_coeffs[key]["coeffs"][*]["coeff"], with each p block permuted from ORCA's
+pz, px, py print order into the engine's canonical px, py, pz) into
+evaluate_mo_on_grid.
 
 Measured on this data (full grids; the tests use every 4th z plane, and every
 2nd point along each axis for the negative checks):
@@ -161,10 +163,28 @@ def _keys(parser):
     return sorted(mos, key=lambda k: mos[k]["id"])
 
 
-def _vector(parser, mo):
+def _canonical(engine, values):
+    """ORCA-order coefficients in the engine's canonical component order.
+
+    ORCA prints p shells pz, px, py; the shared engine evaluates px, py, pz,
+    so each p block is permuted by [1, 2, 0] -- the permutation the dialog
+    applies in mo_analysis.canonical_mo_coeffs, written out here so these
+    checks stay independent of it. *values* is one MO vector or a matrix
+    whose rows are basis functions.
+    """
+    out = np.array(values, dtype=float, copy=True)
+    for shell in engine.shells:
+        if shell["type"] == 1:
+            start = shell["start_idx"]
+            out[start : start + 3] = out[start : start + 3][[1, 2, 0]]
+    return out
+
+
+def _vector(tag, mo):
     """The coefficient vector the dialog hands CalcWorker for restricted MO *mo*."""
+    parser, engine = _job(tag)
     rows = parser.data["mo_coeffs"][f"{mo}_restricted"]["coeffs"]
-    return np.array([r["coeff"] for r in rows], dtype=float)
+    return _canonical(engine, [r["coeff"] for r in rows])
 
 
 def _printed_signs(parser):
@@ -257,7 +277,7 @@ def _gram_deviation(tag, signs=None):
     def build():
         return _overlap_matrix(_job(tag)[1])
 
-    parser, _engine = _job(tag)
+    parser, engine = _job(tag)
     overlap = _cached(("overlap", tag), build)
     keys = _keys(parser)
     c = np.array(
@@ -265,6 +285,7 @@ def _gram_deviation(tag, signs=None):
     ).T
     if signs is not None:
         c = c * signs[:, None]
+    c = _canonical(engine, c)
     dev = np.abs(c.T @ overlap @ c - np.eye(c.shape[1]))
     nocc = sum(1 for k in keys if parser.data["mo_coeffs"][k]["occ"] > 0.1)
     return float(dev.max()), float(dev[:nocc, :nocc].max())
@@ -358,7 +379,7 @@ def _plugin_grid(tag, mo, exact=False):
     return _cached(
         ("grid", tag, mo, exact),
         lambda: _compare(
-            _evaluate(tag, mo, _vector(_job(tag)[0], mo), exact),
+            _evaluate(tag, mo, _vector(tag, mo), exact),
             _cube_values(tag, mo),
         ),
     )
@@ -426,7 +447,7 @@ class TestJobsCarryHighAngularMomentum(unittest.TestCase):
                 )
                 self.assertEqual(engine.n_basis, _N_BASIS[tag])
                 self.assertEqual(len(parser.data["mo_coeffs"]), _N_BASIS[tag])
-                self.assertEqual(len(_vector(parser, 41)), engine.n_basis)
+                self.assertEqual(len(_vector(tag, 41)), engine.n_basis)
 
 
 class TestOrbitalsAreOrthonormal(unittest.TestCase):
@@ -495,7 +516,7 @@ class TestCubesFromOrcaPlot(unittest.TestCase):
             signs = _printed_signs(_job(tag)[0])
             for mo in mos:
                 with self.subTest(tag=tag, mo=mo):
-                    vector = _vector(_job(tag)[0], mo) * signs
+                    vector = _vector(tag, mo) * signs
                     r = _compare(
                         _evaluate(tag, mo, vector, coarse=True),
                         _cube_values(tag, mo, coarse=True),
@@ -554,7 +575,9 @@ class TestOrca2mklMolden(unittest.TestCase):
             for mo in mos:
                 with self.subTest(tag=tag, mo=mo):
                     r = _compare(
-                        _evaluate(tag, mo, molden[:, mo], exact=True),
+                        _evaluate(
+                            tag, mo, _canonical(_job(tag)[1], molden[:, mo]), exact=True
+                        ),
                         _cube_values(tag, mo),
                     )
                     self.assertLess(r["max"], _MOLDEN_MAX_TOL)  # measured <= 5.9e-7

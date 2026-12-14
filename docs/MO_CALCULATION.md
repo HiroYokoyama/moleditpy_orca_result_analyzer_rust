@@ -21,7 +21,7 @@ ORCA uses pure spherical harmonics for all `l >= 2`:
 | `type` | Shell | Count | Order |
 |---|---|---|---|
 | 0 | S | 1 | — |
-| 1 | P | 3 | `pz, px, py` |
+| 1 | P | 3 | `px, py, pz` (canonical; ORCA prints `pz, px, py`) |
 | 2 | D (spherical) | 5 | `m = 0, +1, −1, +2, −2` |
 | 3 | F (spherical) | 7 | `m = 0, +1, −1, +2, −2, +3, −3` |
 | 4 | G (spherical) | 9 | `m = 0, +1, −1, …, +4, −4` |
@@ -32,7 +32,7 @@ ORCA uses pure spherical harmonics for all `l >= 2`:
 
 Shells beyond `I` (`K` and higher, `l >= 7`) are parsed by letter in `orca_parser_rs` (`S P D F G H I K`) so the engine refuses them by name:
 
-- Both `orca_result_analyzer_rust/mo_engine.py` (`MAX_SUPPORTED_L = 6`) and `orca_mo_rs` (`BasisSetEngineRust::new`) refuse `l >= 7` with `UnsupportedBasisError` / `ValueError` instead of skipping the shell.
+- Both `orca_result_analyzer_rust/mo_engine.py` (`_precompute_shells`) and `orca_mo_rs` (`BasisSetEngineRust::new`) refuse `l >= 7` with `UnsupportedBasisError` / `ValueError` instead of skipping the shell.
 - `mo_analysis` also checks `len(coeffs) == engine.n_basis` and refuses mismatches with an explicit dialog rather than silently truncating the vector.
 
 ## 2. Mathematical formulation

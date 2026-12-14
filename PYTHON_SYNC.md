@@ -1,8 +1,8 @@
 # Python版との同期範囲
 
-同期元: [ORCA Result Analyzer 6.0.0](https://github.com/HiroYokoyama/moleditpy_orca_result_analyzer_plugin/tree/7344fc14b8fc9b12085f45054db3cbf943e557b0)
+同期元: [ORCA Result Analyzer 6.0.3](https://github.com/HiroYokoyama/moleditpy_orca_result_analyzer_plugin/tree/12af3c093f336672384a93c9c540c5fb6372b74d)
 
-コミット: `7344fc14b8fc9b12085f45054db3cbf943e557b0`。
+コミット: `12af3c093f336672384a93c9c540c5fb6372b74d`。
 「同一」は改行コードと `orca_result_analyzer` → `orca_result_analyzer_rust`
 のパッケージ名置換を除いた全文一致を意味します。UIや解析の変更は原則として
 Python版で行い、共通ファイルをコピーして維持します。
@@ -62,7 +62,7 @@ Python版で行い、共通ファイルをコピーして維持します。
   `CubeWriter`、`CalcWorker`、`read_generation_settings`、`UnsupportedBasisError`
   はPython版からコピーします。`shells`・`start_idx` と正規化ヘルパーも公開API互換のため
   維持し、実際の格子評価はRustで検証します。
-- `__init__.py`: 機能バージョンはPython版と同じ6.0.0です。現行PyO3ツールチェーンに
+- `__init__.py`: 機能バージョンはPython版と同じ6.0.3です。現行PyO3ツールチェーンに
   合わせ、Rust版の対応Python範囲は3.9–3.13です。
 
 ## README用画像
@@ -107,7 +107,12 @@ Python版のテストを弱めたり、Rust版に合わない数値検証を削�
   定常点エネルギー検索の行数上限撤廃を同期。
 - `crates/orca_mo_rs/src/mo_engine.rs`: `S〜I`（`l=0..6`）球面調和関数および正確な `d(x^2-y^2)` 係数（`sqrt(3)/2`）を実装。
   共有の球面調和関数・正規化・直交性・節の角度・実MO cube比較テスト（`cc-pV6Z` 含む）を適用します。
-- Rust crateとプラグインのバージョンは今回6.0.0に揃えています。
+  6.0.3: 統一canonical `mo_engine.py` の作法に同期。p殻は canonical順 `px, py, pz`
+  （ORCA表示順 `pz, px, py` からの変換は共有 `mo_analysis.canonical_mo_coeffs`）、
+  Cartesian `d〜i`（GAMESS表示順、`"cartesian": True`）をRust側でも実装。
+  `CubeWriter`・`CalcWorker`・`read_generation_settings`・`UnsupportedBasisError` は
+  canonical版からコピーし、cube刻印名は `mo_engine.ANALYZER_NAME` で与えます。
+- Rust crateとプラグインのバージョンは今回6.0.3に揃えています。
 
 ## 同期チェック
 

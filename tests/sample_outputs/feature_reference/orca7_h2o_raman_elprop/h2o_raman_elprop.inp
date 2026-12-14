@@ -1,0 +1,10 @@
+# ORCA 7.0 verification: legacy %elprop Polar route, same molecule as fixture h2o_raman
+! B3LYP def2-SVP Opt NumFreq
+%pal nprocs 4 end
+%maxcore 2000
+%elprop Polar 1 end
+* xyz 0 1
+  O   0.00000000   0.00000000   0.00000000
+  H   0.75695033   0.00000000   0.58588228
+  H  -0.75695033   0.00000000   0.58588228
+*
