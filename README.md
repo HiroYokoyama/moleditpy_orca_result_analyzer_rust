@@ -237,7 +237,8 @@ python run_tests.py tests/ -p pytest_cov --cov=orca_result_analyzer_rust --cov-r
 Build the extensions first. The runner disables pytest plugin autoload so a local
 pytest-qt installation cannot replace the headless Qt test stubs. Coverage reports
 Python wrappers/UI only; the native Rust numerical assertions are separate tests.
-The build-artifact and plugin versions are aligned at 6.0.3 for this synchronization.
+The build-artifact versions (`pyproject.toml`, both `Cargo.toml` files) are kept
+equal to `PLUGIN_VERSION`.
 
 This edition retains its existing GPLv3 license. Synced LGPL source and dependency
 notices are documented in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
