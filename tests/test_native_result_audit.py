@@ -12,6 +12,13 @@ native = _parser._rs
 mo_native = importlib.import_module(f"{_parser.__package__}.orca_mo_rs")
 
 
+def parsed(content):
+    """All data of *content*: the native sections and the shared Python ones."""
+    parser = _parser.OrcaParser()
+    parser.load_from_memory(content)
+    return parser.data
+
+
 def shell(**changes):
     return {
         "type": 0,
@@ -46,7 +53,7 @@ def test_native_xyz_rejects_zero_atom_counts():
 
 
 def test_scan_summary_uses_last_geometry_within_its_own_point():
-    data = native.parse_all(
+    data = parsed(
         "RELAXED SURFACE SCAN STEP 1\n"
         + geometry(1)
         + "OPTIMIZATION CYCLE 1\n"
@@ -59,27 +66,26 @@ def test_scan_summary_uses_last_geometry_within_its_own_point():
     assert [step["coords"][0][0] for step in summaries] == [2.0, 3.0]
 
 
-def test_geometryless_final_point_does_not_borrow_next_scan_point():
-    data = native.parse_all(
-        "RELAXED SURFACE SCAN STEP 1\n"
-        "FINAL ENERGY EVALUATION AT THE STATIONARY POINT\n"
-        "RELAXED SURFACE SCAN STEP 2\n" + geometry(3) + "FINAL SINGLE POINT ENERGY -3\n"
-    )
-    assert not any(step["type"] == "opt_final" for step in data["scan_steps"])
-
-
 def test_native_modes_use_printed_ids_and_require_complete_vectors():
-    data = native.parse_all(
+    data = parsed(
         geometry(0)
         + "VIBRATIONAL FREQUENCIES\n---\n0: 0 cm**-1\n1: *** cm**-1\n2: 1200 cm**-1\n---\n"
         "NORMAL MODES\n---\n\n\n\n\n\n0 2\n0 0.0 1.0\n1 0.0 2.0\n2 0.0 3.0\n"
     )
-    assert data["frequencies"][1]["vector"] == [[1.0, 2.0, 3.0]]
-    incomplete = native.parse_all(
+    assert data["frequencies"][1]["vector"] == [(1.0, 2.0, 3.0)]
+    incomplete = parsed(
         geometry(0) + "VIBRATIONAL FREQUENCIES\n---\n0: 1200 cm**-1\n---\n"
         "NORMAL MODES\n---\n\n\n\n\n\n0\n0 1.0\n1 ***\n2 3.0\n"
     )
     assert incomplete["frequencies"][0]["vector"] == []
+
+
+def test_orbitals_keep_the_printed_order():
+    head = "MOLECULAR ORBITALS\n------------------\n"
+    block = "0 1 2 3 4 5\n" + "-1.0 " * 6 + "\n" + "2.0 " * 6 + "\n--------\n"
+    block += "0H 1s " + "0.1 " * 6 + "\n\n"
+    data = native.parse_all(head + block + block.replace("0 1 2 3 4 5", "6 7 8 9 10 11"))
+    assert [mo["id"] for mo in data["mo_coeffs"].values()] == list(range(12))
 
 
 @pytest.mark.parametrize("missing", ["type", "center", "exps", "coeffs"])

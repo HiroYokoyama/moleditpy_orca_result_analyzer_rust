@@ -14,7 +14,9 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from tests.gui_harness import load_isolated
 
-SAMPLES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "sample_outputs")
+SAMPLES = os.path.join(
+    os.path.dirname(os.path.abspath(__file__)), "sample_outputs", "basic"
+)
 
 
 def _parse(filename):

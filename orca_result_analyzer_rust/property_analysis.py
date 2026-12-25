@@ -1,7 +1,8 @@
 """Properties panel: scalar / global quantities from an ORCA result.
 
 Collects values that do not warrant a dedicated analysis panel (energy,
-charge/multiplicity, dispersion correction, <S**2> spin contamination, ...).
+charge/multiplicity, dispersion correction, <S**2> spin contamination, ...),
+with tabs for the electric properties, rotational constants and timings.
 """
 
 from PySide6.QtWidgets import (
@@ -9,9 +10,11 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
     QHBoxLayout,
     QPushButton,
+    QTabWidget,
 )
 
 from .bond_analysis import _make_table
+from .result_tables import electric_tabs, timing_tabs
 
 
 class PropertiesDialog(QDialog):
@@ -20,7 +23,7 @@ class PropertiesDialog(QDialog):
     def __init__(self, parent, data):
         super().__init__(parent)
         self.setWindowTitle("Properties")
-        self.resize(440, 400)
+        self.resize(720, 460)
 
         rows = []
         energy = data.get("scf_energy")
@@ -45,7 +48,11 @@ class PropertiesDialog(QDialog):
                 rows.append(["Spin contamination", f"{s2['contamination']:+.4f}"])
 
         layout = QVBoxLayout(self)
-        layout.addWidget(_make_table(["Property", "Value"], rows))
+        tabs = QTabWidget()
+        tabs.addTab(_make_table(["Property", "Value"], rows), "General")
+        for title, headers, tab_rows in electric_tabs(data) + timing_tabs(data):
+            tabs.addTab(_make_table(headers, tab_rows), title)
+        layout.addWidget(tabs)
 
         btn_row = QHBoxLayout()
         btn_row.addStretch()

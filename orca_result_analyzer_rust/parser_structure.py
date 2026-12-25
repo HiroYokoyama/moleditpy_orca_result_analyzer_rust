@@ -9,8 +9,26 @@ import math
 
 _XYZ_NUMBER = r"[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][-+]?\d+)?"
 
+#: One scanned coordinate in the box that opens a scan step.
+_SCAN_COORDINATE = re.compile(
+    r"^\s*\*\s*(\w+)\s*\(([\d,\s]+)\)\s*:\s*(-?\d+\.\d+)\s*\*\s*$"
+)
+_CASSCF_CONVERGED = re.compile(r"CAS-SCF (?:GRADIENT|ENERGY)\s+HAS CONVERGED")
+_CASSCF_BLOCKS = re.compile(r"NUMBER OF MULTIPLICITY BLOCKS\s*\.+\s*(\d+)")
+_PROPERTY_STATE = re.compile(r"\s*State\s+:\s+[1-9]")
+_CASSCF_BLOCK_MULT = re.compile(r"MULTIPLICITY\s+\.{3}\s+\d+$")
+#: The SCF table's total; xTB's ":: total energy ... ::" box has no such colon.
+_TOTAL_ENERGY = re.compile(r"TOTAL ENERGY\s*:\s*-?\d.*\bEH\b")
+
+#: Cycle banner; the max-cycles warning also ends "... number of optimization cycles".
+_OPT_CYCLE = re.compile(r"OPTIMIZATION CYCLE\s+(\d+)")
+
+#: First line of ORCA's warning after the last allowed cycle.
+_OPT_FAILED = "OPTIMIZATION DID NOT CONVERGE"
+
 #: An NEB, NEB-CI, NEB-TS or ZOOM-NEB keyword in the echoed "!" input line.
 _NEB_KEYWORD = re.compile(r"^\|\s*\d+>\s*!.*\bNEB\b", re.IGNORECASE)
+_NEB_TS_KEYWORD = re.compile(r"^\|\s*\d+>\s*!.*\bNEB-TS\b", re.IGNORECASE)
 
 
 def irc_trajectory_steps(irc_path: list[dict]) -> list[dict]:
@@ -26,6 +44,17 @@ def irc_trajectory_steps(irc_path: list[dict]) -> list[dict]:
         }
         for point in irc_path or []
     ]
+
+
+_FINAL_SP = re.compile(r"FINAL SINGLE POINT ENERGY\D*?(-?\d+\.\d+)", re.IGNORECASE)
+
+
+def final_energy(line):
+    """Energy of a FINAL SINGLE POINT ENERGY line, which a note may follow."""
+    match = _FINAL_SP.search(line)
+    if not match:
+        raise ValueError("no energy on the line")
+    return float(match.group(1))
 
 
 class _StructureParsingMixin:
@@ -83,7 +112,8 @@ class _StructureParsingMixin:
             comment = lines[i].strip()
 
             is_excluded = False
-            upper_comment = comment.upper()
+            # The job name may itself contain "TS" or "CI".
+            upper_comment = re.sub(r"ORCA-JOB\s+\S+", "", comment.upper())
 
             # Check TS
             if re.search(r"\bTS\b", upper_comment):
@@ -193,6 +223,10 @@ class _StructureParsingMixin:
     def parse_basic(self):
         """Parse basic info: SCF Energy, Convergence, Geometry."""
         nuclear_charges = []
+        # The last SCF and the last optimization cycle decide, not any before them.
+        scf_ok = False
+        opt_pending = False
+        casscf_blocks = 1
         for i, line in enumerate(self.lines):
             if "Program Version" in line:
                 try:
@@ -206,7 +240,7 @@ class _StructureParsingMixin:
             uu = line.upper()
             if "FINAL SINGLE POINT ENERGY" in uu:
                 try:
-                    self.data["scf_energy"] = float(line.split()[-1])
+                    self.data["scf_energy"] = final_energy(line)
                 except (KeyError, IndexError, TypeError, ValueError) as e:
                     logging.warning(
                         "Could not parse the final single-point energy from %r: %s",
@@ -226,25 +260,42 @@ class _StructureParsingMixin:
                 except (KeyError, IndexError, TypeError, ValueError) as e:
                     logging.debug("Not the charge line: %r (%s)", line.strip(), e)
 
-            if "MULTIPLICITY" in uu:
+            blocks = _CASSCF_BLOCKS.match(uu)
+            if blocks:
+                casscf_blocks = int(blocks.group(1))
+            elif casscf_blocks > 1 and _CASSCF_BLOCK_MULT.match(uu):
+                pass  # An average over several multiplicities keeps the input's.
+            elif uu.startswith("MULTIPLICITY") and _PROPERTY_STATE.match(
+                self.lines[i - 1]
+            ):
+                pass  # The multiplicity of an excited state's density.
+            elif "MULTIPLICITY" in uu:
                 try:
                     parts = line.split()
                     val = int(parts[-1])
-                    self.data["mult"] = val
+                    # A CASSCF property block reports "Multiplicity : -1".
+                    if val > 0:
+                        self.data["mult"] = val
                 except (KeyError, IndexError, TypeError, ValueError) as e:
                     logging.debug("Not the multiplicity line: %r (%s)", line.strip(), e)
-            if (
-                "SCF CONVERGED" in uu
-                or "OPTIMIZATION CONVERGED" in uu
-                or "HURRAY" in uu
-            ):
-                self.data["converged"] = True
+            if "SCF CONVERGED" in uu or _CASSCF_CONVERGED.search(uu):
+                scf_ok = True
+            elif "SCF NOT CONVERGED" in uu:
+                scf_ok = False
+            elif "OPTIMIZATION CONVERGED" in uu or "HURRAY" in uu:
+                scf_ok = True
+                opt_pending = False
+            elif _OPT_CYCLE.search(uu) or _OPT_FAILED in uu:
+                opt_pending = True
+            self.data["converged"] = scf_ok and not opt_pending
 
             if "RELAXED SURFACE SCAN" in uu:
                 self.data["is_scan"] = True
             # Not a bare " NEB ": every ORCA header credits its NEB authors.
             if "NUDGED ELASTIC BAND" in uu or _NEB_KEYWORD.match(line):
                 self.data["is_neb"] = True
+            if _NEB_TS_KEYWORD.match(line):
+                self.data["is_neb_ts"] = True
 
             if "CURRENT TRAJECTORY WILL BE WRITTEN TO" in uu:
                 # Robust regex extraction
@@ -510,9 +561,13 @@ class _StructureParsingMixin:
 
                 curr = i + 1
                 header_found = False
+                has_dist = True
+                img_idx = 0
                 while curr < len(self.lines) and curr < i + 10:
                     if "Image" in self.lines[curr] and "E(Eh)" in self.lines[curr]:
                         header_found = True
+                        # NEB-TS prints no Dist. column.
+                        has_dist = "Dist" in self.lines[curr]
                         curr += 1
                         break
                     curr += 1
@@ -524,11 +579,13 @@ class _StructureParsingMixin:
                             break
 
                         parts = l_row.split()
-                        if len(parts) >= 3 and parts[0].isdigit():
+                        if len(parts) >= 3 and (parts[0].isdigit() or parts[0] == "TS"):
                             try:
-                                img_idx = int(parts[0])
-                                dist = float(parts[1])
-                                en = float(parts[2])
+                                is_ts = parts[0] == "TS"
+                                # The TS follows the image it was climbed from.
+                                img_idx = img_idx + 0.5 if is_ts else int(parts[0])
+                                dist = float(parts[1]) if has_dist else None
+                                en = float(parts[2 if has_dist else 1])
 
                                 # We have no geometry, but user said "NO STRUCTURE IS OK"
                                 # We provide empty atoms/coords
@@ -591,14 +648,14 @@ class _StructureParsingMixin:
                             )
                     if "FINAL SINGLE POINT ENERGY" in uu:
                         try:
-                            en = float(self.lines[k].split()[-1])
+                            en = final_energy(self.lines[k])
                         except (IndexError, TypeError, ValueError) as e:
                             logging.warning(
                                 "Trajectory: could not parse the final single-point energy at scan step %d: %s",
                                 step_idx,
                                 e,
                             )
-                    elif "TOTAL ENERGY" in uu and ":" in uu and "EH" in uu:
+                    elif _TOTAL_ENERGY.match(uu):
                         # For ORCA 6: Total Energy       :        -79.79102291629319 Eh
                         try:
                             parts = self.lines[k].split(":")
@@ -689,18 +746,15 @@ class _StructureParsingMixin:
                         }
                     )
 
-            elif "OPTIMIZATION CYCLE" in uu_line:
-                cycle_idx = 0
-                match = re.search(r"CYCLE\s+(\d+)", uu_line)
-                if match:
-                    cycle_idx = int(match.group(1))
+            elif _OPT_CYCLE.search(uu_line):
+                cycle_idx = int(_OPT_CYCLE.search(uu_line).group(1))
 
                 # Find next cycle to bound search
                 next_marker = len(self.lines)
                 for m in range(i + 1, len(self.lines)):
                     uu_m = self.lines[m].upper()
                     # Termination markers
-                    if "OPTIMIZATION CYCLE" in uu_m:
+                    if _OPT_CYCLE.search(uu_m) or _OPT_FAILED in uu_m:
                         next_marker = m
                         break
                     if (
@@ -720,14 +774,14 @@ class _StructureParsingMixin:
                     uu = self.lines[k].strip().upper()
                     if "FINAL SINGLE POINT ENERGY" in uu:
                         try:
-                            en = float(self.lines[k].split()[-1])
+                            en = final_energy(self.lines[k])
                         except (IndexError, TypeError, ValueError) as e:
                             logging.warning(
                                 "Trajectory: could not parse the final single-point energy at optimization cycle %d: %s",
                                 cycle_idx,
                                 e,
                             )
-                    elif "TOTAL ENERGY" in uu and ":" in uu and "EH" in uu:
+                    elif _TOTAL_ENERGY.match(uu):
                         try:
                             parts = self.lines[k].split(":")
                             en = float(parts[1].split()[0])
@@ -842,7 +896,7 @@ class _StructureParsingMixin:
                         break
                     if "FINAL SINGLE POINT ENERGY" in uu_k:
                         try:
-                            final_en = float(self.lines[k].split()[-1])
+                            final_en = final_energy(self.lines[k])
                         except (IndexError, TypeError, ValueError) as e:
                             logging.warning(
                                 "Trajectory: could not parse the final stationary-point energy: %s",
@@ -974,9 +1028,41 @@ class _StructureParsingMixin:
             # Set the last one as the default "gradients"
             self.data["gradients"] = self.data["all_gradients"][-1]["grads"]
 
+    def _scan_step_headers(self):
+        """(coordinate labels, their values per point) from the scan-step boxes."""
+        labels, points = (), []
+        for i, line in enumerate(self.lines):
+            if "RELAXED SURFACE SCAN STEP" not in line.upper():
+                continue
+            rows = []
+            for row in self.lines[i + 1 : i + 8]:
+                match = _SCAN_COORDINATE.match(row)
+                if match:
+                    rows.append(match)
+                elif rows:
+                    break
+            if not rows:
+                continue
+            labels = tuple(
+                f"{m.group(1)} ({'-'.join(re.findall(r'[0-9]+', m.group(2)))})"
+                for m in rows
+            )
+            points.append({"coords": [float(m.group(3)) for m in rows]})
+        return labels, points
+
+    @staticmethod
+    def _set_scan_position(step, point, labels):
+        """Give *step* the coordinate(s) of its scan point."""
+        coords = point["coords"]
+        step["scan_coord"] = coords[0]
+        for n, value in enumerate(coords[1:], 2):
+            step[f"scan_coord{n}"] = value
+        if len(coords) > 1 and len(labels) == len(coords):
+            step["scan_labels"] = labels
+
     def parse_scan_results_table(self):
         """
-        Parses the specific 1D scan summary table from the ORCA output.
+        Give the steps their coordinates from the scan's summary table.
         """
         data_start = -1
         # Search from reverse for the summary table
@@ -985,8 +1071,12 @@ class _StructureParsingMixin:
                 data_start = len(self.lines) - 1 - i + 1
                 break
 
+        labels, header_vals = self._scan_step_headers()
         if data_start == -1:
-            return
+            # A scan still running, or cut short, has no table yet.
+            if not header_vals or not self.data.get("scan_steps"):
+                return
+            data_start = len(self.lines)
 
         table_vals = []
         for i in range(data_start, len(self.lines)):
@@ -1000,14 +1090,14 @@ class _StructureParsingMixin:
             parts = line.split()
             if len(parts) >= 2:
                 try:
-                    coord = float(parts[0])
-                    en = float(parts[-1])
-                    table_vals.append({"coord": coord, "energy": en})
+                    values = [float(part) for part in parts]
+                    table_vals.append({"coords": values[:-1], "energy": values[-1]})
                 except (IndexError, TypeError, ValueError):
                     # Non-numeric line after data = end of table
                     if table_vals:
                         break
 
+        table_vals = table_vals or header_vals
         if not table_vals:
             return
 
@@ -1024,11 +1114,11 @@ class _StructureParsingMixin:
                         "scan_step_id": idx,
                         "step": idx,
                         "energy": v["energy"],
-                        "scan_coord": v["coord"],
                         "atoms": [],
                         "coords": [],
                     }
                 )
+                self._set_scan_position(steps[-1], v, labels)
         else:
             # Map coordinates to existing optimization steps
             sids = [
@@ -1043,7 +1133,7 @@ class _StructureParsingMixin:
                     if sid is not None:
                         idx = sid - offset
                         if 0 <= idx < len(table_vals):
-                            s["scan_coord"] = table_vals[idx]["coord"]
+                            self._set_scan_position(s, table_vals[idx], labels)
             else:
                 for idx, s in enumerate(steps[: len(table_vals)]):
-                    s["scan_coord"] = table_vals[idx]["coord"]
+                    self._set_scan_position(s, table_vals[idx], labels)

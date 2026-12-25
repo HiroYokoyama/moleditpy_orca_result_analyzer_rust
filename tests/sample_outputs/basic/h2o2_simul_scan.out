@@ -1,0 +1,2083 @@
+                         Program Version 6.1.1  -  RELEASE   -
+
+  * Starting time: REMOVED
+  * Host name:     REMOVED
+  * Process ID:    REMOVED
+  * Working dir.:  REMOVED
+================================================================================
+                                       INPUT FILE
+================================================================================
+NAME = simul_scan.inp
+|  1> ! HF-3c Opt
+|  2> %pal nprocs 4 end
+|  3> %maxcore 1500
+|  4> %geom Scan
+|  5>  B 0 1 = 1.35, 1.55, 3
+|  6>  D 2 0 1 3 = 90, 130, 3
+|  7>  end
+|  8>  Simul_Scan true
+|  9> end
+| 10> * xyz 0 1
+| 11> O 0.0 0.0 0.0
+| 12> O 1.45 0.0 0.0
+| 13> H -0.17 0.95 0.0
+| 14> H 1.62 -0.40 0.86
+| 15> *
+| 16>
+| 17>                          ****END OF INPUT****
+================================================================================
+
+                       ******************************
+                       *    Relaxed Surface Scan    *
+                       ******************************
+
+                      Bond (  1,   0):   range=   1.35000000 ..   1.55000000  steps =    3
+        Dihedral (  3,   1,   0,   2):   range=  90.00000000 .. 130.00000000  steps =    3
+
+There are 2 parameter to be scanned.
+There will be    3 constrained geometry optimizations.
+
+         *************************************************************
+         *               RELAXED SURFACE SCAN STEP   1               *
+         *                                                           *
+         *                 Bond (  1,   0)  :   1.35000000           *
+         *   Dihedral (  3,   1,   0,   2)  :  90.00000000           *
+         *************************************************************
+
+Geometry optimization settings:
+Update method            Update   .... BFGS
+Choice of coordinates    CoordSys .... (2022) Redundant Internals
+Initial Hessian          InHess   .... Almloef's Model
+Max. no of cycles        MaxIter  .... 50
+
+Convergence Tolerances:
+Energy Change            TolE     ....  5.0000e-06 Eh
+Max. Gradient            TolMAXG  ....  3.0000e-04 Eh/bohr
+RMS Gradient             TolRMSG  ....  1.0000e-04 Eh/bohr
+Max. Displacement        TolMAXD  ....  4.0000e-03 bohr
+RMS Displacement         TolRMSD  ....  2.0000e-03 bohr
+Strict Convergence                .... False
+
+------------------------------------------------------------------------------
+                        ORCA OPTIMIZATION COORDINATE SETUP
+------------------------------------------------------------------------------
+
+The optimization will be done in redundant internal coordinates (2022)
+Making redundant internal coordinates   ...  (2022 redundants) done
+Evaluating the initial hessian          ...  (Almloef) done
+Evaluating the coordinates              ...  done
+Calculating the B-matrix                .... done
+Calculating the G-matrix                .... done
+The number of degrees of freedom        ....    6
+Storing new coordinates                 .... done
+
+    -----------------------------------------------------------------
+         *                GEOMETRY OPTIMIZATION CYCLE   1            *
+         *************************************************************
+---------------------------------
+CARTESIAN COORDINATES (ANGSTROEM)
+---------------------------------
+  O      0.050345   -0.028739   -0.086612
+  O      1.399603   -0.066538   -0.062613
+  H     -0.094889    0.925693    0.120395
+  H      1.544941   -0.280416    0.888831
+
+----------------------------
+               *           SCF CONVERGED AFTER  11 CYCLES          *
+               *****************************************************
+
+             **** ENERGY FILE WAS UPDATED (simul_scan.en.tmp) ****
+
+----------------
+TOTAL SCF ENERGY
+----------------
+
+Total Energy       :       -149.78229646249432 Eh           -4075.78350 eV
+
+Components:
+Nuclear Repulsion  :         38.60793693610410 Eh            1050.57537 eV
+Electronic Energy  :       -188.39023339859841 Eh           -5126.35887 eV
+One Electron Energy:       -284.04855615693788 Eh           -7729.35417 eV
+Two Electron Energy:         95.65832275833947 Eh            2602.99530 eV
+
+Virial components:
+Potential Energy   :       -300.20023433324803 Eh           -8168.86367 eV
+Kinetic Energy     :        150.41793787075372 Eh            4093.08018 eV
+Virial Ratio       :          1.99577416485522
+
+---------------
+SCF CONVERGENCE
+---------------
+
+  Last Energy change         ...    4.4668e-09  Tolerance :   1.0000e-08
+  Last MAX-Density change    ...    2.3705e-05  Tolerance :   1.0000e-07
+  Last RMS-Density change    ...    1.6642e-05  Tolerance :   5.0000e-09
+  Last DIIS Error            ...    1.4544e-03  Tolerance :   5.0000e-07
+  Last Orbital Gradient      ...    1.2961e-05  Tolerance :   1.0000e-05
+  Last Orbital Rotation      ...    1.8784e-05  Tolerance :   1.0000e-05
+
+----------------
+FINAL SINGLE POINT ENERGY      -149.831117646965
+-------------------------   --------------------
+
+           ************************************************************
+           *        Program running with 4 parallel MPI-processes     *
+           *              working on a common directory               *
+           ************************************************************
+------------------------------------------------------------------------------
+CARTESIAN GRADIENT
+------------------
+
+   1   O   :    0.032568518   -0.013271589    0.007777951
+   2   O   :   -0.032322018    0.012303436   -0.007203729
+   3   H   :    0.020528315   -0.004875259    0.003788347
+   4   H   :   -0.020774815    0.005843412   -0.004362570
+
+Difference to translation invariance:
+           :    0.0000000000   -0.0000000000    0.0000000000
+
+Difference to rotation invariance:
+           :   -0.0000000024   -0.0000012829   -0.0000020136
+
+Norm of the Cartesian gradient     ...    0.0590730304
+RMS gradient                       ...    0.0170529150
+MAX gradient                       ...    0.0325685179
+
+-------
+                         ORCA GEOMETRY RELAXATION STEP
+------------------------------------------------------------------------------
+
+Reading the OPT-File                    .... done
+Getting information on internals        .... done
+Copying old internal coords+grads       .... done
+Making the new internal coordinates     .... (2022 redundants) done
+Validating the new internal coordinates .... (2022 redundants) done
+Calculating the B-matrix                .... done
+Calculating the G,G- and P matrices     .... done
+Transforming gradient to internals      .... done
+Projecting the internal gradient        .... done
+Number of atoms                         ....   4
+Number of internal coordinates          ....   6
+Current Energy                          ....  -149.831117647 Eh
+Current gradient norm                   ....     0.059073030 Eh/bohr
+Maximum allowed component of the step   ....  0.300
+Current trust radius                    ....  0.300
+Evaluating the initial hessian          ....  (Almloef) done
+Projecting the Hessian                  .... done
+Forming the augmented Hessian           .... done
+Diagonalizing the augmented Hessian     .... done
+Last element of RFO vector              ....  0.989654733
+Lowest eigenvalues of augmented Hessian:
+ -0.007738427  0.357614060  0.365088433  0.470332264  0.472834500
+Length of the computed step             ....  0.144969288
+The final length of the internal step   ....  0.144969288
+Converting the step to Cartesian space:
+ Initial RMS(Int)=    0.0591834640
+Transforming coordinates:
+ Iter   0:  RMS(Cart)=    0.0631819940 RMS(Int)=    0.0593118387
+ Iter   5:  RMS(Cart)=    0.0000000632 RMS(Int)=    0.0000001073
+Imposing constraints:
+ Iter   0:  RMS(Cart)=    0.0000000009 RMS(Int)=    0.0000000083
+CONVERGED
+done
+Storing new coordinates                 .... done
+
+                                .--------------------.
+          ----------------------|Geometry convergence|-------------------------
+          Item                value                   Tolerance       Converged
+          ---------------------------------------------------------------------
+          RMS gradient        0.0218177432            0.0001000000      NO
+          MAX gradient        0.0369969099            0.0003000000      NO
+          RMS step            0.0591834640            0.0020000000      NO
+          MAX step            0.1013062634            0.0040000000      NO
+          -------------------------------------------------------------------------
+          ........................................................
+          Max(Bonds)      0.0094      Max(Angles)    5.80
+          Max(Dihed)        0.00      Max(Improp)    0.00
+          ---------------------------------------------------------------------
+
+The optimization has not yet converged - more geometry cycles are needed
+
+    ---------------------------------------------------------------------------
+         *                GEOMETRY OPTIMIZATION CYCLE   2            *
+         *************************************************************
+---------------------------------
+CARTESIAN COORDINATES (ANGSTROEM)
+---------------------------------
+  O      0.051872   -0.000362   -0.098674
+  O      1.397785   -0.089163   -0.042696
+  H     -0.162130    0.951293    0.097967
+  H      1.612474   -0.311769    0.903404
+
+----------------------------
+               *           SCF CONVERGED AFTER   9 CYCLES          *
+               *****************************************************
+
+             **** ENERGY FILE WAS UPDATED (simul_scan.en.tmp) ****
+
+----------------
+TOTAL SCF ENERGY
+----------------
+
+Total Energy       :       -149.78660179536499 Eh           -4075.90065 eV
+
+Components:
+Nuclear Repulsion  :         38.32494737953250 Eh            1042.87484 eV
+Electronic Energy  :       -188.11154917489748 Eh           -5118.77549 eV
+One Electron Energy:       -283.58200807387209 Eh           -7716.65875 eV
+Two Electron Energy:         95.47045889897461 Eh            2597.88326 eV
+
+Virial components:
+Potential Energy   :       -300.13262891308477 Eh           -8167.02404 eV
+Kinetic Energy     :        150.34602711771976 Eh            4091.12339 eV
+Virial Ratio       :          1.99627908144246
+
+---------------
+SCF CONVERGENCE
+---------------
+
+  Last Energy change         ...    1.7923e-09  Tolerance :   1.0000e-08
+  Last MAX-Density change    ...    1.3215e-05  Tolerance :   1.0000e-07
+  Last RMS-Density change    ...    8.7964e-06  Tolerance :   5.0000e-09
+  Last DIIS Error            ...    1.7537e-03  Tolerance :   5.0000e-07
+  Last Orbital Gradient      ...    5.4530e-06  Tolerance :   1.0000e-05
+  Last Orbital Rotation      ...    7.4190e-06  Tolerance :   1.0000e-05
+
+Maximum memory used throughout the entire LEANSCF-calculation: 51.1 MB
+
+-------------------------------------------------------------------------------
+                          DFT DISPERSION CORRECTION
+
+                              DFTD3 V3.1  Rev 1
+                          USING Becke-Johnson damping
+-------------------------------------------------------------------------------
+-------------------------   ----------------
+Dispersion correction           -0.005524592
+-------------------------   ----------------
+
+------------------   -----------------
+gCP+bas correction        -0.043045768
+------------------   -----------------
+----------------------------   ----------------
+Total correction to HF/MINIX       -0.048570361
+----------------------------   ----------------
+
+-------------------------   --------------------
+FINAL SINGLE POINT ENERGY      -149.835172156148
+-------------------------   --------------------
+
+           ************************************************************
+           *        Program running with 4 parallel MPI-processes     *
+           *              working on a common directory               *
+           ************************************************************
+------------------------------------------------------------------------------
+CARTESIAN GRADIENT
+------------------
+
+   1   O   :    0.031737437   -0.004549455   -0.001748930
+   2   O   :   -0.031824817    0.000428096   -0.005159054
+   3   H   :    0.000818708    0.001788815    0.003488478
+   4   H   :   -0.000731328    0.002332545    0.003419506
+
+Difference to translation invariance:
+           :   -0.0000000000    0.0000000000    0.0000000000
+
+Difference to rotation invariance:
+           :   -0.0000000139    0.0000006896    0.0000011460
+
+Norm of the Cartesian gradient     ...    0.0458731677
+RMS gradient                       ...    0.0132424429
+MAX gradient                       ...    0.0318248169
+
+-------
+                         ORCA GEOMETRY RELAXATION STEP
+------------------------------------------------------------------------------
+
+Reading the OPT-File                    .... done
+Getting information on internals        .... done
+Copying old internal coords+grads       .... done
+Making the new internal coordinates     .... (2022 redundants) done
+Validating the new internal coordinates .... (2022 redundants) done
+Calculating the B-matrix                .... done
+Calculating the G,G- and P matrices     .... done
+Transforming gradient to internals      .... done
+Projecting the internal gradient        .... done
+Number of atoms                         ....   4
+Number of internal coordinates          ....   6
+Current Energy                          ....  -149.835172156 Eh
+Current gradient norm                   ....     0.045873168 Eh/bohr
+Maximum allowed component of the step   ....  0.300
+Current trust radius                    ....  0.300
+Updating the Hessian (BFGS)             .... done
+Forming the augmented Hessian           .... done
+Diagonalizing the augmented Hessian     .... done
+Last element of RFO vector              ....  0.999894226
+Lowest eigenvalues of augmented Hessian:
+ -0.000075066  0.330618183  0.357618999  0.471161632  0.488291462
+Length of the computed step             ....  0.014545846
+The final length of the internal step   ....  0.014545846
+Converting the step to Cartesian space:
+ Initial RMS(Int)=    0.0059383169
+Transforming coordinates:
+ Iter   0:  RMS(Cart)=    0.0046999931 RMS(Int)=    0.0059381302
+Imposing constraints:
+ Iter   0:  RMS(Cart)=    0.0000000009 RMS(Int)=    0.0000000126
+CONVERGED
+done
+Storing new coordinates                 .... done
+The predicted energy change is          ....    -0.000037541
+Previously predicted energy change      ....    -0.003950529
+Actually observed energy change         ....    -0.004054509
+Ratio of predicted to observed change   ....     1.026320485
+New trust radius                        ....     0.450000000
+
+                                .--------------------.
+          ----------------------|Geometry convergence|-------------------------
+          Item                value                   Tolerance       Converged
+          ---------------------------------------------------------------------
+          Energy change      -0.0040545092            0.0000050000      NO
+          RMS gradient        0.0021336290            0.0001000000      NO
+          MAX gradient        0.0028152792            0.0003000000      NO
+          RMS step            0.0059383169            0.0020000000      NO
+          MAX step            0.0088000870            0.0040000000      NO
+          -------------------------------------------------------------------------
+          ........................................................
+          Max(Bonds)      0.0030      Max(Angles)    0.50
+          Max(Dihed)        0.00      Max(Improp)    0.00
+          ---------------------------------------------------------------------
+
+The optimization has not yet converged - more geometry cycles are needed
+
+    ---------------------------------------------------------------------------
+         *                GEOMETRY OPTIMIZATION CYCLE   3            *
+         *************************************************************
+---------------------------------
+CARTESIAN COORDINATES (ANGSTROEM)
+---------------------------------
+  O      0.052182    0.003214   -0.098857
+  O      1.397583   -0.090918   -0.039389
+  H     -0.166509    0.951448    0.095807
+  H      1.616744   -0.313745    0.902438
+
+----------------------------
+               *           SCF CONVERGED AFTER   6 CYCLES          *
+               *****************************************************
+
+             **** ENERGY FILE WAS UPDATED (simul_scan.en.tmp) ****
+
+----------------
+TOTAL SCF ENERGY
+----------------
+
+Total Energy       :       -149.78644508529237 Eh           -4075.89639 eV
+
+Components:
+Nuclear Repulsion  :         38.33899817606150 Eh            1043.25718 eV
+Electronic Energy  :       -188.12544326135387 Eh           -5119.15356 eV
+One Electron Energy:       -283.60368818660618 Eh           -7717.24869 eV
+Two Electron Energy:         95.47824492525231 Eh            2598.09513 eV
+
+Virial components:
+Potential Energy   :       -300.13059409040176 Eh           -8166.96867 eV
+Kinetic Energy     :        150.34414900510939 Eh            4091.07228 eV
+Virial Ratio       :          1.99629048470787
+
+---------------
+SCF CONVERGENCE
+---------------
+
+  Last Energy change         ...    3.7101e-09  Tolerance :   1.0000e-08
+  Last MAX-Density change    ...    6.4467e-06  Tolerance :   1.0000e-07
+  Last RMS-Density change    ...    3.8584e-06  Tolerance :   5.0000e-09
+  Last DIIS Error            ...    1.2968e-03  Tolerance :   5.0000e-07
+  Last Orbital Gradient      ...    2.4840e-06  Tolerance :   1.0000e-05
+  Last Orbital Rotation      ...    3.0295e-06  Tolerance :   1.0000e-05
+
+Maximum memory used throughout the entire LEANSCF-calculation: 51.1 MB
+
+-------------------------------------------------------------------------------
+                          DFT DISPERSION CORRECTION
+
+                              DFTD3 V3.1  Rev 1
+                          USING Becke-Johnson damping
+-------------------------------------------------------------------------------
+-------------------------   ----------------
+Dispersion correction           -0.005516656
+-------------------------   ----------------
+
+------------------   -----------------
+gCP+bas correction        -0.043244696
+------------------   -----------------
+----------------------------   ----------------
+Total correction to HF/MINIX       -0.048761352
+----------------------------   ----------------
+
+-------------------------   --------------------
+FINAL SINGLE POINT ENERGY      -149.835206437280
+-------------------------   --------------------
+
+           ************************************************************
+           *        Program running with 4 parallel MPI-processes     *
+           *              working on a common directory               *
+           ************************************************************
+------------------------------------------------------------------------------
+CARTESIAN GRADIENT
+------------------
+
+   1   O   :    0.030975003   -0.000267024   -0.001756847
+   2   O   :   -0.030952572   -0.001489929   -0.000892120
+   3   H   :   -0.000012154   -0.001212218    0.002690567
+   4   H   :   -0.000010278    0.002969171   -0.000041600
+
+Difference to translation invariance:
+           :    0.0000000000   -0.0000000000    0.0000000000
+
+Difference to rotation invariance:
+           :    0.0000000202    0.0000007790    0.0000011998
+
+Norm of the Cartesian gradient     ...    0.0440591951
+RMS gradient                       ...    0.0127187941
+MAX gradient                       ...    0.0309750033
+
+-------
+                         ORCA GEOMETRY RELAXATION STEP
+------------------------------------------------------------------------------
+
+Reading the OPT-File                    .... done
+Getting information on internals        .... done
+Copying old internal coords+grads       .... done
+Making the new internal coordinates     .... (2022 redundants) done
+Validating the new internal coordinates .... (2022 redundants) done
+Calculating the B-matrix                .... done
+Calculating the G,G- and P matrices     .... done
+Transforming gradient to internals      .... done
+Projecting the internal gradient        .... done
+Number of atoms                         ....   4
+Number of internal coordinates          ....   6
+Current Energy                          ....  -149.835206437 Eh
+Current gradient norm                   ....     0.044059195 Eh/bohr
+Maximum allowed component of the step   ....  0.300
+Current trust radius                    ....  0.450
+Updating the Hessian (BFGS)             .... done
+Forming the augmented Hessian           .... done
+Diagonalizing the augmented Hessian     .... done
+Last element of RFO vector              ....  0.999998558
+Lowest eigenvalues of augmented Hessian:
+ -0.000001607  0.311841584  0.357618827  0.471271074  0.562496970
+Length of the computed step             ....  0.001698144
+The final length of the internal step   ....  0.001698144
+Converting the step to Cartesian space:
+ Initial RMS(Int)=    0.0006932643
+Transforming coordinates:
+ Iter   0:  RMS(Cart)=    0.0004385335 RMS(Int)=    0.0006932793
+Imposing constraints:
+ Iter   0:  RMS(Cart)=    0.0000000008 RMS(Int)=    0.0000000126
+CONVERGED
+done
+Storing new coordinates                 .... done
+The predicted energy change is          ....    -0.000000803
+Previously predicted energy change      ....    -0.000037541
+Actually observed energy change         ....    -0.000034281
+Ratio of predicted to observed change   ....     0.913166922
+New trust radius                        ....     0.675000000
+
+                                .--------------------.
+          ----------------------|Geometry convergence|-------------------------
+          Item                value                   Tolerance       Converged
+          ---------------------------------------------------------------------
+          Energy change      -0.0000342811            0.0000050000      NO
+          RMS gradient        0.0003870547            0.0001000000      NO
+          MAX gradient        0.0007083790            0.0003000000      NO
+          RMS step            0.0006932643            0.0020000000      YES
+          MAX step            0.0012567865            0.0040000000      YES
+          -------------------------------------------------------------------------
+          ........................................................
+          Max(Bonds)      0.0007      Max(Angles)    0.01
+          Max(Dihed)        0.00      Max(Improp)    0.00
+          ---------------------------------------------------------------------
+
+The optimization has not yet converged - more geometry cycles are needed
+
+    ---------------------------------------------------------------------------
+         *                GEOMETRY OPTIMIZATION CYCLE   4            *
+         *************************************************************
+---------------------------------
+CARTESIAN COORDINATES (ANGSTROEM)
+---------------------------------
+  O      0.052164    0.003068   -0.098996
+  O      1.397575   -0.090964   -0.039601
+  H     -0.166846    0.951825    0.095789
+  H      1.617106   -0.313930    0.902808
+
+----------------------------
+               *           SCF CONVERGED AFTER   3 CYCLES          *
+               *****************************************************
+
+             **** ENERGY FILE WAS UPDATED (simul_scan.en.tmp) ****
+
+----------------
+TOTAL SCF ENERGY
+----------------
+
+Total Energy       :       -149.78648348432415 Eh           -4075.89743 eV
+
+Components:
+Nuclear Repulsion  :         38.33216621929569 Eh            1043.07127 eV
+Electronic Energy  :       -188.11864970361984 Eh           -5118.96870 eV
+One Electron Energy:       -283.59280569697876 Eh           -7716.95257 eV
+Two Electron Energy:         95.47415599335892 Eh            2597.98386 eV
+
+Virial components:
+Potential Energy   :       -300.12999396672853 Eh           -8166.95234 eV
+Kinetic Energy     :        150.34351048240441 Eh            4091.05491 eV
+Virial Ratio       :          1.99629497145375
+
+---------------
+SCF CONVERGENCE
+---------------
+
+  Last Energy change         ...    6.8508e-09  Tolerance :   1.0000e-08
+  Last MAX-Density change    ...    3.7160e-05  Tolerance :   1.0000e-07
+  Last RMS-Density change    ...    2.7009e-05  Tolerance :   5.0000e-09
+  Last DIIS Error            ...    3.0589e-04  Tolerance :   5.0000e-07
+  Last Orbital Gradient      ...    1.1769e-05  Tolerance :   1.0000e-05
+  Last Orbital Rotation      ...    2.0184e-05  Tolerance :   1.0000e-05
+
+Maximum memory used throughout the entire LEANSCF-calculation: 51.1 MB
+
+-------------------------------------------------------------------------------
+                          DFT DISPERSION CORRECTION
+
+                              DFTD3 V3.1  Rev 1
+                          USING Becke-Johnson damping
+-------------------------------------------------------------------------------
+-------------------------   ----------------
+Dispersion correction           -0.005515696
+-------------------------   ----------------
+
+------------------   -----------------
+gCP+bas correction        -0.043208025
+------------------   -----------------
+----------------------------   ----------------
+Total correction to HF/MINIX       -0.048723721
+----------------------------   ----------------
+
+-------------------------   --------------------
+FINAL SINGLE POINT ENERGY      -149.835207205082
+-------------------------   --------------------
+
+           ************************************************************
+           *        Program running with 4 parallel MPI-processes     *
+           *              working on a common directory               *
+           ************************************************************
+------------------------------------------------------------------------------
+CARTESIAN GRADIENT
+------------------
+
+   1   O   :    0.031142911   -0.000865865   -0.001895292
+   2   O   :   -0.031143554   -0.001342076   -0.001561334
+   3   H   :   -0.000180668   -0.000588325    0.002809381
+   4   H   :    0.000181311    0.002796266    0.000647245
+
+Difference to translation invariance:
+           :   -0.0000000000    0.0000000000    0.0000000000
+
+Difference to rotation invariance:
+           :    0.0000001134   -0.0000005358   -0.0000007437
+
+Norm of the Cartesian gradient     ...    0.0443274734
+RMS gradient                       ...    0.0127962394
+MAX gradient                       ...    0.0311435538
+
+-------
+                         ORCA GEOMETRY RELAXATION STEP
+------------------------------------------------------------------------------
+
+Reading the OPT-File                    .... done
+Getting information on internals        .... done
+Copying old internal coords+grads       .... done
+Making the new internal coordinates     .... (2022 redundants) done
+Validating the new internal coordinates .... (2022 redundants) done
+Calculating the B-matrix                .... done
+Calculating the G,G- and P matrices     .... done
+Transforming gradient to internals      .... done
+Projecting the internal gradient        .... done
+Number of atoms                         ....   4
+Number of internal coordinates          ....   6
+Current Energy                          ....  -149.835207205 Eh
+Current gradient norm                   ....     0.044327473 Eh/bohr
+Maximum allowed component of the step   ....  0.300
+Current trust radius                    ....  0.675
+Updating the Hessian (BFGS)             .... done
+Forming the augmented Hessian           .... done
+Diagonalizing the augmented Hessian     .... done
+Last element of RFO vector              ....  0.999999996
+Lowest eigenvalues of augmented Hessian:
+ -0.000000004  0.313345842  0.357613219  0.471316101  0.584033910
+Length of the computed step             ....  0.000092019
+The final length of the internal step   ....  0.000092019
+Converting the step to Cartesian space:
+ Initial RMS(Int)=    0.0000375668
+Transforming coordinates:
+ Iter   0:  RMS(Cart)=    0.0000362858 RMS(Int)=    0.0000375667
+Imposing constraints:
+ Iter   0:  RMS(Cart)=    0.0000000063 RMS(Int)=    0.0000000160
+CONVERGED
+done
+Storing new coordinates                 .... done
+The predicted energy change is          ....    -0.000000002
+Previously predicted energy change      ....    -0.000000803
+Actually observed energy change         ....    -0.000000768
+Ratio of predicted to observed change   ....     0.955799388
+New trust radius                        ....     0.700000000
+
+                                .--------------------.
+          ----------------------|Geometry convergence|-------------------------
+          Item                value                   Tolerance       Converged
+          ---------------------------------------------------------------------
+          Energy change      -0.0000007678            0.0000050000      YES
+          RMS gradient        0.0000179788            0.0001000000      YES
+          MAX gradient        0.0000287577            0.0003000000      YES
+          RMS step            0.0000375668            0.0020000000      YES
+          MAX step            0.0000500231            0.0040000000      YES
+          -------------------------------------------------------------------------
+          ........................................................
+          Max(Bonds)      0.0000      Max(Angles)    0.00
+          Max(Dihed)        0.00      Max(Improp)    0.00
+          ---------------------------------------------------------------------
+
+                    ***********************HURRAY********************
+                    ***        THE OPTIMIZATION HAS CONVERGED     ***
+                    *************************************************
+
+    ---------------------------------------------------------------------------
+                 *** FINAL ENERGY EVALUATION AT THE STATIONARY POINT ***
+                 ***               (AFTER    4 CYCLES)               ***
+                 *******************************************************
+---------------------------------
+CARTESIAN COORDINATES (ANGSTROEM)
+---------------------------------
+  O      0.052163    0.003063   -0.098987
+  O      1.397575   -0.090953   -0.039603
+  H     -0.166807    0.951801    0.095799
+  H      1.617069   -0.313911    0.902792
+
+----------------------------
+               *           SCF CONVERGED AFTER   3 CYCLES          *
+               *****************************************************
+
+             **** ENERGY FILE WAS UPDATED (simul_scan.en.tmp) ****
+
+----------------
+TOTAL SCF ENERGY
+----------------
+
+Total Energy       :       -149.78648210030778 Eh           -4075.89739 eV
+
+Components:
+Nuclear Repulsion  :         38.33250413722454 Eh            1043.08047 eV
+Electronic Energy  :       -188.11898623753231 Eh           -5118.97786 eV
+One Electron Energy:       -283.59335699080964 Eh           -7716.96757 eV
+Two Electron Energy:         95.47437075327733 Eh            2597.98971 eV
+
+Virial components:
+Potential Energy   :       -300.13004329975189 Eh           -8166.95368 eV
+Kinetic Energy     :        150.34356119944411 Eh            4091.05629 eV
+Virial Ratio       :          1.99629462615697
+
+---------------
+SCF CONVERGENCE
+---------------
+
+  Last Energy change         ...    4.7379e-11  Tolerance :   1.0000e-08
+  Last MAX-Density change    ...    3.5780e-06  Tolerance :   1.0000e-07
+  Last RMS-Density change    ...    2.3583e-06  Tolerance :   5.0000e-09
+  Last DIIS Error            ...    1.3732e-05  Tolerance :   5.0000e-07
+  Last Orbital Gradient      ...    1.0594e-06  Tolerance :   1.0000e-05
+  Last Orbital Rotation      ...    1.9036e-06  Tolerance :   1.0000e-05
+
+----------------
+FINAL SINGLE POINT ENERGY      -149.835207207152
+-------------------------   --------------------
+
+                                *** OPTIMIZATION RUN DONE ***
+
+Storing optimized geometry in simul_scan.001.xyz ... done
+Storing optimized geometry and energy in simul_scan.xyzall ... done
+Storing actual gbw-file in simul_scan.001.gbw ... done
+
+           ************************************************************
+           *        Program running with 4 parallel MPI-processes     *
+           *              working on a common directory               *
+           ************************************************************
+
+------------------------------------------------------------------------------
+         *               RELAXED SURFACE SCAN STEP   2               *
+         *                                                           *
+         *                 Bond (  1,   0)  :   1.45000000           *
+         *   Dihedral (  3,   1,   0,   2)  : 110.00000000           *
+         *************************************************************
+
+Geometry optimization settings:
+Update method            Update   .... BFGS
+Choice of coordinates    CoordSys .... (2022) Redundant Internals
+Initial Hessian          InHess   .... Almloef's Model
+Max. no of cycles        MaxIter  .... 50
+
+Convergence Tolerances:
+Energy Change            TolE     ....  5.0000e-06 Eh
+Max. Gradient            TolMAXG  ....  3.0000e-04 Eh/bohr
+RMS Gradient             TolRMSG  ....  1.0000e-04 Eh/bohr
+Max. Displacement        TolMAXD  ....  4.0000e-03 bohr
+RMS Displacement         TolRMSD  ....  2.0000e-03 bohr
+Strict Convergence                .... False
+
+------------------------------------------------------------------------------
+                        ORCA OPTIMIZATION COORDINATE SETUP
+------------------------------------------------------------------------------
+
+The optimization will be done in redundant internal coordinates (2022)
+Making redundant internal coordinates   ...  (2022 redundants) done
+Evaluating the initial hessian          ...  (Almloef) done
+Evaluating the coordinates              ...  done
+Calculating the B-matrix                .... done
+Calculating the G-matrix                .... done
+The number of degrees of freedom        ....    6
+Storing new coordinates                 .... done
+
+    -----------------------------------------------------------------
+         *                GEOMETRY OPTIMIZATION CYCLE   1            *
+         *************************************************************
+---------------------------------
+CARTESIAN COORDINATES (ANGSTROEM)
+---------------------------------
+  O      0.000516    0.013567   -0.035052
+  O      1.449269   -0.037408   -0.003185
+  H     -0.239284    0.990139    0.000748
+  H      1.689500   -0.416298    0.897489
+
+----------------------------
+               *           SCF CONVERGED AFTER  10 CYCLES          *
+               *****************************************************
+
+             **** ENERGY FILE WAS UPDATED (simul_scan.en.tmp) ****
+
+----------------
+TOTAL SCF ENERGY
+----------------
+
+Total Energy       :       -149.80064924090161 Eh           -4076.28290 eV
+
+Components:
+Nuclear Repulsion  :         36.26225849276810 Eh             986.74622 eV
+Electronic Energy  :       -186.06290773366970 Eh           -5063.02912 eV
+One Electron Energy:       -279.80425213549046 Eh           -7613.86078 eV
+Two Electron Energy:         93.74134440182075 Eh            2550.83166 eV
+
+Virial components:
+Potential Energy   :       -300.03630906370540 Eh           -8164.40304 eV
+Kinetic Energy     :        150.23565982280383 Eh            4088.12014 eV
+Virial Ratio       :          1.99710447850786
+
+---------------
+SCF CONVERGENCE
+---------------
+
+  Last Energy change         ...    9.5750e-10  Tolerance :   1.0000e-08
+  Last MAX-Density change    ...    2.0254e-05  Tolerance :   1.0000e-07
+  Last RMS-Density change    ...    1.2904e-05  Tolerance :   5.0000e-09
+  Last DIIS Error            ...    1.6606e-03  Tolerance :   5.0000e-07
+  Last Orbital Gradient      ...    6.3150e-06  Tolerance :   1.0000e-05
+  Last Orbital Rotation      ...    1.5528e-05  Tolerance :   1.0000e-05
+
+----------------
+FINAL SINGLE POINT ENERGY      -149.832587468753
+-------------------------   --------------------
+
+           ************************************************************
+           *        Program running with 4 parallel MPI-processes     *
+           *              working on a common directory               *
+           ************************************************************
+------------------------------------------------------------------------------
+CARTESIAN GRADIENT
+------------------
+
+   1   O   :   -0.046472215    0.000376245   -0.007780334
+   2   O   :    0.046467038   -0.007234192   -0.002966776
+   3   H   :   -0.011846108    0.010438261    0.000905079
+   4   H   :    0.011851284   -0.003580315    0.009842031
+
+Difference to translation invariance:
+           :   -0.0000000000    0.0000000000    0.0000000000
+
+Difference to rotation invariance:
+           :    0.0000000014    0.0000011119    0.0000017472
+
+Norm of the Cartesian gradient     ...    0.0702915836
+RMS gradient                       ...    0.0202914324
+MAX gradient                       ...    0.0464722150
+
+-------
+                         ORCA GEOMETRY RELAXATION STEP
+------------------------------------------------------------------------------
+
+Reading the OPT-File                    .... done
+Getting information on internals        .... done
+Copying old internal coords+grads       .... done
+Making the new internal coordinates     .... (2022 redundants) done
+Validating the new internal coordinates .... (2022 redundants) done
+Calculating the B-matrix                .... done
+Calculating the G,G- and P matrices     .... done
+Transforming gradient to internals      .... done
+Projecting the internal gradient        .... done
+Number of atoms                         ....   4
+Number of internal coordinates          ....   6
+Current Energy                          ....  -149.832587469 Eh
+Current gradient norm                   ....     0.070291584 Eh/bohr
+Maximum allowed component of the step   ....  0.300
+Current trust radius                    ....  0.300
+Evaluating the initial hessian          ....  (Almloef) done
+Projecting the Hessian                  .... done
+Forming the augmented Hessian           .... done
+Diagonalizing the augmented Hessian     .... done
+Last element of RFO vector              ....  0.996540387
+Lowest eigenvalues of augmented Hessian:
+ -0.002512603  0.332197595  0.333933127  0.438756923  0.439533997
+Length of the computed step             ....  0.083398438
+The final length of the internal step   ....  0.083398438
+Converting the step to Cartesian space:
+ Initial RMS(Int)=    0.0340472696
+Transforming coordinates:
+ Iter   0:  RMS(Cart)=    0.0351456874 RMS(Int)=    0.0339704647
+Imposing constraints:
+ Iter   0:  RMS(Cart)=    0.0000000006 RMS(Int)=    0.0000000000
+CONVERGED
+done
+Storing new coordinates                 .... done
+
+                                .--------------------.
+          ----------------------|Geometry convergence|-------------------------
+          Item                value                   Tolerance       Converged
+          ---------------------------------------------------------------------
+          RMS gradient        0.0123992583            0.0001000000      NO
+          MAX gradient        0.0171046666            0.0003000000      NO
+          RMS step            0.0340472696            0.0020000000      NO
+          MAX step            0.0511028960            0.0040000000      NO
+          -------------------------------------------------------------------------
+          ........................................................
+          Max(Bonds)      0.0156      Max(Angles)    2.93
+          Max(Dihed)        0.00      Max(Improp)    0.00
+          ---------------------------------------------------------------------
+
+The optimization has not yet converged - more geometry cycles are needed
+
+    ---------------------------------------------------------------------------
+         *                GEOMETRY OPTIMIZATION CYCLE   2            *
+         *************************************************************
+---------------------------------
+CARTESIAN COORDINATES (ANGSTROEM)
+---------------------------------
+  O      0.000073    0.002233   -0.026968
+  O      1.449713   -0.025304   -0.010060
+  H     -0.201884    0.971296    0.011907
+  H      1.652099   -0.398225    0.885122
+
+----------------------------
+               *           SCF CONVERGED AFTER   9 CYCLES          *
+               *****************************************************
+
+             **** ENERGY FILE WAS UPDATED (simul_scan.en.tmp) ****
+
+----------------
+TOTAL SCF ENERGY
+----------------
+
+Total Energy       :       -149.80110550805898 Eh           -4076.29532 eV
+
+Components:
+Nuclear Repulsion  :         36.50723576447196 Eh             993.41239 eV
+Electronic Energy  :       -186.30834127253095 Eh           -5069.70770 eV
+One Electron Energy:       -280.20035281027981 Eh           -7624.63923 eV
+Two Electron Energy:         93.89201153774886 Eh            2554.93152 eV
+
+Virial components:
+Potential Energy   :       -300.07104329667857 Eh           -8165.34821 eV
+Kinetic Energy     :        150.26993778861956 Eh            4089.05289 eV
+Virial Ratio       :          1.99688006605007
+
+---------------
+SCF CONVERGENCE
+---------------
+
+  Last Energy change         ...    8.0994e-09  Tolerance :   1.0000e-08
+  Last MAX-Density change    ...    4.8409e-06  Tolerance :   1.0000e-07
+  Last RMS-Density change    ...    3.8861e-06  Tolerance :   5.0000e-09
+  Last DIIS Error            ...    2.6366e-03  Tolerance :   5.0000e-07
+  Last Orbital Gradient      ...    3.2835e-06  Tolerance :   1.0000e-05
+  Last Orbital Rotation      ...    4.3232e-06  Tolerance :   1.0000e-05
+
+Maximum memory used throughout the entire LEANSCF-calculation: 51.3 MB
+
+-------------------------------------------------------------------------------
+                          DFT DISPERSION CORRECTION
+
+                              DFTD3 V3.1  Rev 1
+                          USING Becke-Johnson damping
+-------------------------------------------------------------------------------
+-------------------------   ----------------
+Dispersion correction           -0.005404503
+-------------------------   ----------------
+
+------------------   -----------------
+gCP+bas correction        -0.027334625
+------------------   -----------------
+----------------------------   ----------------
+Total correction to HF/MINIX       -0.032739129
+----------------------------   ----------------
+
+-------------------------   --------------------
+FINAL SINGLE POINT ENERGY      -149.833844636840
+-------------------------   --------------------
+
+           ************************************************************
+           *        Program running with 4 parallel MPI-processes     *
+           *              working on a common directory               *
+           ************************************************************
+------------------------------------------------------------------------------
+CARTESIAN GRADIENT
+------------------
+
+   1   O   :   -0.052186414    0.006433643   -0.002720362
+   2   O   :    0.052187413   -0.005198676    0.004655902
+   3   H   :   -0.000268806   -0.004190988    0.001313187
+   4   H   :    0.000267807    0.002956021   -0.003248728
+
+Difference to translation invariance:
+           :   -0.0000000000    0.0000000000    0.0000000000
+
+Difference to rotation invariance:
+           :   -0.0000000004   -0.0000018839   -0.0000029530
+
+Norm of the Cartesian gradient     ...    0.0747206048
+RMS gradient                       ...    0.0215699806
+MAX gradient                       ...    0.0521874130
+
+-------
+                         ORCA GEOMETRY RELAXATION STEP
+------------------------------------------------------------------------------
+
+Reading the OPT-File                    .... done
+Getting information on internals        .... done
+Copying old internal coords+grads       .... done
+Making the new internal coordinates     .... (2022 redundants) done
+Validating the new internal coordinates .... (2022 redundants) done
+Calculating the B-matrix                .... done
+Calculating the G,G- and P matrices     .... done
+Transforming gradient to internals      .... done
+Projecting the internal gradient        .... done
+Number of atoms                         ....   4
+Number of internal coordinates          ....   6
+Current Energy                          ....  -149.833844637 Eh
+Current gradient norm                   ....     0.074720605 Eh/bohr
+Maximum allowed component of the step   ....  0.300
+Current trust radius                    ....  0.300
+Updating the Hessian (BFGS)             .... done
+Forming the augmented Hessian           .... done
+Diagonalizing the augmented Hessian     .... done
+Last element of RFO vector              ....  0.999873831
+Lowest eigenvalues of augmented Hessian:
+ -0.000095587  0.277442032  0.332197595  0.438756924  0.534844829
+Length of the computed step             ....  0.015886672
+The final length of the internal step   ....  0.015886672
+Converting the step to Cartesian space:
+ Initial RMS(Int)=    0.0064857068
+Transforming coordinates:
+ Iter   0:  RMS(Cart)=    0.0039898257 RMS(Int)=    0.0064847105
+Imposing constraints:
+ Iter   0:  RMS(Cart)=    0.0000000004 RMS(Int)=    0.0000000000
+CONVERGED
+done
+Storing new coordinates                 .... done
+The predicted energy change is          ....    -0.000047806
+Previously predicted energy change      ....    -0.001265040
+Actually observed energy change         ....    -0.001257168
+Ratio of predicted to observed change   ....     0.993777585
+New trust radius                        ....     0.450000000
+
+                                .--------------------.
+          ----------------------|Geometry convergence|-------------------------
+          Item                value                   Tolerance       Converged
+          ---------------------------------------------------------------------
+          Energy change      -0.0012571681            0.0000050000      NO
+          RMS gradient        0.0025881757            0.0001000000      NO
+          MAX gradient        0.0039939805            0.0003000000      NO
+          RMS step            0.0064857068            0.0020000000      NO
+          MAX step            0.0079956810            0.0040000000      NO
+          -------------------------------------------------------------------------
+          ........................................................
+          Max(Bonds)      0.0042      Max(Angles)    0.46
+          Max(Dihed)        0.00      Max(Improp)    0.00
+          ---------------------------------------------------------------------
+
+The optimization has not yet converged - more geometry cycles are needed
+
+    ---------------------------------------------------------------------------
+         *                GEOMETRY OPTIMIZATION CYCLE   3            *
+         *************************************************************
+---------------------------------
+CARTESIAN COORDINATES (ANGSTROEM)
+---------------------------------
+  O      0.000002   -0.001626   -0.026480
+  O      1.449782   -0.023236   -0.013355
+  H     -0.198893    0.972301    0.013239
+  H      1.649110   -0.397439    0.886596
+
+----------------------------
+               *           SCF CONVERGED AFTER   7 CYCLES          *
+               *****************************************************
+
+             **** ENERGY FILE WAS UPDATED (simul_scan.en.tmp) ****
+
+----------------
+TOTAL SCF ENERGY
+----------------
+
+Total Energy       :       -149.80141769090915 Eh           -4076.30381 eV
+
+Components:
+Nuclear Repulsion  :         36.47855668772491 Eh             992.63199 eV
+Electronic Energy  :       -186.27997437863405 Eh           -5068.93580 eV
+One Electron Energy:       -280.15729873864206 Eh           -7623.46767 eV
+Two Electron Energy:         93.87732436000800 Eh            2554.53187 eV
+
+Virial components:
+Potential Energy   :       -300.07203850251210 Eh           -8165.37529 eV
+Kinetic Energy     :        150.27062081160292 Eh            4089.07148 eV
+Virial Ratio       :          1.99687761241579
+
+---------------
+SCF CONVERGENCE
+---------------
+
+  Last Energy change         ...    2.7370e-10  Tolerance :   1.0000e-08
+  Last MAX-Density change    ...    5.1254e-06  Tolerance :   1.0000e-07
+  Last RMS-Density change    ...    3.4951e-06  Tolerance :   5.0000e-09
+  Last DIIS Error            ...    1.8986e-03  Tolerance :   5.0000e-07
+  Last Orbital Gradient      ...    2.1889e-06  Tolerance :   1.0000e-05
+  Last Orbital Rotation      ...    2.8898e-06  Tolerance :   1.0000e-05
+
+Maximum memory used throughout the entire LEANSCF-calculation: 51.3 MB
+
+-------------------------------------------------------------------------------
+                          DFT DISPERSION CORRECTION
+
+                              DFTD3 V3.1  Rev 1
+                          USING Becke-Johnson damping
+-------------------------------------------------------------------------------
+-------------------------   ----------------
+Dispersion correction           -0.005409790
+-------------------------   ----------------
+
+------------------   -----------------
+gCP+bas correction        -0.027056780
+------------------   -----------------
+----------------------------   ----------------
+Total correction to HF/MINIX       -0.032466570
+----------------------------   ----------------
+
+-------------------------   --------------------
+FINAL SINGLE POINT ENERGY      -149.833884260845
+-------------------------   --------------------
+
+           ************************************************************
+           *        Program running with 4 parallel MPI-processes     *
+           *              working on a common directory               *
+           ************************************************************
+------------------------------------------------------------------------------
+CARTESIAN GRADIENT
+------------------
+
+   1   O   :   -0.051089161    0.000182954   -0.002065106
+   2   O   :    0.051087859   -0.001971394   -0.000737218
+   3   H   :    0.000033557    0.000622242    0.001574702
+   4   H   :   -0.000032255    0.001166198    0.001227622
+
+Difference to translation invariance:
+           :    0.0000000000    0.0000000000    0.0000000000
+
+Difference to rotation invariance:
+           :    0.0000000004   -0.0000001122   -0.0000001731
+
+Norm of the Cartesian gradient     ...    0.0723500923
+RMS gradient                       ...    0.0208856726
+MAX gradient                       ...    0.0510891613
+
+-------
+                         ORCA GEOMETRY RELAXATION STEP
+------------------------------------------------------------------------------
+
+Reading the OPT-File                    .... done
+Getting information on internals        .... done
+Copying old internal coords+grads       .... done
+Making the new internal coordinates     .... (2022 redundants) done
+Validating the new internal coordinates .... (2022 redundants) done
+Calculating the B-matrix                .... done
+Calculating the G,G- and P matrices     .... done
+Transforming gradient to internals      .... done
+Projecting the internal gradient        .... done
+Number of atoms                         ....   4
+Number of internal coordinates          ....   6
+Current Energy                          ....  -149.833884261 Eh
+Current gradient norm                   ....     0.072350092 Eh/bohr
+Maximum allowed component of the step   ....  0.300
+Current trust radius                    ....  0.450
+Updating the Hessian (BFGS)             .... done
+Forming the augmented Hessian           .... done
+Diagonalizing the augmented Hessian     .... done
+Last element of RFO vector              ....  0.999997366
+Lowest eigenvalues of augmented Hessian:
+ -0.000002313  0.295117006  0.332197595  0.438756924  0.587348911
+Length of the computed step             ....  0.002295341
+The final length of the internal step   ....  0.002295341
+Converting the step to Cartesian space:
+ Initial RMS(Int)=    0.0009370689
+Transforming coordinates:
+ Iter   0:  RMS(Cart)=    0.0005847765 RMS(Int)=    0.0009370892
+Imposing constraints:
+ Iter   0:  RMS(Cart)=    0.0000000000 RMS(Int)=    0.0000000000
+CONVERGED
+done
+Storing new coordinates                 .... done
+The predicted energy change is          ....    -0.000001157
+Previously predicted energy change      ....    -0.000047806
+Actually observed energy change         ....    -0.000039624
+Ratio of predicted to observed change   ....     0.828856763
+New trust radius                        ....     0.675000000
+
+                                .--------------------.
+          ----------------------|Geometry convergence|-------------------------
+          Item                value                   Tolerance       Converged
+          ---------------------------------------------------------------------
+          Energy change      -0.0000396240            0.0000050000      NO
+          RMS gradient        0.0004335996            0.0001000000      NO
+          MAX gradient        0.0006654060            0.0003000000      NO
+          RMS step            0.0009370689            0.0020000000      YES
+          MAX step            0.0011682604            0.0040000000      YES
+          -------------------------------------------------------------------------
+          ........................................................
+          Max(Bonds)      0.0006      Max(Angles)    0.07
+          Max(Dihed)        0.00      Max(Improp)    0.00
+          ---------------------------------------------------------------------
+
+The optimization has not yet converged - more geometry cycles are needed
+
+    ---------------------------------------------------------------------------
+         *                GEOMETRY OPTIMIZATION CYCLE   4            *
+         *************************************************************
+---------------------------------
+CARTESIAN COORDINATES (ANGSTROEM)
+---------------------------------
+  O      0.000011   -0.001066   -0.026555
+  O      1.449773   -0.023540   -0.012879
+  H     -0.199339    0.972164    0.013044
+  H      1.649555   -0.397558    0.886389
+
+----------------------------
+               *           SCF CONVERGED AFTER   5 CYCLES          *
+               *****************************************************
+
+             **** ENERGY FILE WAS UPDATED (simul_scan.en.tmp) ****
+
+----------------
+TOTAL SCF ENERGY
+----------------
+
+Total Energy       :       -149.80138021849118 Eh           -4076.30279 eV
+
+Components:
+Nuclear Repulsion  :         36.48257670478733 Eh             992.74138 eV
+Electronic Energy  :       -186.28395692327851 Eh           -5069.04417 eV
+One Electron Energy:       -280.16332220252667 Eh           -7623.63158 eV
+Two Electron Energy:         93.87936527924816 Eh            2554.58740 eV
+
+Virial components:
+Potential Energy   :       -300.07187957791507 Eh           -8165.37096 eV
+Kinetic Energy     :        150.27049935942392 Eh            4089.06817 eV
+Virial Ratio       :          1.99687816874947
+
+---------------
+SCF CONVERGENCE
+---------------
+
+  Last Energy change         ...    6.0163e-10  Tolerance :   1.0000e-08
+  Last MAX-Density change    ...    1.5152e-05  Tolerance :   1.0000e-07
+  Last RMS-Density change    ...    1.2824e-05  Tolerance :   5.0000e-09
+  Last DIIS Error            ...    2.6949e-04  Tolerance :   5.0000e-07
+  Last Orbital Gradient      ...    4.6938e-06  Tolerance :   1.0000e-05
+  Last Orbital Rotation      ...    1.3643e-05  Tolerance :   1.0000e-05
+
+Maximum memory used throughout the entire LEANSCF-calculation: 51.3 MB
+
+-------------------------------------------------------------------------------
+                          DFT DISPERSION CORRECTION
+
+                              DFTD3 V3.1  Rev 1
+                          USING Becke-Johnson damping
+-------------------------------------------------------------------------------
+-------------------------   ----------------
+Dispersion correction           -0.005408993
+-------------------------   ----------------
+
+------------------   -----------------
+gCP+bas correction        -0.027096213
+------------------   -----------------
+----------------------------   ----------------
+Total correction to HF/MINIX       -0.032505206
+----------------------------   ----------------
+
+-------------------------   --------------------
+FINAL SINGLE POINT ENERGY      -149.833885424700
+-------------------------   --------------------
+
+           ************************************************************
+           *        Program running with 4 parallel MPI-processes     *
+           *              working on a common directory               *
+           ************************************************************
+------------------------------------------------------------------------------
+CARTESIAN GRADIENT
+------------------
+
+   1   O   :   -0.051243729    0.001073318   -0.002161448
+   2   O   :    0.051242751   -0.002433829    0.000029756
+   3   H   :   -0.000017732   -0.000058708    0.001537483
+   4   H   :    0.000018710    0.001419219    0.000594208
+
+Difference to translation invariance:
+           :    0.0000000000    0.0000000000    0.0000000000
+
+Difference to rotation invariance:
+           :    0.0000000002    0.0000006851    0.0000010718
+
+Norm of the Cartesian gradient     ...    0.0725825244
+RMS gradient                       ...    0.0209527700
+MAX gradient                       ...    0.0512437294
+
+-------
+                         ORCA GEOMETRY RELAXATION STEP
+------------------------------------------------------------------------------
+
+Reading the OPT-File                    .... done
+Getting information on internals        .... done
+Copying old internal coords+grads       .... done
+Making the new internal coordinates     .... (2022 redundants) done
+Validating the new internal coordinates .... (2022 redundants) done
+Calculating the B-matrix                .... done
+Calculating the G,G- and P matrices     .... done
+Transforming gradient to internals      .... done
+Projecting the internal gradient        .... done
+Number of atoms                         ....   4
+Number of internal coordinates          ....   6
+Current Energy                          ....  -149.833885425 Eh
+Current gradient norm                   ....     0.072582524 Eh/bohr
+Maximum allowed component of the step   ....  0.300
+Current trust radius                    ....  0.675
+Updating the Hessian (BFGS)             .... done
+Forming the augmented Hessian           .... done
+Diagonalizing the augmented Hessian     .... done
+Last element of RFO vector              ....  1.000000000
+Lowest eigenvalues of augmented Hessian:
+ -0.000000000  0.296453220  0.332197595  0.438756925  0.581146082
+Length of the computed step             ....  0.000018913
+The final length of the internal step   ....  0.000018913
+Converting the step to Cartesian space:
+ Initial RMS(Int)=    0.0000077212
+Transforming coordinates:
+ Iter   0:  RMS(Cart)=    0.0000057516 RMS(Int)=    0.0000077212
+Imposing constraints:
+ Iter   0:  RMS(Cart)=    0.0000000000 RMS(Int)=    0.0000000000
+CONVERGED
+done
+Storing new coordinates                 .... done
+The predicted energy change is          ....    -0.000000000
+Previously predicted energy change      ....    -0.000001157
+Actually observed energy change         ....    -0.000001164
+Ratio of predicted to observed change   ....     1.006280847
+New trust radius                        ....     0.700000000
+
+                                .--------------------.
+          ----------------------|Geometry convergence|-------------------------
+          Item                value                   Tolerance       Converged
+          ---------------------------------------------------------------------
+          Energy change      -0.0000011639            0.0000050000      YES
+          RMS gradient        0.0000043315            0.0001000000      YES
+          MAX gradient        0.0000074189            0.0003000000      YES
+          RMS step            0.0000077212            0.0020000000      YES
+          MAX step            0.0000127868            0.0040000000      YES
+          -------------------------------------------------------------------------
+          ........................................................
+          Max(Bonds)      0.0000      Max(Angles)    0.00
+          Max(Dihed)        0.00      Max(Improp)    0.00
+          ---------------------------------------------------------------------
+
+                    ***********************HURRAY********************
+                    ***        THE OPTIMIZATION HAS CONVERGED     ***
+                    *************************************************
+
+    ---------------------------------------------------------------------------
+                 *** FINAL ENERGY EVALUATION AT THE STATIONARY POINT ***
+                 ***               (AFTER    4 CYCLES)               ***
+                 *******************************************************
+---------------------------------
+CARTESIAN COORDINATES (ANGSTROEM)
+---------------------------------
+  O      0.000011   -0.001065   -0.026553
+  O      1.449773   -0.023539   -0.012877
+  H     -0.199333    0.972159    0.013045
+  H      1.649549   -0.397555    0.886386
+
+----------------------------
+               *           SCF CONVERGED AFTER   2 CYCLES          *
+               *****************************************************
+
+             **** ENERGY FILE WAS UPDATED (simul_scan.en.tmp) ****
+
+----------------
+TOTAL SCF ENERGY
+----------------
+
+Total Energy       :       -149.80137982109130 Eh           -4076.30278 eV
+
+Components:
+Nuclear Repulsion  :         36.48265289764939 Eh             992.74346 eV
+Electronic Energy  :       -186.28403271874069 Eh           -5069.04624 eV
+One Electron Energy:       -280.16344471882917 Eh           -7623.63491 eV
+Two Electron Energy:         93.87941200008848 Eh            2554.58867 eV
+
+Virial components:
+Potential Energy   :       -300.07188625684739 Eh           -8165.37114 eV
+Kinetic Energy     :        150.27050643575612 Eh            4089.06836 eV
+Virial Ratio       :          1.99687811916129
+
+---------------
+SCF CONVERGENCE
+---------------
+
+  Last Energy change         ...    1.0232e-11  Tolerance :   1.0000e-08
+  Last MAX-Density change    ...    5.7653e-07  Tolerance :   1.0000e-07
+  Last RMS-Density change    ...    5.3735e-07  Tolerance :   5.0000e-09
+  Last DIIS Error            ...    3.3912e-06  Tolerance :   5.0000e-07
+  Last Orbital Gradient      ...    4.7320e-07  Tolerance :   1.0000e-05
+  Last Orbital Rotation      ...    3.8610e-07  Tolerance :   1.0000e-05
+
+----------------
+FINAL SINGLE POINT ENERGY      -149.833885424722
+-------------------------   --------------------
+
+                                *** OPTIMIZATION RUN DONE ***
+
+Storing optimized geometry in simul_scan.002.xyz ... done
+Storing optimized geometry and energy in simul_scan.xyzall ... done
+Storing actual gbw-file in simul_scan.002.gbw ... done
+
+           ************************************************************
+           *        Program running with 4 parallel MPI-processes     *
+           *              working on a common directory               *
+           ************************************************************
+
+------------------------------------------------------------------------------
+         *               RELAXED SURFACE SCAN STEP   3               *
+         *                                                           *
+         *                 Bond (  1,   0)  :   1.55000000           *
+         *   Dihedral (  3,   1,   0,   2)  : 130.00000000           *
+         *************************************************************
+
+Geometry optimization settings:
+Update method            Update   .... BFGS
+Choice of coordinates    CoordSys .... (2022) Redundant Internals
+Initial Hessian          InHess   .... Almloef's Model
+Max. no of cycles        MaxIter  .... 50
+
+Convergence Tolerances:
+Energy Change            TolE     ....  5.0000e-06 Eh
+Max. Gradient            TolMAXG  ....  3.0000e-04 Eh/bohr
+RMS Gradient             TolRMSG  ....  1.0000e-04 Eh/bohr
+Max. Displacement        TolMAXD  ....  4.0000e-03 bohr
+RMS Displacement         TolRMSD  ....  2.0000e-03 bohr
+Strict Convergence                .... False
+
+------------------------------------------------------------------------------
+                        ORCA OPTIMIZATION COORDINATE SETUP
+------------------------------------------------------------------------------
+
+The optimization will be done in redundant internal coordinates (2022)
+Making redundant internal coordinates   ...  (2022 redundants) done
+Evaluating the initial hessian          ...  (Almloef) done
+Evaluating the coordinates              ...  done
+Calculating the B-matrix                .... done
+Calculating the G-matrix                .... done
+The number of degrees of freedom        ....    6
+Storing new coordinates                 .... done
+
+    -----------------------------------------------------------------
+         *                GEOMETRY OPTIMIZATION CYCLE   1            *
+         *************************************************************
+---------------------------------
+CARTESIAN COORDINATES (ANGSTROEM)
+---------------------------------
+  O     -0.050067    0.021671    0.042166
+  O      1.499905    0.029195    0.036651
+  H     -0.268307    0.997873   -0.086541
+  H      1.718469   -0.498738    0.867724
+
+----------------------------
+               *           SCF CONVERGED AFTER  10 CYCLES          *
+               *****************************************************
+
+             **** ENERGY FILE WAS UPDATED (simul_scan.en.tmp) ****
+
+----------------
+TOTAL SCF ENERGY
+----------------
+
+Total Energy       :       -149.79752604955533 Eh           -4076.19791 eV
+
+Components:
+Nuclear Repulsion  :         34.63527530368255 Eh             942.47376 eV
+Electronic Energy  :       -184.43280135323789 Eh           -5018.67167 eV
+One Electron Energy:       -276.71840983503733 Eh           -7529.89074 eV
+Two Electron Energy:         92.28560848179944 Eh            2511.21907 eV
+
+Virial components:
+Potential Energy   :       -299.99002655419338 Eh           -8163.14363 eV
+Kinetic Energy     :        150.19250050463808 Eh            4086.94572 eV
+Virial Ratio       :          1.99737021186973
+
+---------------
+SCF CONVERGENCE
+---------------
+
+  Last Energy change         ...    6.1252e-09  Tolerance :   1.0000e-08
+  Last MAX-Density change    ...    9.5120e-05  Tolerance :   1.0000e-07
+  Last RMS-Density change    ...    6.0403e-05  Tolerance :   5.0000e-09
+  Last DIIS Error            ...    1.5839e-03  Tolerance :   5.0000e-07
+  Last Orbital Gradient      ...    2.1549e-05  Tolerance :   1.0000e-05
+  Last Orbital Rotation      ...    8.2699e-05  Tolerance :   1.0000e-05
+
+----------------
+FINAL SINGLE POINT ENERGY      -149.819074044713
+-------------------------   --------------------
+
+           ************************************************************
+           *        Program running with 4 parallel MPI-processes     *
+           *              working on a common directory               *
+           ************************************************************
+------------------------------------------------------------------------------
+CARTESIAN GRADIENT
+------------------
+
+   1   O   :   -0.093900358   -0.004835496   -0.003519296
+   2   O   :    0.093896010   -0.001194849   -0.005929274
+   3   H   :   -0.010202574    0.011767761   -0.000857172
+   4   H   :    0.010206922   -0.005737416    0.010305742
+
+Difference to translation invariance:
+           :    0.0000000000   -0.0000000000   -0.0000000000
+
+Difference to rotation invariance:
+           :   -0.0000000017   -0.0000023351   -0.0000036588
+
+Norm of the Cartesian gradient     ...    0.1348803330
+RMS gradient                       ...    0.0389365983
+MAX gradient                       ...    0.0939003578
+
+-------
+                         ORCA GEOMETRY RELAXATION STEP
+------------------------------------------------------------------------------
+
+Reading the OPT-File                    .... done
+Getting information on internals        .... done
+Copying old internal coords+grads       .... done
+Making the new internal coordinates     .... (2022 redundants) done
+Validating the new internal coordinates .... (2022 redundants) done
+Calculating the B-matrix                .... done
+Calculating the G,G- and P matrices     .... done
+Transforming gradient to internals      .... done
+Projecting the internal gradient        .... done
+Number of atoms                         ....   4
+Number of internal coordinates          ....   6
+Current Energy                          ....  -149.819074045 Eh
+Current gradient norm                   ....     0.134880333 Eh/bohr
+Maximum allowed component of the step   ....  0.300
+Current trust radius                    ....  0.300
+Evaluating the initial hessian          ....  (Almloef) done
+Projecting the Hessian                  .... done
+Forming the augmented Hessian           .... done
+Diagonalizing the augmented Hessian     .... done
+Last element of RFO vector              ....  0.997011277
+Lowest eigenvalues of augmented Hessian:
+ -0.002129512  0.312361795  0.313622789  0.435024871  0.435893389
+Length of the computed step             ....  0.077487742
+The final length of the internal step   ....  0.077487742
+Converting the step to Cartesian space:
+ Initial RMS(Int)=    0.0316342383
+Transforming coordinates:
+ Iter   0:  RMS(Cart)=    0.0323307778 RMS(Int)=    0.0315716273
+Imposing constraints:
+ Iter   0:  RMS(Cart)=    0.0000000006 RMS(Int)=    0.0000000000
+CONVERGED
+done
+Storing new coordinates                 .... done
+
+                                .--------------------.
+          ----------------------|Geometry convergence|-------------------------
+          Item                value                   Tolerance       Converged
+          ---------------------------------------------------------------------
+          RMS gradient        0.0113662727            0.0001000000      NO
+          MAX gradient        0.0141311629            0.0003000000      NO
+          RMS step            0.0316342383            0.0020000000      NO
+          MAX step            0.0449333975            0.0040000000      NO
+          -------------------------------------------------------------------------
+          ........................................................
+          Max(Bonds)      0.0166      Max(Angles)    2.57
+          Max(Dihed)        0.00      Max(Improp)    0.00
+          ---------------------------------------------------------------------
+
+The optimization has not yet converged - more geometry cycles are needed
+
+    ---------------------------------------------------------------------------
+         *                GEOMETRY OPTIMIZATION CYCLE   2            *
+         *************************************************************
+---------------------------------
+CARTESIAN COORDINATES (ANGSTROEM)
+---------------------------------
+  O     -0.049906    0.012637    0.049883
+  O      1.499746    0.039998    0.031708
+  H     -0.234261    0.979079   -0.076514
+  H      1.684422   -0.481714    0.854923
+
+----------------------------
+               *           SCF CONVERGED AFTER  10 CYCLES          *
+               *****************************************************
+
+             **** ENERGY FILE WAS UPDATED (simul_scan.en.tmp) ****
+
+----------------
+TOTAL SCF ENERGY
+----------------
+
+Total Energy       :       -149.79766479549033 Eh           -4076.20169 eV
+
+Components:
+Nuclear Repulsion  :         34.87726033607230 Eh             949.05850 eV
+Electronic Energy  :       -184.67492513156265 Eh           -5025.26019 eV
+One Electron Energy:       -277.11114286660751 Eh           -7540.57755 eV
+Two Electron Energy:         92.43621773504486 Eh            2515.31736 eV
+
+Virial components:
+Potential Energy   :       -300.02162403271439 Eh           -8164.00344 eV
+Kinetic Energy     :        150.22395923722408 Eh            4087.80175 eV
+Virial Ratio       :          1.99716227395484
+
+---------------
+SCF CONVERGENCE
+---------------
+
+  Last Energy change         ...    2.6068e-10  Tolerance :   1.0000e-08
+  Last MAX-Density change    ...    6.1690e-06  Tolerance :   1.0000e-07
+  Last RMS-Density change    ...    4.0823e-06  Tolerance :   5.0000e-09
+  Last DIIS Error            ...    2.7469e-03  Tolerance :   5.0000e-07
+  Last Orbital Gradient      ...    2.9400e-06  Tolerance :   1.0000e-05
+  Last Orbital Rotation      ...    5.8506e-06  Tolerance :   1.0000e-05
+
+Maximum memory used throughout the entire LEANSCF-calculation: 51.5 MB
+
+-------------------------------------------------------------------------------
+                          DFT DISPERSION CORRECTION
+
+                              DFTD3 V3.1  Rev 1
+                          USING Becke-Johnson damping
+-------------------------------------------------------------------------------
+-------------------------   ----------------
+Dispersion correction           -0.005330416
+-------------------------   ----------------
+
+------------------   -----------------
+gCP+bas correction        -0.017087653
+------------------   -----------------
+----------------------------   ----------------
+Total correction to HF/MINIX       -0.022418069
+----------------------------   ----------------
+
+-------------------------   --------------------
+FINAL SINGLE POINT ENERGY      -149.820082864528
+-------------------------   --------------------
+
+           ************************************************************
+           *        Program running with 4 parallel MPI-processes     *
+           *              working on a common directory               *
+           ************************************************************
+------------------------------------------------------------------------------
+CARTESIAN GRADIENT
+------------------
+
+   1   O   :   -0.099982752    0.003327453   -0.001058656
+   2   O   :    0.099983419   -0.002403206    0.002506802
+   3   H   :    0.000032737   -0.004227141    0.001678854
+   4   H   :   -0.000033404    0.003302894   -0.003126999
+
+Difference to translation invariance:
+           :   -0.0000000000    0.0000000000   -0.0000000000
+
+Difference to rotation invariance:
+           :   -0.0000000002   -0.0000003056   -0.0000004786
+
+Norm of the Cartesian gradient     ...    0.1416293177
+RMS gradient                       ...    0.0408848624
+MAX gradient                       ...    0.0999834188
+
+-------
+                         ORCA GEOMETRY RELAXATION STEP
+------------------------------------------------------------------------------
+
+Reading the OPT-File                    .... done
+Getting information on internals        .... done
+Copying old internal coords+grads       .... done
+Making the new internal coordinates     .... (2022 redundants) done
+Validating the new internal coordinates .... (2022 redundants) done
+Calculating the B-matrix                .... done
+Calculating the G,G- and P matrices     .... done
+Transforming gradient to internals      .... done
+Projecting the internal gradient        .... done
+Number of atoms                         ....   4
+Number of internal coordinates          ....   6
+Current Energy                          ....  -149.820082865 Eh
+Current gradient norm                   ....     0.141629318 Eh/bohr
+Maximum allowed component of the step   ....  0.300
+Current trust radius                    ....  0.300
+Updating the Hessian (BFGS)             .... done
+Forming the augmented Hessian           .... done
+Diagonalizing the augmented Hessian     .... done
+Last element of RFO vector              ....  0.999894646
+Lowest eigenvalues of augmented Hessian:
+ -0.000089470  0.265636077  0.312361795  0.435024871  0.548020067
+Length of the computed step             ....  0.014516935
+The final length of the internal step   ....  0.014516935
+Converting the step to Cartesian space:
+ Initial RMS(Int)=    0.0059265141
+Transforming coordinates:
+ Iter   0:  RMS(Cart)=    0.0031291610 RMS(Int)=    0.0059253693
+Imposing constraints:
+ Iter   0:  RMS(Cart)=    0.0000000001 RMS(Int)=    0.0000000000
+CONVERGED
+done
+Storing new coordinates                 .... done
+The predicted energy change is          ....    -0.000044745
+Previously predicted energy change      ....    -0.001071149
+Actually observed energy change         ....    -0.001008820
+Ratio of predicted to observed change   ....     0.941810756
+New trust radius                        ....     0.450000000
+
+                                .--------------------.
+          ----------------------|Geometry convergence|-------------------------
+          Item                value                   Tolerance       Converged
+          ---------------------------------------------------------------------
+          Energy change      -0.0010088198            0.0000050000      NO
+          RMS gradient        0.0026494869            0.0001000000      NO
+          MAX gradient        0.0043384762            0.0003000000      NO
+          RMS step            0.0059265141            0.0020000000      NO
+          MAX step            0.0081678235            0.0040000000      NO
+          -------------------------------------------------------------------------
+          ........................................................
+          Max(Bonds)      0.0043      Max(Angles)    0.36
+          Max(Dihed)        0.00      Max(Improp)    0.00
+          ---------------------------------------------------------------------
+
+The optimization has not yet converged - more geometry cycles are needed
+
+    ---------------------------------------------------------------------------
+         *                GEOMETRY OPTIMIZATION CYCLE   3            *
+         *************************************************************
+---------------------------------
+CARTESIAN COORDINATES (ANGSTROEM)
+---------------------------------
+  O     -0.049833    0.009369    0.050646
+  O      1.499672    0.042066    0.029065
+  H     -0.232526    0.980514   -0.076108
+  H      1.682687   -0.481950    0.856397
+
+----------------------------
+               *           SCF CONVERGED AFTER   7 CYCLES          *
+               *****************************************************
+
+             **** ENERGY FILE WAS UPDATED (simul_scan.en.tmp) ****
+
+----------------
+TOTAL SCF ENERGY
+----------------
+
+Total Energy       :       -149.79797977184973 Eh           -4076.21026 eV
+
+Components:
+Nuclear Repulsion  :         34.84479234755038 Eh             948.17500 eV
+Electronic Energy  :       -184.64277211940009 Eh           -5024.38526 eV
+One Electron Energy:       -277.06276713815276 Eh           -7539.26118 eV
+Two Electron Energy:         92.41999501875267 Eh            2514.87592 eV
+
+Virial components:
+Potential Energy   :       -300.02170048899200 Eh           -8164.00552 eV
+Kinetic Energy     :        150.22372071714230 Eh            4087.79526 eV
+Virial Ratio       :          1.99716595393018
+
+---------------
+SCF CONVERGENCE
+---------------
+
+  Last Energy change         ...    6.2880e-10  Tolerance :   1.0000e-08
+  Last MAX-Density change    ...    9.5028e-06  Tolerance :   1.0000e-07
+  Last RMS-Density change    ...    6.1718e-06  Tolerance :   5.0000e-09
+  Last DIIS Error            ...    2.0200e-03  Tolerance :   5.0000e-07
+  Last Orbital Gradient      ...    3.1490e-06  Tolerance :   1.0000e-05
+  Last Orbital Rotation      ...    5.6553e-06  Tolerance :   1.0000e-05
+
+Maximum memory used throughout the entire LEANSCF-calculation: 51.5 MB
+
+-------------------------------------------------------------------------------
+                          DFT DISPERSION CORRECTION
+
+                              DFTD3 V3.1  Rev 1
+                          USING Becke-Johnson damping
+-------------------------------------------------------------------------------
+-------------------------   ----------------
+Dispersion correction           -0.005333818
+-------------------------   ----------------
+
+------------------   -----------------
+gCP+bas correction        -0.016808042
+------------------   -----------------
+----------------------------   ----------------
+Total correction to HF/MINIX       -0.022141860
+----------------------------   ----------------
+
+-------------------------   --------------------
+FINAL SINGLE POINT ENERGY      -149.820121631787
+-------------------------   --------------------
+
+           ************************************************************
+           *        Program running with 4 parallel MPI-processes     *
+           *              working on a common directory               *
+           ************************************************************
+------------------------------------------------------------------------------
+CARTESIAN GRADIENT
+------------------
+
+   1   O   :   -0.098985574   -0.002812597    0.000365740
+   2   O   :    0.098984610    0.001474871   -0.002461738
+   3   H   :    0.000055593    0.000671365    0.001046377
+   4   H   :   -0.000054629    0.000666361    0.001049622
+
+Difference to translation invariance:
+           :   -0.0000000000    0.0000000000   -0.0000000000
+
+Difference to rotation invariance:
+           :   -0.0000000001   -0.0000001555   -0.0000002436
+
+Norm of the Cartesian gradient     ...    0.1400552544
+RMS gradient                       ...    0.0404304694
+MAX gradient                       ...    0.0989855744
+
+-------
+                         ORCA GEOMETRY RELAXATION STEP
+------------------------------------------------------------------------------
+
+Reading the OPT-File                    .... done
+Getting information on internals        .... done
+Copying old internal coords+grads       .... done
+Making the new internal coordinates     .... (2022 redundants) done
+Validating the new internal coordinates .... (2022 redundants) done
+Calculating the B-matrix                .... done
+Calculating the G,G- and P matrices     .... done
+Transforming gradient to internals      .... done
+Projecting the internal gradient        .... done
+Number of atoms                         ....   4
+Number of internal coordinates          ....   6
+Current Energy                          ....  -149.820121632 Eh
+Current gradient norm                   ....     0.140055254 Eh/bohr
+Maximum allowed component of the step   ....  0.300
+Current trust radius                    ....  0.450
+Updating the Hessian (BFGS)             .... done
+Forming the augmented Hessian           .... done
+Diagonalizing the augmented Hessian     .... done
+Last element of RFO vector              ....  0.999998394
+Lowest eigenvalues of augmented Hessian:
+ -0.000001367  0.278193373  0.312361795  0.435024871  0.591179349
+Length of the computed step             ....  0.001792238
+The final length of the internal step   ....  0.001792238
+Converting the step to Cartesian space:
+ Initial RMS(Int)=    0.0007316780
+Transforming coordinates:
+ Iter   0:  RMS(Cart)=    0.0004490133 RMS(Int)=    0.0007316946
+Imposing constraints:
+ Iter   0:  RMS(Cart)=    0.0000000000 RMS(Int)=    0.0000000000
+CONVERGED
+done
+Storing new coordinates                 .... done
+The predicted energy change is          ....    -0.000000683
+Previously predicted energy change      ....    -0.000044745
+Actually observed energy change         ....    -0.000038767
+Ratio of predicted to observed change   ....     0.866413064
+New trust radius                        ....     0.675000000
+
+                                .--------------------.
+          ----------------------|Geometry convergence|-------------------------
+          Item                value                   Tolerance       Converged
+          ---------------------------------------------------------------------
+          Energy change      -0.0000387673            0.0000050000      NO
+          RMS gradient        0.0003316219            0.0001000000      NO
+          MAX gradient        0.0005110851            0.0003000000      NO
+          RMS step            0.0007316780            0.0020000000      YES
+          MAX step            0.0009315832            0.0040000000      YES
+          -------------------------------------------------------------------------
+          ........................................................
+          Max(Bonds)      0.0005      Max(Angles)    0.05
+          Max(Dihed)        0.00      Max(Improp)    0.00
+          ---------------------------------------------------------------------
+
+The optimization has not yet converged - more geometry cycles are needed
+
+    ---------------------------------------------------------------------------
+         *                GEOMETRY OPTIMIZATION CYCLE   4            *
+         *************************************************************
+---------------------------------
+CARTESIAN COORDINATES (ANGSTROEM)
+---------------------------------
+  O     -0.049844    0.009799    0.050521
+  O      1.499683    0.041772    0.029402
+  H     -0.232874    0.980419   -0.076197
+  H      1.683035   -0.481990    0.856273
+
+----------------------------
+               *           SCF CONVERGED AFTER   5 CYCLES          *
+               *****************************************************
+
+             **** ENERGY FILE WAS UPDATED (simul_scan.en.tmp) ****
+
+----------------
+TOTAL SCF ENERGY
+----------------
+
+Total Energy       :       -149.79795103423595 Eh           -4076.20948 eV
+
+Components:
+Nuclear Repulsion  :         34.84769518423891 Eh             948.25399 eV
+Electronic Energy  :       -184.64564621847487 Eh           -5024.46347 eV
+One Electron Energy:       -277.06695672840510 Eh           -7539.37519 eV
+Two Electron Energy:         92.42131050993024 Eh            2514.91171 eV
+
+Virial components:
+Potential Energy   :       -300.02155351405071 Eh           -8164.00152 eV
+Kinetic Energy     :        150.22360247981476 Eh            4087.79204 eV
+Virial Ratio       :          1.99716654747621
+
+---------------
+SCF CONVERGENCE
+---------------
+
+  Last Energy change         ...    4.7686e-10  Tolerance :   1.0000e-08
+  Last MAX-Density change    ...    1.9078e-05  Tolerance :   1.0000e-07
+  Last RMS-Density change    ...    1.3735e-05  Tolerance :   5.0000e-09
+  Last DIIS Error            ...    2.1099e-04  Tolerance :   5.0000e-07
+  Last Orbital Gradient      ...    4.6282e-06  Tolerance :   1.0000e-05
+  Last Orbital Rotation      ...    1.7241e-05  Tolerance :   1.0000e-05
+
+Maximum memory used throughout the entire LEANSCF-calculation: 51.6 MB
+
+-------------------------------------------------------------------------------
+                          DFT DISPERSION CORRECTION
+
+                              DFTD3 V3.1  Rev 1
+                          USING Becke-Johnson damping
+-------------------------------------------------------------------------------
+-------------------------   ----------------
+Dispersion correction           -0.005333088
+-------------------------   ----------------
+
+------------------   -----------------
+gCP+bas correction        -0.016838197
+------------------   -----------------
+----------------------------   ----------------
+Total correction to HF/MINIX       -0.022171285
+----------------------------   ----------------
+
+-------------------------   --------------------
+FINAL SINGLE POINT ENERGY      -149.820122319323
+-------------------------   --------------------
+
+           ************************************************************
+           *        Program running with 4 parallel MPI-processes     *
+           *              working on a common directory               *
+           ************************************************************
+------------------------------------------------------------------------------
+CARTESIAN GRADIENT
+------------------
+
+   1   O   :   -0.099083128   -0.002114553    0.000184808
+   2   O   :    0.099082337    0.001016761   -0.001904869
+   3   H   :    0.000009354    0.000154383    0.001111816
+   4   H   :   -0.000008562    0.000943409    0.000608245
+
+Difference to translation invariance:
+           :   -0.0000000000   -0.0000000000   -0.0000000000
+
+Difference to rotation invariance:
+           :    0.0000000007    0.0000010155    0.0000015912
+
+Norm of the Cartesian gradient     ...    0.1401658435
+RMS gradient                       ...    0.0404623937
+MAX gradient                       ...    0.0990831282
+
+-------
+                         ORCA GEOMETRY RELAXATION STEP
+------------------------------------------------------------------------------
+
+Reading the OPT-File                    .... done
+Getting information on internals        .... done
+Copying old internal coords+grads       .... done
+Making the new internal coordinates     .... (2022 redundants) done
+Validating the new internal coordinates .... (2022 redundants) done
+Calculating the B-matrix                .... done
+Calculating the G,G- and P matrices     .... done
+Transforming gradient to internals      .... done
+Projecting the internal gradient        .... done
+Number of atoms                         ....   4
+Number of internal coordinates          ....   6
+Current Energy                          ....  -149.820122319 Eh
+Current gradient norm                   ....     0.140165843 Eh/bohr
+Maximum allowed component of the step   ....  0.300
+Current trust radius                    ....  0.675
+Updating the Hessian (BFGS)             .... done
+Forming the augmented Hessian           .... done
+Diagonalizing the augmented Hessian     .... done
+Last element of RFO vector              ....  1.000000000
+Lowest eigenvalues of augmented Hessian:
+ -0.000000000  0.280611963  0.312361795  0.435024871  0.582457639
+Length of the computed step             ....  0.000021670
+The final length of the internal step   ....  0.000021670
+Converting the step to Cartesian space:
+ Initial RMS(Int)=    0.0000088467
+Transforming coordinates:
+ Iter   0:  RMS(Cart)=    0.0000079850 RMS(Int)=    0.0000088467
+Imposing constraints:
+ Iter   0:  RMS(Cart)=    0.0000000000 RMS(Int)=    0.0000000000
+CONVERGED
+done
+Storing new coordinates                 .... done
+The predicted energy change is          ....    -0.000000000
+Previously predicted energy change      ....    -0.000000683
+Actually observed energy change         ....    -0.000000688
+Ratio of predicted to observed change   ....     1.006175122
+New trust radius                        ....     0.700000000
+
+                                .--------------------.
+          ----------------------|Geometry convergence|-------------------------
+          Item                value                   Tolerance       Converged
+          ---------------------------------------------------------------------
+          Energy change      -0.0000006875            0.0000050000      YES
+          RMS gradient        0.0000044939            0.0001000000      YES
+          MAX gradient        0.0000074313            0.0003000000      YES
+          RMS step            0.0000088467            0.0020000000      YES
+          MAX step            0.0000128096            0.0040000000      YES
+          -------------------------------------------------------------------------
+          ........................................................
+          Max(Bonds)      0.0000      Max(Angles)    0.00
+          Max(Dihed)        0.00      Max(Improp)    0.00
+          ---------------------------------------------------------------------
+
+                    ***********************HURRAY********************
+                    ***        THE OPTIMIZATION HAS CONVERGED     ***
+                    *************************************************
+
+    ---------------------------------------------------------------------------
+                 *** FINAL ENERGY EVALUATION AT THE STATIONARY POINT ***
+                 ***               (AFTER    4 CYCLES)               ***
+                 *******************************************************
+---------------------------------
+CARTESIAN COORDINATES (ANGSTROEM)
+---------------------------------
+  O     -0.049844    0.009799    0.050523
+  O      1.499683    0.041774    0.029403
+  H     -0.232866    0.980413   -0.076194
+  H      1.683027   -0.481986    0.856269
+
+----------------------------
+               *           SCF CONVERGED AFTER   2 CYCLES          *
+               *****************************************************
+
+             **** ENERGY FILE WAS UPDATED (simul_scan.en.tmp) ****
+
+----------------
+TOTAL SCF ENERGY
+----------------
+
+Total Energy       :       -149.79795064815198 Eh           -4076.20947 eV
+
+Components:
+Nuclear Repulsion  :         34.84777808805510 Eh             948.25625 eV
+Electronic Energy  :       -184.64572873620708 Eh           -5024.46572 eV
+One Electron Energy:       -277.06709155919481 Eh           -7539.37886 eV
+Two Electron Energy:         92.42136282298773 Eh            2514.91314 eV
+
+Virial components:
+Potential Energy   :       -300.02156191462279 Eh           -8164.00175 eV
+Kinetic Energy     :        150.22361126647078 Eh            4087.79228 eV
+Virial Ratio       :          1.99716648658137
+
+---------------
+SCF CONVERGENCE
+---------------
+
+  Last Energy change         ...    1.5802e-11  Tolerance :   1.0000e-08
+  Last MAX-Density change    ...    9.9902e-07  Tolerance :   1.0000e-07
+  Last RMS-Density change    ...    7.2507e-07  Tolerance :   5.0000e-09
+  Last DIIS Error            ...    3.4514e-06  Tolerance :   5.0000e-07
+  Last Orbital Gradient      ...    6.3339e-07  Tolerance :   1.0000e-05
+  Last Orbital Rotation      ...    5.4713e-07  Tolerance :   1.0000e-05
+
+----------------
+FINAL SINGLE POINT ENERGY      -149.820122319371
+-------------------------   --------------------
+
+                                *** OPTIMIZATION RUN DONE ***
+
+Storing optimized geometry in simul_scan.003.xyz ... done
+Storing optimized geometry and energy in simul_scan.xyzall ... done
+Storing actual gbw-file in simul_scan.003.gbw ... done
+
+           ************************************************************
+           *        Program running with 4 parallel MPI-processes     *
+           *              working on a common directory               *
+           ************************************************************
+
+------------------------------------------------------------------------------
+                   **** RELAXED SURFACE SCAN DONE ***
+
+                    SUMMARY OF THE CALCULATED SURFACE
+
+----------------------------
+RELAXED SURFACE SCAN RESULTS
+----------------------------
+
+Column   1: NONAME
+Column   2: NONAME
+
+The Calculated Surface using the 'Actual Energy'
+   1.35000000  90.00000000 -149.83520721
+   1.45000000 110.00000000 -149.83388542
+   1.55000000 130.00000000 -149.82012232
+
+The Calculated Surface using the SCF energy
+   1.35000000  90.00000000 -149.78648210
+   1.45000000 110.00000000 -149.80137982
+   1.55000000 130.00000000 -149.79795065
+
+--------------------------------
+                             ****ORCA TERMINATED NORMALLY****

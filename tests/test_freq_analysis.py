@@ -110,6 +110,9 @@ def _install_stubs():
             return self._fgs.get(col, _QColor())
 
     class _QTreeWidget:
+        def blockSignals(self, blocked):
+            pass
+
         def __init__(self, *a, **kw):
             self._items = []
             self._header_labels = []
@@ -428,6 +431,9 @@ def _make_dialog(frequencies):
     dlg.frequencies = frequencies
     dlg.atoms = []
     dlg.base_coords = []
+    dlg.frequency_sets = []
+    dlg.current_freq_set_idx = -1
+    dlg.combo_freq_set = None
     dlg.is_playing = False
     dlg.vector_color = "orange"
     dlg.vector_res = 20

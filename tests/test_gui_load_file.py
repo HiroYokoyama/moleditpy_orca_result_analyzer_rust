@@ -208,6 +208,16 @@ class TestNebTrajectoryAutoload(_LoadCase):
         # the final frame becomes the displayed structure
         self.assertAlmostEqual(self.dlg.parser.data["coords"][1][0], 1.40, places=5)
 
+    def test_a_neb_ts_job_keeps_its_transition_state(self):
+        path = self._write(
+            "neb.out",
+            OUT_TEXT.replace("5.0.4\n", "5.0.4\n|  1> ! B3LYP NEB-TS Freq\n"),
+        )
+        self._write("neb_MEP_trj.xyz", _xyz([(-100.0, 0.96), (-100.5, 1.40)]))
+        self.dlg.load_file(path)
+        self.assertEqual(len(self.dlg.parser.data["scan_steps"]), 2)
+        self.assertNotAlmostEqual(self.dlg.parser.data["coords"][1][0], 1.40)
+
     def test_loading_a_trajectory_is_reported(self):
         path = self._write("neb.out", OUT_TEXT)
         self._write("neb_MEP_trj.xyz", _xyz([(-100.0, 0.96)]))

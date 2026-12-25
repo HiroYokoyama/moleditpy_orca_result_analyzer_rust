@@ -61,7 +61,8 @@ def _nbo_totals_text(totals):
     """
     if not totals or totals.get("lewis") is None:
         return ""
-    text = f"NBO Lewis structure: {totals['lewis']:.5f} e"
+    spin = f" ({totals['spin']} spin set)" if totals.get("spin") else ""
+    text = f"NBO Lewis structure{spin}: {totals['lewis']:.5f} e"
     if totals.get("lewis_pct") is not None:
         text += f" ({totals['lewis_pct']:.2f}%)"
     parts = [
@@ -82,6 +83,15 @@ def _nbo_totals_text(totals):
     elif parts:
         text += f" · non-Lewis: {' + '.join(parts)}"
     return text
+
+
+def _with_spin(headers, rows, entries):
+    """Prefix a Spin column when the entries are an open-shell job's spin sets."""
+    if not any(e.get("spin") for e in entries):
+        return headers, rows
+    return ["Spin"] + headers, [
+        [e.get("spin", "")] + row for row, e in zip(rows, entries)
+    ]
 
 
 def _nbo_atom_number(hybrid):
@@ -259,11 +269,13 @@ class BondAnalysisDialog(QDialog):
                 ]
                 for o in self._nbo
             ]
-            t = _make_table(
+            headers, rows = _with_spin(
                 ["#", "Type", "Atoms", "Occupancy", "Energy (Eh)", "Hybridization"],
                 rows,
-                weights=[1, 1, 1.2, 1, 1, 2.5],
+                self._nbo,
             )
+            weights = [1, 1, 1.2, 1, 1, 2.5]
+            t = _make_table(headers, rows, weights=[0.8] * (len(headers) - 6) + weights)
             t.itemSelectionChanged.connect(lambda tbl=t: self._on_nbo_selected(tbl))
             t.cellDoubleClicked.connect(lambda r, _c: self._show_nbo_detail(r))
             tabs.addTab(t, f"NBO Orbitals ({len(self._nbo)})")
@@ -281,8 +293,17 @@ class BondAnalysisDialog(QDialog):
             ]
             tabs.addTab(
                 _make_table(
-                    ["Donor NBO", "Acceptor NBO", "E(2) kcal/mol", "ΔE a.u.", "F a.u."],
-                    rows,
+                    *_with_spin(
+                        [
+                            "Donor NBO",
+                            "Acceptor NBO",
+                            "E(2) kcal/mol",
+                            "ΔE a.u.",
+                            "F a.u.",
+                        ],
+                        rows,
+                        pert,
+                    )
                 ),
                 f"NBO E(2) ({len(pert)})",
             )
@@ -364,18 +385,21 @@ class BondAnalysisDialog(QDialog):
             ]
             tabs.addTab(
                 _make_table(
-                    [
-                        "NBO",
-                        "Loc θ",
-                        "Loc φ",
-                        "H1 θ",
-                        "H1 φ",
-                        "H1 dev",
-                        "H2 θ",
-                        "H2 φ",
-                        "H2 dev",
-                    ],
-                    rows,
+                    *_with_spin(
+                        [
+                            "NBO",
+                            "Loc θ",
+                            "Loc φ",
+                            "H1 θ",
+                            "H1 φ",
+                            "H1 dev",
+                            "H2 θ",
+                            "H2 φ",
+                            "H2 dev",
+                        ],
+                        rows,
+                        bending,
+                    )
                 ),
                 f"Bond Bending ({len(bending)})",
             )
@@ -389,7 +413,14 @@ class BondAnalysisDialog(QDialog):
             )
             hint.setStyleSheet("color:#777; font-size:9pt;")
             layout.addWidget(hint)
-            totals_text = _nbo_totals_text(data.get("nbo_totals"))
+            totals_text = "\n".join(
+                text
+                for text in (
+                    _nbo_totals_text(data.get("nbo_totals")),
+                    _nbo_totals_text(data.get("nbo_totals_beta")),
+                )
+                if text
+            )
             if totals_text:
                 summary = QLabel(totals_text)
                 summary.setStyleSheet("color:#444; font-size:9.5pt;")
@@ -532,8 +563,9 @@ class BondAnalysisDialog(QDialog):
         if not (0 <= row < len(self._nbo)):
             return
         o = self._nbo[row]
+        spin = f"  [{o['spin']} spin set]" if o.get("spin") else ""
         lines = [
-            f"NBO #{o['index']}:  {o['type']}  ({o['atoms']})",
+            f"NBO #{o['index']}:  {o['type']}  ({o['atoms']}){spin}",
             f"Occupancy: {o['occupancy']:.5f}    Energy: {o['energy']:.5f} Eh",
         ]
         hybrids = o.get("hybrids", [])

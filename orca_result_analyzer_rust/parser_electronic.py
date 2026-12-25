@@ -3,6 +3,12 @@
 import re
 import logging
 
+#: Cycle banner; the max-cycles warning also ends "... number of optimization cycles".
+_OPT_CYCLE = re.compile(r"OPTIMIZATION CYCLE\s+(\d+)")
+
+#: The line of dashes under a section title.
+_HEADING_RULE = re.compile(r"^\s*-{3,}\s*$")
+
 #: ORCA's basis-function label in an MO coefficient row: "1s", "2pz", "1f+3".
 _AO_LABEL = re.compile(r"^\d+[spdfghik]")
 
@@ -27,6 +33,7 @@ class _ElectronicParsingMixin:
 
     def parse_mo_coeffs(self) -> None:
         """Extract per-orbital coefficients, energy, occupancy and spin into self.data."""
+        self._mo_start = None
         self.data[
             "mo_coeffs"
         ] = {}  # mo_idx -> { 'coeffs': list, 'energy': float, 'occ': float, 'spin': 'alpha'/'beta' }
@@ -77,6 +84,7 @@ class _ElectronicParsingMixin:
             filtered_indices.append((idx, spin))
         filtered_indices.sort()
 
+        self._mo_start = filtered_indices[0][0]
         for start_idx, spin in filtered_indices:
             curr = start_idx + 2
 
@@ -100,11 +108,13 @@ class _ElectronicParsingMixin:
                     curr += 1
                     continue
                 if (
-                    "ORBITALS" in line
+                    line[0].isalpha()
                     and curr + 1 < len(self.lines)
-                    and "--------" in self.lines[curr + 1]
+                    and _HEADING_RULE.match(self.lines[curr + 1])
                 ):
-                    break  # Next block
+                    # Next block. LargePrint puts the density matrix after the
+                    # orbitals, laid out like another set of them.
+                    break
 
                 parts = line.split()
                 if not parts:
@@ -151,6 +161,10 @@ class _ElectronicParsingMixin:
                         # Check if numbers
                         vals1 = next_lines[0].split()
                         vals2 = next_lines[1].split()
+                        if len(vals1) != len(current_mos):
+                            # %10.5f columns touch at or below -1000 Eh, as in
+                            # the core orbitals of heavy atoms.
+                            vals1 = re.findall(r"-?\d+\.\d{5}", next_lines[0])
 
                         if len(vals1) == len(current_mos) and len(vals2) == len(
                             current_mos
@@ -268,6 +282,7 @@ class _ElectronicParsingMixin:
     def parse_orbital_energies(self):
         """Parse orbital energies from ORBITAL ENERGIES section"""
         self.data["orbital_energies"] = []
+        self.data["virtual_orbitals_cut"] = False
         self.data["mos"] = []  # Backward compatibility
 
         # Look for "ORBITAL ENERGIES" section
@@ -275,7 +290,7 @@ class _ElectronicParsingMixin:
         for i, line in enumerate(self.lines):
             uu = line.upper()
             if (
-                "ORBITAL ENERGIES" in uu
+                uu.strip() == "ORBITAL ENERGIES"
                 and i + 1 < len(self.lines)
                 and "---" in self.lines[i + 1]
             ):
@@ -332,6 +347,8 @@ class _ElectronicParsingMixin:
 
             while curr < len(self.lines):
                 line = self.lines[curr].strip()
+                if line.startswith("*Only the first"):
+                    self.data["virtual_orbitals_cut"] = True
                 if (
                     not line
                     or "---" in line
@@ -559,18 +576,9 @@ class _ElectronicParsingMixin:
             line = self.lines[i]
             uu = line.upper()
 
-            if "OPTIMIZATION CYCLE" in uu:
-                try:
-                    parts = line.split()
-                    # Find the index of CYCLE and take the next part
-                    cycle_part = (
-                        parts[parts.index("CYCLE") + 1]
-                        if "CYCLE" in parts
-                        else parts[-2]
-                    )
-                    current_step_label = f"Cycle {cycle_part}"
-                except IndexError:
-                    current_step_label = "Opt Cycle"
+            m_cycle = _OPT_CYCLE.search(uu)
+            if m_cycle:
+                current_step_label = f"Cycle {m_cycle.group(1)}"
             elif "SCAN STEP" in uu:
                 # The banner is "*   RELAXED SURFACE SCAN STEP   1   *"; the
                 # last token is the closing asterisk, not the step number.

@@ -230,6 +230,11 @@ class ChargeDialog(QDialog):
         """Switch the displayed charge type when the combo box selection changes."""
         self.current_type = text
         self.update_table()
+        # What is drawn in the 3D view would otherwise stay the previous method's.
+        if getattr(self, "_charge_scalar_bar", None) is not None:
+            self.apply_colors()
+        elif self.chk_show_labels.isChecked():
+            self.toggle_labels()
 
     def on_scheme_change(self, text):
         """Apply the newly-selected color scheme to the gradient bar and save it."""
@@ -362,20 +367,10 @@ class ChargeDialog(QDialog):
     def reset_colors(self):
         """Reset atom colors to default CPK colors"""
         try:
-            mw = self.parent_dlg.mw
-            v3d = getattr(mw, "view_3d_manager", None)
-            if v3d is not None:
-                data = self.all_charges.get(self.current_type, [])
-                overrides = getattr(v3d, "_plugin_color_overrides", None)
-                if overrides is not None:
-                    # Clear entries directly instead of calling
-                    # update_atom_color_override() per atom -- that helper
-                    # redraws the whole molecule on every single call.
-                    for item in data:
-                        overrides.pop(item["atom_idx"], None)
-                else:
-                    for item in data:
-                        v3d.update_atom_color_override(item["atom_idx"], None)
+            data = self.all_charges.get(self.current_type, [])
+            self.parent_dlg.context.get_3d_controller().set_atom_colors(
+                {item["atom_idx"]: None for item in data}
+            )
 
             # Remove scalar bar if exists
             if getattr(self, "_charge_scalar_bar", None) is not None:
@@ -400,10 +395,6 @@ class ChargeDialog(QDialog):
                         )
                 self._charge_labels = []
                 self.chk_show_labels.setChecked(False)
-
-            # Redraw molecule with default CPK colors
-            if self.parent_dlg.mw.current_mol:
-                self.parent_dlg.context.draw_molecule_3d(self.parent_dlg.mw.current_mol)
 
             # Render
             if hasattr(self.parent_dlg.mw, "plotter"):
@@ -548,26 +539,9 @@ class ChargeDialog(QDialog):
             return f"#{r:02x}{g:02x}{b:02x}"
 
         try:
-            mw = self.parent_dlg.mw
-            v3d = getattr(mw, "view_3d_manager", None)
-            if v3d is not None:
-                overrides = getattr(v3d, "_plugin_color_overrides", None)
-                if overrides is not None:
-                    # Write overrides directly instead of calling
-                    # update_atom_color_override() per atom -- that helper
-                    # triggers a full molecule redraw on every call, which is
-                    # O(n_atoms) redraws for a single "Apply Coloring" click.
-                    for item in data:
-                        overrides[item["atom_idx"]] = get_color(item["charge"])
-                else:
-                    for item in data:
-                        v3d.update_atom_color_override(
-                            item["atom_idx"], get_color(item["charge"])
-                        )
-
-            # Redraw molecule once after all colors are set
-            if self.parent_dlg.mw.current_mol:
-                self.parent_dlg.context.draw_molecule_3d(self.parent_dlg.mw.current_mol)
+            self.parent_dlg.context.get_3d_controller().set_atom_colors(
+                {item["atom_idx"]: get_color(item["charge"]) for item in data}
+            )
 
             # Add charge labels if checkbox is enabled
             if self.chk_show_labels.isChecked():

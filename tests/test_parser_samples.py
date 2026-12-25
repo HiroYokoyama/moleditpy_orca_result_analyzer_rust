@@ -19,7 +19,7 @@ from _parser_loader import load_standalone_parser
 # ---------------------------------------------------------------------------
 
 _HERE = os.path.dirname(__file__)
-_SAMPLES = os.path.join(_HERE, "sample_outputs")
+_SAMPLES = os.path.join(_HERE, "sample_outputs", "basic")
 
 
 def _load_parser():

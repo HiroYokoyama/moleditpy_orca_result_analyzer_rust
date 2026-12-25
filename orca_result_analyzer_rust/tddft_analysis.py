@@ -40,15 +40,94 @@ import logging
 #: made every band a factor of sqrt(2) narrower than the requested FWHM.
 FWHM_TO_SIGMA = 1.6651092223153954
 
+_MULTIPLICITY_NAMES = {
+    1: "Singlet",
+    2: "Doublet",
+    3: "Triplet",
+    4: "Quartet",
+    5: "Quintet",
+    6: "Sextet",
+}
+
+#: Columns the stick CSV adds when a job prints states of several multiplicities.
+STATE_COLUMNS = (
+    ("Initial state", "initial"),
+    ("State", "state"),
+    ("Multiplicity", "mult"),
+    ("Root", "root"),
+)
+
+
+def multiplicity_name(mult):
+    """'Triplet' for 3; a number for multiplicities without a name."""
+    return _MULTIPLICITY_NAMES.get(mult, f"Multiplicity {mult}")
+
+
+def state_choices(shown, every):
+    """(name, states) choices for the States selector, and the index of *shown*.
+
+    One choice per multiplicity printed, then all states. *shown* is what the
+    window shows by default; it is a choice of its own when no other matches.
+    """
+    mults = sorted({s.get("mult") for s in every if s.get("mult") is not None})
+    choices = [
+        (f"{multiplicity_name(m)}s", [s for s in every if s.get("mult") == m])
+        for m in mults
+    ]
+    choices.append(("All states", list(every)))
+    ids = [id(s) for s in shown]
+    for k, (_name, states) in enumerate(choices):
+        if [id(s) for s in states] == ids:
+            return choices, k
+    return [("Shown by default", list(shown))] + choices, 0
+
+
+def state_report_line(item):
+    """'Triplet (3)  root 1' for the report; '' when neither is known."""
+    parts = []
+    if item.get("soc"):
+        parts.append(f"spin-orbit state, from state {item.get('initial', 0)}")
+    if item.get("mult") is not None:
+        parts.append(f"{multiplicity_name(item['mult'])} ({item['mult']})")
+    if item.get("root") is not None:
+        parts.append(f"root {item['root']}")
+    return "  ".join(parts)
+
+
+def state_title(item):
+    """'Excited State 2 (Singlet)', with the root's number for CASSCF and NEVPT2."""
+    if item.get("soc"):
+        return f"SOC State {item.get('initial', 0)} → {item.get('state', '?')}"
+    title = f"Excited State {item.get('state', '?')}"
+    if item.get("mult") is None:
+        return title
+    root = "" if item.get("root") is None else f", root {item['root']}"
+    return f"{title} ({multiplicity_name(item['mult'])}{root})"
+
+
+#: Narrowest band width that can be entered in eV (0.8 cm-1).
+MIN_FWHM_EV = 0.0001
+
 
 class TDDFTDialog(QDialog):
     """Dialog plotting TD-DFT/TDA absorption or CD spectra with transition details."""
 
-    def __init__(self, parent, excitations):
+    def __init__(self, parent, excitations, all_states=None, soc_states=None):
         super().__init__(parent)
         self.setWindowTitle("TDDFT Spectrum")
         self.resize(1100, 720)
-        self.excitations = excitations
+        self.excitations = excitations or list(soc_states or [])
+        self.all_states = list(excitations if all_states is None else all_states)
+        self._state_choices, self._default_choice = state_choices(
+            excitations, self.all_states
+        )
+        # The selector only exists when the job printed several multiplicities
+        # or a spin-orbit corrected spectrum.
+        self.has_state_selector = len(self._state_choices) > 2 or bool(soc_states)
+        if soc_states:
+            if not excitations:
+                self._state_choices, self._default_choice = [], 0
+            self._state_choices.append(("SOC-corrected", list(soc_states)))
         self.settings_file = os.path.join(os.path.dirname(__file__), "settings.json")
         self.prev_sigma_unit_idx = 0  # 0: cm-1, 1: eV
         self._current_item = None  # Currently selected excitation
@@ -108,6 +187,22 @@ class TDDFTDialog(QDialog):
         self.combo_gauge.setEnabled(True)
         self.combo_gauge.setFixedWidth(130)
         row1_layout.addWidget(self.combo_gauge)
+
+        self.combo_states = None
+        if self.has_state_selector:
+            self.combo_states = QComboBox()
+            for name, states in self._state_choices:
+                self.combo_states.addItem(f"{name} ({len(states)})")
+            self.combo_states.setCurrentIndex(self._default_choice)
+            self.combo_states.setToolTip(
+                "Which excited states to show. States without a strength get"
+                " markers, not bands."
+            )
+            self.combo_states.currentIndexChanged.connect(self.on_states_changed)
+            row1_layout.addWidget(QLabel(" | States:"))
+            row1_layout.addWidget(self.combo_states)
+            if self.spectrum:
+                self.spectrum.stick_extra_columns = list(STATE_COLUMNS)
         row1_layout.addStretch()
         settings_vbox.addLayout(row1_layout)
 
@@ -284,6 +379,12 @@ class TDDFTDialog(QDialog):
         )
         vbox.addWidget(hdr)
 
+        # ── Every shown state, so dark and spin-forbidden ones can be picked ──
+        self.combo_state = QComboBox()
+        self.combo_state.currentIndexChanged.connect(self.on_state_picked)
+        vbox.addWidget(self.combo_state)
+        self._fill_state_combo()
+
         # ── Placeholder when nothing selected ──
         self._info_placeholder = QLabel(
             "Click on a stick or spectrum\npeak to see details here."
@@ -376,7 +477,6 @@ class TDDFTDialog(QDialog):
             self._clear_info_panel()
             return
 
-        state = item.get("state", "?")
         energy_ev = item.get("energy_ev", 0.0) or 0.0
         energy_nm = item.get("energy_nm", 0.0) or 0.0
         energy_cm = item.get("energy_cm", 0.0) or 0.0
@@ -392,7 +492,7 @@ class TDDFTDialog(QDialog):
 
         # ── State header ──
         self._info_placeholder.hide()
-        self._lbl_state.setText(f"Excited State {state}")
+        self._lbl_state.setText(state_title(item))
         self._lbl_state.show()
         self._sep1.show()
 
@@ -427,6 +527,11 @@ class TDDFTDialog(QDialog):
         self._energy_layout.addWidget(_row("Wavelength:", f"{energy_nm:.2f} nm", True))
         if energy_cm > 0:
             self._energy_layout.addWidget(_row("Wavenumber:", f"{energy_cm:.1f} cm⁻¹"))
+        mult = item.get("mult")
+        if mult is not None:
+            self._energy_layout.addWidget(
+                _row("Multiplicity:", f"{mult} ({multiplicity_name(mult)})")
+            )
 
         # Oscillator / Rotatory strengths
         osc_len = item.get("osc_len", item.get("osc", None))
@@ -504,6 +609,68 @@ class TDDFTDialog(QDialog):
             self._contrib_label.setText("")
             self._scroll.hide()
 
+    def _fill_state_combo(self):
+        """List the shown states in the state picker, nothing picked."""
+        self.combo_state.blockSignals(True)
+        self.combo_state.clear()
+        self.combo_state.addItem("Pick a state…")
+        # Item data is the position in self.excitations: Qt would copy a dict.
+        for position, item in enumerate(self.excitations):
+            if str(item.get("state", "?")) == "0":
+                continue
+            title = state_title(item).replace("Excited State ", "State ", 1)
+            energy_ev = item.get("energy_ev") or 0.0
+            energy_nm = item.get("energy_nm") or 0.0
+            self.combo_state.addItem(
+                f"{title}  {energy_ev:.4f} eV  {energy_nm:.2f} nm", position
+            )
+        self.combo_state.setCurrentIndex(0)
+        self.combo_state.blockSignals(False)
+
+    def _sync_state_combo(self, item):
+        """Point the state picker at *item* without re-triggering the selection."""
+        index = 0
+        # The spectrum hands back copies of the states, so match by number; ORCA 5
+        # numbers the triplets from 1 again, and a spin-orbit state is reached from
+        # every component of the ground state.
+        keys = ("state", "mult", "initial")
+        state = None if item is None else [item.get(k) for k in keys]
+        for k in range(1, self.combo_state.count()):
+            position = self.combo_state.itemData(k)
+            other = self.excitations[position]
+            if state == [other.get(key) for key in keys]:
+                index = k
+                break
+        self.combo_state.blockSignals(True)
+        self.combo_state.setCurrentIndex(index)
+        self.combo_state.blockSignals(False)
+
+    def on_state_picked(self, _index=None):
+        """Show the state chosen in the picker, as a click on its stick would."""
+        position = self.combo_state.currentData()
+        item = None if position is None else self.excitations[position]
+        self._current_item = item
+        if self.spectrum:
+            self.spectrum.set_selected_item(item)
+        self._populate_info_panel(item)
+
+    def on_states_changed(self, _index=None):
+        """Show the states of the chosen multiplicity, or all of them."""
+        if self.combo_states is None:
+            return
+        k = self.combo_states.currentIndex()
+        if not 0 <= k < len(self._state_choices):
+            return
+        self.excitations = self._state_choices[k][1]
+        self._current_item = None
+        if self.spectrum:
+            self.spectrum.selected_item = None
+            # Beyond the default, the zero-strength states are the point.
+            self.spectrum.keep_zero_sticks = k != self._default_choice
+        self._fill_state_combo()
+        self._clear_info_panel()
+        self.switch_spectrum_type()
+
     # ── Existing methods (unchanged logic, dialog removed) ──────────────────
 
     def reject(self):
@@ -526,6 +693,8 @@ class TDDFTDialog(QDialog):
                 self.spin_sigma.blockSignals(True)
                 self.combo_sigma_unit.blockSignals(True)
 
+                if settings.get("sigma_unit_idx") == 1:
+                    self.spin_sigma.setMinimum(MIN_FWHM_EV)
                 if "sigma" in settings:
                     self.spin_sigma.setValue(float(settings["sigma"]))
 
@@ -579,6 +748,8 @@ class TDDFTDialog(QDialog):
             new_val = val
 
         self.spin_sigma.blockSignals(True)
+        # The other unit's minimum, 0.1, is 807 cm-1 when it is in eV.
+        self.spin_sigma.setMinimum(MIN_FWHM_EV if curr_idx == 1 else 0.1)
         self.spin_sigma.setValue(new_val)
         self.spin_sigma.setSingleStep(0.1 if curr_idx == 1 else 10.0)
         self.spin_sigma.blockSignals(False)
@@ -724,6 +895,11 @@ class TDDFTDialog(QDialog):
                 f.write("  f (Osc)     : Oscillator Strength (Dimensionless)\n")
                 f.write("  R (Rot)     : Rotatory Strength   (10^-40 esu^2 cm^2)\n")
                 f.write("  Gauge       : L = Length (Dipole), V = Velocity\n")
+                if any(i.get("root") is not None for i in self.excitations):
+                    f.write(
+                        "  Root        : ORCA's number of the state within its"
+                        " multiplicity\n"
+                    )
                 f.write("-" * 80 + "\n\n")
 
                 for item in self.excitations:
@@ -752,6 +928,9 @@ class TDDFTDialog(QDialog):
                     f.write(
                         f"STATE {state:>3}  --------------------------------------------------------\n"
                     )
+                    state_line = state_report_line(item)
+                    if state_line:
+                        f.write(f"  State  : {state_line}\n")
                     f.write(
                         f"  Energy : {energy_ev:>8.4f} eV  |  {energy_nm:>8.2f} nm  |  {energy_cm:>8.1f} cm^-1\n"
                     )
@@ -801,6 +980,7 @@ class TDDFTDialog(QDialog):
         self.combo_sigma_unit.blockSignals(False)
         self.chk_sticks.blockSignals(False)
         self.chk_physical.blockSignals(False)
+        self.spectrum.show_sticks = True  # its signal was blocked
 
         self.switch_spectrum_type()
 
@@ -850,7 +1030,14 @@ class TDDFTDialog(QDialog):
                 y_unit_main = "Intensity (Arb.)"
                 y_unit_sticks = "R (10⁻⁴⁰ cgs)"
 
+        # f = 1000 ln(10) m c^2 / (pi N e^2) * integral of epsilon d(nu), nu in cm-1,
+        # = 4.319e-9 * integral, so the area of a band is f / 4.319e-9 = 2.315e8 f.
+        # The curve is area / (sqrt(pi) sigma) * exp(-((nu - nu0) / sigma)^2) with
+        # sigma = FWHM / (2 sqrt(ln 2)).
         ABS_FACTOR = 2.315e8
+        # R = 3000 ln(10) h c / (32 pi^3 N) * integral of (delta epsilon / nu) d(nu)
+        # = 22.97e-40 cgs * integral; with nu = nu0 over the band, its area is
+        # R nu0 / 22.97 = 0.04355 R nu0, for R in 1e-40 cgs.
         CD_FACTOR = 0.04355
 
         processed_data = []
@@ -883,6 +1070,10 @@ class TDDFTDialog(QDialog):
         self.spectrum.data_list = processed_data
         self.spectrum.y_key = "processed_y"
         self.spectrum.y_key_sticks = target_key
+        known = any(i.get(target_key) is not None for i in self.excitations)
+        self.spectrum.empty_note = (
+            "" if known else "The output has no table of these strengths"
+        )
 
         self.spectrum.y_unit = y_unit_main
         self.spectrum.y_unit_sticks = y_unit_sticks
@@ -901,4 +1092,5 @@ class TDDFTDialog(QDialog):
     def on_spectrum_click(self, item):
         """Handle click on spectrum peak — show details in the right panel."""
         self._current_item = item
+        self._sync_state_combo(item)
         self._populate_info_panel(item)

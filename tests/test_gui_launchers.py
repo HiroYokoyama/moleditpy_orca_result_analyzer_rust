@@ -126,6 +126,29 @@ class TestLaunchers(_LauncherCase):
             self.dlg.show_mo_analyzer()
         sub.assert_called_once()
 
+    def test_orbitals_of_an_earlier_geometry_are_announced(self):
+        for outdated in (True, False):
+            with self.subTest(outdated=outdated):
+                self.parser.data = {
+                    "mo_coeffs": {"0": {"energy": -1.0}},
+                    "mo_geometry_outdated": outdated,
+                }
+                self.dlg.mo_dlg = None
+                with patch.object(G, "MODialog") as sub:
+                    with patch.object(G.QMessageBox, "warning") as warn:
+                        self.dlg.show_mo_analyzer()
+                sub.assert_called_once()
+                self.assertEqual(warn.call_count, int(outdated))
+
+    def test_dos_window_is_told_about_missing_virtual_orbitals(self):
+        self.parser.data = {
+            "orbital_energies": [{"energy_ev": -1.0}],
+            "virtual_orbitals_cut": True,
+        }
+        with patch.object(G, "DosDialog") as sub:
+            self.dlg.show_dos()
+        self.assertIs(sub.call_args.args[3], True)
+
     def test_opening_a_window_redraws_the_structure(self):
         self.parser.data = {"thermal": {"gibbs": -76.4}}
         self.dlg.thermal_dlg = None

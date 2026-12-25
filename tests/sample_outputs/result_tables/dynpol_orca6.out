@@ -1,0 +1,993 @@
+                         Program Version 6.1.1  -  RELEASE   -
+
+  * Starting time: REMOVED
+  * Host name:     REMOVED
+  * Process ID:    REMOVED
+  * Working dir.:  REMOVED
+================================================================================
+                                       INPUT FILE
+================================================================================
+NAME = dyn.inp
+|  1> ! HF def2-SVP
+|  2> %elprop
+|  3>  Dipole true
+|  4>  Quadrupole true
+|  5>  Polar true
+|  6>  freq_r 0.0428, 0.0773
+|  7> end
+|  8> * xyz 0 1
+|  9> O 0.0 0.0 0.1173
+| 10> H 0.0 0.7572 -0.4692
+| 11> H 0.0 -0.7572 -0.4692
+| 12> *
+| 13>
+| 14>                          ****END OF INPUT****
+================================================================================
+
+                       ****************************
+                       * Single Point Calculation *
+                       ****************************
+
+---------------------------------
+CARTESIAN COORDINATES (ANGSTROEM)
+---------------------------------
+  O      0.000000    0.000000    0.117300
+  H      0.000000    0.757200   -0.469200
+  H      0.000000   -0.757200   -0.469200
+
+----------------------------
+CARTESIAN COORDINATES (A.U.)
+----------------------------
+  NO LB      ZA    FRAG     MASS         X           Y           Z
+   0 O     8.0000    0    15.999    0.000000    0.000000    0.221665
+   1 H     1.0000    0     1.008    0.000000    1.430901   -0.886660
+   2 H     1.0000    0     1.008    0.000000   -1.430901   -0.886660
+
+--------------------------------
+INTERNAL COORDINATES (ANGSTROEM)
+--------------------------------
+ O      0   0   0     0.000000000000     0.00000000     0.00000000
+ H      1   0   0     0.957775594803     0.00000000     0.00000000
+ H      1   2   0     0.957775594803   104.47983882     0.00000000
+
+---------------------------
+INTERNAL COORDINATES (A.U.)
+---------------------------
+ O      0   0   0     0.000000000000     0.00000000     0.00000000
+ H      1   0   0     1.809933571931     0.00000000     0.00000000
+ H      1   2   0     1.809933571931   104.47983882     0.00000000
+
+---------------------
+BASIS SET INFORMATION
+---------------------
+There are 2 groups of distinct atoms
+
+ Group   1 Type O   : 7s4p1d contracted to 3s2p1d pattern {511/31/1}
+ Group   2 Type H   : 4s1p contracted to 2s1p pattern {31/1}
+
+Atom   0O    basis set group =>   1
+Atom   1H    basis set group =>   2
+Atom   2H    basis set group =>   2
+------------------------------------------------------------------------------
+                             ORCA STARTUP CALCULATIONS
+------------------------------------------------------------------------------
+------------------------------------------------------------------------------
+                   ___
+                  /   \      - P O W E R E D   B Y -
+                 /     \
+                 |  |  |   _    _      __       _____    __    __
+                 |  |  |  | |  | |    /  \     |  _  \  |  |  /  |
+                  \  \/   | |  | |   /    \    | | | |  |  | /  /
+                 / \  \   | |__| |  /  /\  \   | |_| |  |  |/  /
+                |  |  |   |  __  | /  /__\  \  |    /   |      \
+                |  |  |   | |  | | |   __   |  |    \   |  |\   \
+                \     /   | |  | | |  |  |  |  | |\  \  |  | \   \
+                 \___/    |_|  |_| |__|  |__|  |_| \__\ |__|  \__/
+
+                      - O R C A' S   B I G   F R I E N D -
+                                      &
+                       - I N T E G R A L  F E E D E R -
+
+ v1 FN, 2020, v2 2021, v3 2022-2024
+------------------------------------------------------------------------------
+
+----------------------
+SHARK INTEGRAL PACKAGE
+----------------------
+
+Number of atoms                             ...      3
+Number of basis functions                   ...     24
+Number of shells                            ...     12
+Maximum angular momentum                    ...      2
+Integral batch strategy                     ... SHARK/LIBINT Hybrid
+RI-J (if used) integral strategy            ... SPLIT-RIJ (Revised 2003 algorithm where possible)
+Printlevel                                  ...      1
+Contraction scheme used                     ... SEGMENTED contraction
+Prescreening option                         ... SCHWARTZ
+   Thresh                                   ... 1.000e-10
+   Tcut                                     ... 1.000e-11
+   Tpresel                                  ... 1.000e-11
+Coulomb Range Separation                    ... NOT USED
+Exchange Range Separation                   ... NOT USED
+Multipole approximations                    ... NOT USED
+Finite Nucleus Model                        ... NOT USED
+CABS basis                                  ... NOT available
+Auxiliary Coulomb fitting basis             ... NOT available
+Auxiliary J/K fitting basis                 ... NOT available
+Auxiliary Correlation fitting basis         ... NOT available
+Auxiliary 'external' fitting basis          ... NOT available
+
+   => SHARK Basis and OBASIS are compatible. Storing Pre-screening
+Shell pair information
+Shell pair cut-off parameter TPreSel        ...   1.0e-11
+Total number of shell pairs                 ...        78
+Shell pairs after pre-screening             ...        78
+Total number of primitive shell pairs       ...       272
+Primitive shell pairs kept                  ...       265
+          la=0 lb=0:     28 shell pairs
+          la=1 lb=0:     28 shell pairs
+          la=1 lb=1:     10 shell pairs
+          la=2 lb=0:      7 shell pairs
+          la=2 lb=1:      4 shell pairs
+          la=2 lb=2:      1 shell pairs
+
+Checking whether 4 symmetric matrices of dimension 24 fit in memory
+:Max Core in MB      =   4096.00
+ MB in use           =      1.25
+ MB left             =   4094.75
+ MB needed           =      0.01
+ Data fit in memory  = YES
+
+Diagonalization of the overlap matrix:
+Smallest eigenvalue                        ... 3.757e-02
+Threshold for overlap eigenvalues          ... 1.000e-07
+Number of eigenvalues below threshold      ... 0
+
+-------------------
+DFT GRID GENERATION
+-------------------
+
+General Integration Accuracy     IntAcc      ... 4.388
+Radial Grid Type                 RadialGrid  ... OptM3 with GC (2021)
+Angular Grid (max. ang.)         AngularGrid ... 4 (Lebedev-302)
+Angular grid pruning method      GridPruning ... 4 (adaptive)
+Weight generation scheme         WeightScheme... mBecke (2022)
+Basis function cutoff            BFCut       ... 1.0000e-10
+Integration weight cutoff        WCut        ... 1.0000e-14
+Partially contracted basis set               ... off
+Rotationally invariant grid construction     ... off
+Angular grids for H and He will be reduced by one unit
+
+Total number of grid points                  ...    12756
+Total number of batches                      ...      201
+Average number of points per batch           ...       63
+Average number of grid points per atom       ...     4252
+
+SHARK setup successfully completed in   0.0 seconds
+
+Maximum memory used throughout the entire STARTUP-calculation: 6.8 MB
+-------------------------------------------------------------------------------
+                                 ORCA GUESS
+                   Start orbitals & Density for SCF / CASSCF
+-------------------------------------------------------------------------------
+
+------------
+SCF SETTINGS
+------------
+Hamiltonian:
+ Ab initio Hamiltonian  Method          .... Hartree-Fock(GTOs)
+
+General Settings:
+ Integral files         IntName         .... dyn
+ Hartree-Fock type      HFTyp           .... RHF
+ Total Charge           Charge          ....    0
+ Multiplicity           Mult            ....    1
+ Number of Electrons    NEL             ....   10
+ Basis Dimension        Dim             ....   24
+ Nuclear Repulsion      ENuc            ....      9.1895337174 Eh
+
+Convergence Acceleration:
+ AO-DIIS                CNVDIIS         .... on
+   Start iteration      DIISMaxIt       ....    12
+   Startup error        DIISStart       ....  0.200000
+   # of expansion vecs  DIISMaxEq       ....     5
+   Bias factor          DIISBfac        ....   1.050
+   Max. coefficient     DIISMaxC        ....  10.000
+ MO-DIIS                CNVKDIIS        .... off
+ Trust-Rad. Augm. Hess. CNVTRAH         .... auto
+   Auto Start mean grad. ratio tolernc. ....  1.125000
+   Auto Start start iteration           ....    50
+   Auto Start num. interpolation iter.  ....    10
+   Max. Number of Micro iterations      ....    24
+   Max. Number of Macro iterations      .... Maxiter - #DIIS iter
+   Number of Davidson start vectors     ....     2
+   Converg. threshold    (grad. norm)   ....   5.000e-05
+   Grad. Scal. Fac. for Micro threshold ....   0.100
+   Minimum threshold for Micro iter.    ....   1.000e-02
+   NR start threshold (gradient norm)   ....   1.000e-04
+   Initial trust radius                 ....   0.400
+   Minimum AH scaling param. (alpha)    ....   1.000
+   Maximum AH scaling param. (alpha)    .... 1000.000
+   Quad. conv. algorithm                .... NR
+   White noise on init. David. guess    .... on
+   Maximum white noise                  ....   0.010
+   Pseudo random numbers                .... off
+   Inactive MOs                         .... canonical
+   Orbital update algorithm             .... Taylor
+   Preconditioner                       .... Diag
+   Full preconditioner red. dimension   ....   250
+ SOSCF                 CNVSOSCF           .... on
+   Start iteration     SOSCFMaxIt         ....   150
+   Startup grad/error  SOSCFStart         ....  0.003300
+   Hessian update      SOSCFHessUp        .... L-BFGS
+   Autom. constraints  SOSCFAutoConstrain .... off
+ Level Shifting         CNVShift        .... on
+   Level shift para.    LevelShift      ....    0.2500
+   Turn off err/grad.   ShiftErr        ....    0.0010
+ Zerner damping         CNVZerner       .... off
+ Static damping         CNVDamp         .... on
+   Fraction old density DampFac         ....    0.7000
+   Max. Damping (<1)    DampMax         ....    0.9800
+   Min. Damping (>=0)   DampMin         ....    0.0000
+   Turn off err/grad.   DampErr         ....    0.1000
+
+SCF Procedure:
+ Maximum # iterations   MaxIter         ....   125
+ SCF integral mode      SCFMode         .... Direct
+   Integral package                     .... SHARK and LIBINT hybrid scheme
+ Reset frequency        DirectResetFreq ....    20
+ Integral Threshold     Thresh          ....  1.000e-10 Eh
+ Primitive CutOff       TCut            ....  1.000e-11 Eh
+
+Convergence Tolerance:
+ Convergence Check Mode ConvCheckMode   .... Total+1el-Energy
+ Convergence forced     ConvForced      .... 0
+ Energy Change          TolE            ....  1.000e-06 Eh
+ 1-El. energy change                    ....  1.000e-03 Eh
+ Orbital Gradient       TolG            ....  5.000e-05
+ Orbital Rotation angle TolX            ....  5.000e-05
+ DIIS Error             TolErr          ....  1.000e-06
+
+------------------------------
+INITIAL GUESS: MODEL POTENTIAL
+------------------------------
+Loading Hartree-Fock densities                     ... done
+Calculating cut-offs                               ... done
+Initializing the effective Hamiltonian             ... done
+Setting up the integral package (SHARK)            ... done
+Mapping shells                                     ... done
+Now organizing SCF variables                       ... done
+                      ------------------
+                      ------------------
+             **** ENERGY FILE WAS UPDATED (dyn.en.tmp) ****
+Maximum memory used throughout the entire GUESS-calculation: 3.5 MB
+
+-------------------------------------------------------------------------------------------
+                                      ORCA LEAN-SCF
+                              memory conserving SCF solver
+-------------------------------------------------------------------------------------------
+
+----------------------------------------D-I-I-S--------------------------------------------
+Iteration    Energy (Eh)           Delta-E    RMSDP     MaxDP     DIISErr   Damp  Time(sec)
+-------------------------------------------------------------------------------------------
+               ***  Starting incremental Fock matrix formation  ***
+    1    -75.8681973345925513     0.00e+00  9.04e-03  6.51e-02  3.14e-01  0.700   0.0
+    2    -75.9045914516190123    -3.64e-02  6.10e-03  4.50e-02  1.91e-01  0.700   0.0
+                               ***Turning on AO-DIIS***
+    3    -75.9240297631345271    -1.94e-02  2.35e-03  2.09e-02  1.07e-01  0.700   0.0
+    4    -75.9357471403845352    -1.17e-02  1.45e-03  1.37e-02  7.30e-02  0.700   0.0
+    5    -75.9435093474256746    -7.76e-03  3.43e-03  3.31e-02  5.24e-02  0.000   0.0
+    6    -75.9609525650166830    -1.74e-02  3.41e-04  2.42e-03  4.01e-03  0.000   0.0
+                              *** Initializing SOSCF ***
+---------------------------------------S-O-S-C-F--------------------------------------
+Iteration    Energy (Eh)           Delta-E    RMSDP     MaxDP     MaxGrad    Time(sec)
+--------------------------------------------------------------------------------------
+    7    -75.9609780147807356    -2.54e-05  1.94e-04  1.13e-03  1.35e-03     0.0
+               *** Restarting incremental Fock matrix formation ***
+    8    -75.9609833142421280    -5.30e-06  7.72e-05  5.19e-04  3.29e-04     0.0
+    9    -75.9609838665959245    -5.52e-07  5.46e-05  3.56e-04  1.51e-04     0.0
+                 **** Energy Check signals convergence ****
+
+               *****************************************************
+               *                     SUCCESS                       *
+               *           SCF CONVERGED AFTER   9 CYCLES          *
+               *****************************************************
+
+             **** ENERGY FILE WAS UPDATED (dyn.en.tmp) ****
+
+----------------
+TOTAL SCF ENERGY
+----------------
+
+Total Energy       :        -75.96098397858330 Eh           -2067.00346 eV
+
+Components:
+Nuclear Repulsion  :          9.18953371743676 Eh             250.05993 eV
+Electronic Energy  :        -85.15051769602006 Eh           -2317.06338 eV
+One Electron Energy:       -123.03340918496004 Eh           -3347.90927 eV
+Two Electron Energy:         37.88289148893998 Eh            1030.84588 eV
+
+Virial components:
+Potential Energy   :       -151.73230361277570 Eh           -4128.84589 eV
+Kinetic Energy     :         75.77131963419238 Eh            2061.84243 eV
+Virial Ratio       :          2.00250311523287
+
+---------------
+SCF CONVERGENCE
+---------------
+
+  Last Energy change         ...    5.5235e-07  Tolerance :   1.0000e-06
+  Last MAX-Density change    ...    3.5599e-04  Tolerance :   1.0000e-05
+  Last RMS-Density change    ...    5.4580e-05  Tolerance :   1.0000e-06
+  Last DIIS Error            ...    1.3528e-03  Tolerance :   1.0000e-06
+  Last Orbital Gradient      ...    1.5088e-04  Tolerance :   5.0000e-05
+  Last Orbital Rotation      ...    3.0243e-04  Tolerance :   5.0000e-05
+
+----------------
+ORBITAL ENERGIES
+----------------
+
+  NO   OCC          E(Eh)            E(eV)
+   0   2.0000     -20.545726      -559.0776
+   1   2.0000      -1.318645       -35.8822
+   2   2.0000      -0.703269       -19.1369
+   3   2.0000      -0.568139       -15.4598
+   4   2.0000      -0.498034       -13.5522
+   5   0.0000       0.176151         4.7933
+   6   0.0000       0.255286         6.9467
+   7   0.0000       0.794374        21.6160
+   8   0.0000       0.868819        23.6418
+   9   0.0000       1.184750        32.2387
+  10   0.0000       1.201947        32.7066
+  11   0.0000       1.269316        34.5398
+  12   0.0000       1.340307        36.4716
+  13   0.0000       1.597464        43.4692
+  14   0.0000       1.663585        45.2685
+  15   0.0000       1.808486        49.2114
+*Only the first 10 virtual orbitals were printed.
+
+                    ********************************
+                    * MULLIKEN POPULATION ANALYSIS *
+                    ********************************
+
+-----------------------
+MULLIKEN ATOMIC CHARGES
+-----------------------
+   0 O :   -0.347477
+   1 H :    0.173738
+   2 H :    0.173738
+Sum of atomic charges:   -0.0000000
+
+--------------------------------
+MULLIKEN REDUCED ORBITAL CHARGES
+--------------------------------
+  0 O s       :     3.683222  s :     3.683222
+      pz      :     1.527949  p :     4.652318
+      px      :     1.960565
+      py      :     1.163804
+      dz2     :     0.001369  d :     0.011937
+      dxz     :     0.001087
+      dyz     :     0.008628
+      dx2y2   :     0.000853
+      dxy     :     0.000000
+
+  1 H s       :     0.751200  s :     0.751200
+      pz      :     0.022907  p :     0.075062
+      px      :     0.019174
+      py      :     0.032981
+
+  2 H s       :     0.751200  s :     0.751200
+      pz      :     0.022907  p :     0.075062
+      px      :     0.019174
+      py      :     0.032981
+
+                     *******************************
+                     * LOEWDIN POPULATION ANALYSIS *
+                     *******************************
+
+----------------------
+LOEWDIN ATOMIC CHARGES
+----------------------
+   0 O :   -0.156060
+   1 H :    0.078030
+   2 H :    0.078030
+
+-------------------------------
+LOEWDIN REDUCED ORBITAL CHARGES
+-------------------------------
+  0 O s       :     3.421937  s :     3.421937
+      pz      :     1.587772  p :     4.712565
+      px      :     1.889495
+      py      :     1.235299
+      dz2     :     0.000750  d :     0.021558
+      dxz     :     0.000278
+      dyz     :     0.016905
+      dx2y2   :     0.003626
+      dxy     :     0.000000
+
+  1 H s       :     0.738727  s :     0.738727
+      pz      :     0.062738  p :     0.183243
+      px      :     0.055114
+      py      :     0.065392
+
+  2 H s       :     0.738727  s :     0.738727
+      pz      :     0.062738  p :     0.183243
+      px      :     0.055114
+      py      :     0.065392
+
+                      *****************************
+                      * MAYER POPULATION ANALYSIS *
+                      *****************************
+
+  NA   - Mulliken gross atomic population
+  ZA   - Total nuclear charge
+  QA   - Mulliken gross atomic charge
+  VA   - Mayer's total valence
+  BVA  - Mayer's bonded valence
+  FA   - Mayer's free valence
+
+  ATOM       NA         ZA         QA         VA         BVA        FA
+  0 O      8.3475     8.0000    -0.3475     1.9944     1.9944     0.0000
+  1 H      0.8263     1.0000     0.1737     1.0038     1.0038    -0.0000
+  2 H      0.8263     1.0000     0.1737     1.0038     1.0038    -0.0000
+
+  Mayer bond orders larger than 0.100000
+B(  0-O ,  1-H ) :   0.9972 B(  0-O ,  2-H ) :   0.9972
+
+-------
+TIMINGS
+-------
+
+Maximum memory used throughout the entire LEANSCF-calculation: 6.1 MB
+
+------------------------------------------------------------------------------
+                         ORCA PROPERTY INTEGRAL CALCULATIONS
+------------------------------------------------------------------------------
+
+GBWName                                   ... dyn.gbw
+Number of atoms                           ...      3
+Number of basis functions                 ...     24
+Max core memory                           ...   4096 MB
+
+Dipole integrals                          ... YES
+Quadrupole integrals                      ... YES
+Linear momentum integrals                 ...  NO
+Angular momentum integrals                ...  NO
+Higher moments length integrals           ...  NO
+Higher moments velocity integrals         ...  NO
+Kinetic energy integrals                  ...  NO
+GIAO right hand sides                     ...  NO
+GIAO dipole derivative integrals          ...  NO
+SOC integrals                             ...  NO
+EPR diamagnetic integrals (GIAO)          ...  NO
+EPR gauge integrals                       ...  NO
+Field gradient integrals                  ...  NO (   0 nuclei)
+Spin-dipole/Fermi contact integrals       ...  NO (   0 nuclei)
+Contact density integrals                 ...  NO (   0 nuclei)
+Nucleus-orbit integrals                   ...  NO (   0 nuclei)
+Geometric perturbations                   ...  NO (   3 nuclei)
+
+Choice of electric origin   ... Center of mass
+Position of electric origin ... (  0.0000,  0.0000,  0.0976)
+Choice of magnetic origin   ... GIAO
+Position of magnetic origin ... (  0.0000,  0.0000,  0.0000)
+
+Maximum memory used throughout the entire PROPINT-calculation: 3.6 MB
+
+-------------------------   --------------------
+FINAL SINGLE POINT ENERGY       -75.960983978583
+-------------------------   --------------------
+
+------------------------------------------------------------------------------
+                            ORCA SCF RESPONSE CALCULATION
+------------------------------------------------------------------------------
+
+GBWName                                 ... dyn.gbw
+Number of atoms                         ...      3
+Number of basis functions               ...     24
+Max core memory                         ...   4096 MB
+
+Electric field perturbation             ... YES
+Quadrupolar field perturbation          ...  NO
+Magnetic field perturbation (no GIAO)   ...  NO
+Magnetic field perturbation (with GIAO) ...  NO
+Linear momentum (velocity) perturbation ...  NO
+Spin-orbit coupling perturbation        ...  NO
+Choice of electric origin               ... Center of mass
+Position of electric origin             ...     0.000000     0.000000     0.097636
+Choice of magnetic origin               ... GIAO
+Position of magnetic origin             ...     0.000000     0.000000     0.000000
+Nuclear geometric perturbations         ...  NO (   9 perturbations)
+Nucleus-orbit perturbations             ...  NO (   0 perturbations)
+Spin-dipole/Fermi contact perturbations ...  NO (   0 perturbations)
+
+Total number of real perturbations      ...      6
+Total number of imaginary perturbations ...      0
+Total number of triplet perturbations   ...      0
+Total number of SOC perturbations       ...      0
+
+                                *****************************
+                                *    REAL PERTURBATIONS     *
+                                *   with REAL FREQUENCIES:  *
+                                * ------------------------  *
+                                *   0.043                   *
+                                *   0.077                   *
+                                *****************************
+
+-------------------
+SHARK CP-SCF DRIVER
+-------------------
+
+Dimension of the orbital basis          ...     24
+Dimension of the RPA lin. eq.-problem   ...     95
+Number of operators                     ...      1
+Max. number of iterations               ...    128
+Max. dimension of reduced space         ...    200
+Convergence Tolerance                   ... 1.0e-03
+Number of perturbations                 ...      6
+Perturbation type                       ... REAL
+Frequency type                          ... REAL
+
+--------------------------
+LINEAR RPA EQUATION SOLVER
+--------------------------
+
+Iteration   0: ||Err||_av=6.084e-01  ||Err||_max=9.264e-01 (#   6)    0/  6 done
+Iteration   1: ||Err||_av=1.196e-01  ||Err||_max=2.082e-01 (#   6)    0/  6 done
+Iteration   2: ||Err||_av=5.150e-02  ||Err||_max=1.025e-01 (#   5)    0/  6 done
+Iteration   3: ||Err||_av=4.777e-02  ||Err||_max=1.022e-01 (#   5)    0/  6 done
+Iteration   4: ||Err||_av=4.767e-02  ||Err||_max=1.022e-01 (#   5)    0/  6 done
+Iteration   5: ||Err||_av=4.769e-02  ||Err||_max=1.022e-01 (#   5)    0/  6 done
+Iteration   6: ||Err||_av=4.770e-02  ||Err||_max=1.022e-01 (#   5)    0/  6 done
+Iteration   7: ||Err||_av=4.770e-02  ||Err||_max=1.022e-01 (#   5)    0/  6 done
+Iteration   8: ||Err||_av=4.770e-02  ||Err||_max=1.022e-01 (#   5)    0/  6 done
+Iteration   9: ||Err||_av=4.771e-02  ||Err||_max=1.022e-01 (#   5)    0/  6 done
+Iteration  10: ||Err||_av=4.770e-02  ||Err||_max=1.022e-01 (#   5)    0/  6 done
+Iteration  11: ||Err||_av=4.770e-02  ||Err||_max=1.022e-01 (#   5)    0/  6 done
+Iteration  12: ||Err||_av=4.770e-02  ||Err||_max=1.022e-01 (#   5)    0/  6 done
+Iteration  13: ||Err||_av=4.770e-02  ||Err||_max=1.022e-01 (#   5)    0/  6 done
+Iteration  14: ||Err||_av=4.770e-02  ||Err||_max=1.022e-01 (#   5)    0/  6 done
+Iteration  15: ||Err||_av=4.770e-02  ||Err||_max=1.022e-01 (#   5)    0/  6 done
+Iteration  16: ||Err||_av=4.770e-02  ||Err||_max=1.022e-01 (#   5)    0/  6 done
+Iteration  17: ||Err||_av=4.770e-02  ||Err||_max=1.022e-01 (#   5)    0/  6 done
+Iteration  18: ||Err||_av=4.770e-02  ||Err||_max=1.022e-01 (#   5)    0/  6 done
+WARNING (BatchOrganizer): There was a batch setup problem
+Available core memory in MB                 ...   4090.93
+MB needed for one item                      ...      0.00
+Fixed MB needed                             ...      0.00
+Number of items                             ...         0
+Number of batches                           ...         0
+Items treated per batch                     ...         0
+ ... restarting the RPA Davidson solver
+Iteration  19: ||Err||_av=4.730e-02  ||Err||_max=1.019e-01 (#   5)    0/  6 done
+Iteration  20: ||Err||_av=4.332e-02  ||Err||_max=1.030e-01 (#   5)    0/  6 done
+Iteration  21: ||Err||_av=4.411e-02  ||Err||_max=1.027e-01 (#   5)    0/  6 done
+Iteration  22: ||Err||_av=4.452e-02  ||Err||_max=1.027e-01 (#   5)    0/  6 done
+Iteration  23: ||Err||_av=4.487e-02  ||Err||_max=1.026e-01 (#   5)    0/  6 done
+Iteration  24: ||Err||_av=4.502e-02  ||Err||_max=1.026e-01 (#   5)    0/  6 done
+Iteration  25: ||Err||_av=4.500e-02  ||Err||_max=1.026e-01 (#   5)    0/  6 done
+Iteration  26: ||Err||_av=4.499e-02  ||Err||_max=1.026e-01 (#   5)    0/  6 done
+Iteration  27: ||Err||_av=4.499e-02  ||Err||_max=1.026e-01 (#   5)    0/  6 done
+Iteration  28: ||Err||_av=4.502e-02  ||Err||_max=1.026e-01 (#   5)    0/  6 done
+Iteration  29: ||Err||_av=4.553e-02  ||Err||_max=1.026e-01 (#   5)    0/  6 done
+Iteration  30: ||Err||_av=4.822e-02  ||Err||_max=1.026e-01 (#   5)    0/  6 done
+Iteration  31: ||Err||_av=2.533e-01  ||Err||_max=6.454e-01 (#   4)    0/  6 done
+Iteration  32: ||Err||_av=1.233e+01  ||Err||_max=3.562e+01 (#   4)    0/  6 done
+Iteration  33: ||Err||_av=3.692e+02  ||Err||_max=1.068e+03 (#   4)    0/  6 done
+Iteration  34: ||Err||_av=8.749e+04  ||Err||_max=1.104e+05 (#   4)    0/  6 done
+Iteration  35: ||Err||_av=1.736e+02  ||Err||_max=2.194e+02 (#   1)    0/  6 done
+WARNING (BatchOrganizer): There was a batch setup problem
+Available core memory in MB                 ...   4089.59
+MB needed for one item                      ...      0.00
+Fixed MB needed                             ...      0.00
+Number of items                             ...         0
+Number of batches                           ...         0
+Items treated per batch                     ...         0
+ ... restarting the RPA Davidson solver
+Iteration  36: ||Err||_av=2.019e+00  ||Err||_max=2.643e+00 (#   2)    0/  6 done
+Iteration  37: ||Err||_av=4.080e-01  ||Err||_max=6.171e-01 (#   5)    0/  6 done
+Iteration  38: ||Err||_av=1.152e-01  ||Err||_max=2.051e-01 (#   5)    0/  6 done
+Iteration  39: ||Err||_av=5.222e-02  ||Err||_max=1.041e-01 (#   5)    0/  6 done
+Iteration  40: ||Err||_av=4.946e-02  ||Err||_max=1.017e-01 (#   5)    0/  6 done
+Iteration  41: ||Err||_av=4.950e-02  ||Err||_max=1.017e-01 (#   5)    0/  6 done
+Iteration  42: ||Err||_av=4.954e-02  ||Err||_max=1.017e-01 (#   5)    0/  6 done
+Iteration  43: ||Err||_av=4.953e-02  ||Err||_max=1.017e-01 (#   5)    0/  6 done
+Iteration  44: ||Err||_av=4.953e-02  ||Err||_max=1.017e-01 (#   5)    0/  6 done
+Iteration  45: ||Err||_av=4.954e-02  ||Err||_max=1.016e-01 (#   5)    0/  6 done
+Iteration  46: ||Err||_av=4.954e-02  ||Err||_max=1.017e-01 (#   5)    0/  6 done
+Iteration  47: ||Err||_av=4.956e-02  ||Err||_max=1.017e-01 (#   5)    0/  6 done
+Iteration  48: ||Err||_av=5.455e-02  ||Err||_max=1.056e-01 (#   5)    0/  6 done
+Iteration  49: ||Err||_av=1.707e-01  ||Err||_max=2.798e-01 (#   5)    0/  6 done
+Iteration  50: ||Err||_av=9.713e+00  ||Err||_max=1.636e+01 (#   2)    0/  6 done
+Iteration  51: ||Err||_av=5.593e+03  ||Err||_max=9.372e+03 (#   5)    0/  6 done
+Iteration  52: ||Err||_av=5.574e+02  ||Err||_max=1.099e+03 (#   3)    0/  6 done
+WARNING (BatchOrganizer): There was a batch setup problem
+Available core memory in MB                 ...   4088.25
+MB needed for one item                      ...      0.00
+Fixed MB needed                             ...      0.00
+Number of items                             ...         0
+Number of batches                           ...         0
+Items treated per batch                     ...         0
+ ... restarting the RPA Davidson solver
+Iteration  53: ||Err||_av=1.942e+00  ||Err||_max=2.814e+00 (#   5)    0/  6 done
+Iteration  54: ||Err||_av=5.307e-01  ||Err||_max=8.947e-01 (#   6)    0/  6 done
+Iteration  55: ||Err||_av=1.144e-01  ||Err||_max=2.017e-01 (#   6)    0/  6 done
+Iteration  56: ||Err||_av=5.105e-02  ||Err||_max=1.024e-01 (#   5)    0/  6 done
+Iteration  57: ||Err||_av=4.824e-02  ||Err||_max=1.022e-01 (#   5)    0/  6 done
+Iteration  58: ||Err||_av=4.814e-02  ||Err||_max=1.022e-01 (#   5)    0/  6 done
+Iteration  59: ||Err||_av=4.822e-02  ||Err||_max=1.022e-01 (#   5)    0/  6 done
+Iteration  60: ||Err||_av=4.820e-02  ||Err||_max=1.022e-01 (#   5)    0/  6 done
+Iteration  61: ||Err||_av=4.819e-02  ||Err||_max=1.022e-01 (#   5)    0/  6 done
+Iteration  62: ||Err||_av=4.819e-02  ||Err||_max=1.022e-01 (#   5)    0/  6 done
+Iteration  63: ||Err||_av=4.819e-02  ||Err||_max=1.022e-01 (#   5)    0/  6 done
+Iteration  64: ||Err||_av=4.819e-02  ||Err||_max=1.022e-01 (#   5)    0/  6 done
+Iteration  65: ||Err||_av=5.031e-02  ||Err||_max=1.023e-01 (#   5)    0/  6 done
+Iteration  66: ||Err||_av=9.598e-02  ||Err||_max=1.695e-01 (#   4)    0/  6 done
+Iteration  67: ||Err||_av=8.446e+00  ||Err||_max=2.000e+01 (#   1)    0/  6 done
+Iteration  68: ||Err||_av=2.020e+03  ||Err||_max=4.760e+03 (#   4)    0/  6 done
+Iteration  69: ||Err||_av=3.749e+02  ||Err||_max=6.375e+02 (#   5)    0/  6 done
+WARNING (BatchOrganizer): There was a batch setup problem
+Available core memory in MB                 ...   4086.91
+MB needed for one item                      ...      0.00
+Fixed MB needed                             ...      0.00
+Number of items                             ...         0
+Number of batches                           ...         0
+Items treated per batch                     ...         0
+ ... restarting the RPA Davidson solver
+Iteration  70: ||Err||_av=2.422e+00  ||Err||_max=4.184e+00 (#   5)    0/  6 done
+Iteration  71: ||Err||_av=2.307e-01  ||Err||_max=3.511e-01 (#   4)    0/  6 done
+Iteration  72: ||Err||_av=6.351e-02  ||Err||_max=1.072e-01 (#   5)    0/  6 done
+Iteration  73: ||Err||_av=5.086e-02  ||Err||_max=1.018e-01 (#   5)    0/  6 done
+Iteration  74: ||Err||_av=5.028e-02  ||Err||_max=1.014e-01 (#   5)    0/  6 done
+Iteration  75: ||Err||_av=5.021e-02  ||Err||_max=1.013e-01 (#   5)    0/  6 done
+Iteration  76: ||Err||_av=5.022e-02  ||Err||_max=1.012e-01 (#   5)    0/  6 done
+Iteration  77: ||Err||_av=5.020e-02  ||Err||_max=1.012e-01 (#   5)    0/  6 done
+Iteration  78: ||Err||_av=5.023e-02  ||Err||_max=1.011e-01 (#   5)    0/  6 done
+Iteration  79: ||Err||_av=5.018e-02  ||Err||_max=1.011e-01 (#   5)    0/  6 done
+Iteration  80: ||Err||_av=5.016e-02  ||Err||_max=1.011e-01 (#   5)    0/  6 done
+Iteration  81: ||Err||_av=5.014e-02  ||Err||_max=1.011e-01 (#   5)    0/  6 done
+Iteration  82: ||Err||_av=5.018e-02  ||Err||_max=1.011e-01 (#   5)    0/  6 done
+Iteration  83: ||Err||_av=6.116e-02  ||Err||_max=1.138e-01 (#   5)    0/  6 done
+Iteration  84: ||Err||_av=9.462e-01  ||Err||_max=1.813e+00 (#   5)    0/  6 done
+Iteration  85: ||Err||_av=5.024e+02  ||Err||_max=9.632e+02 (#   2)    0/  6 done
+Iteration  86: ||Err||_av=7.796e+02  ||Err||_max=1.470e+03 (#   2)    0/  6 done
+WARNING (BatchOrganizer): There was a batch setup problem
+Available core memory in MB                 ...   4085.57
+MB needed for one item                      ...      0.00
+Fixed MB needed                             ...      0.00
+Number of items                             ...         0
+Number of batches                           ...         0
+Items treated per batch                     ...         0
+ ... restarting the RPA Davidson solver
+Iteration  87: ||Err||_av=3.036e+00  ||Err||_max=4.502e+00 (#   6)    0/  6 done
+Iteration  88: ||Err||_av=3.986e-01  ||Err||_max=4.809e-01 (#   6)    0/  6 done
+Iteration  89: ||Err||_av=8.762e-02  ||Err||_max=1.269e-01 (#   6)    0/  6 done
+Iteration  90: ||Err||_av=5.141e-02  ||Err||_max=1.020e-01 (#   5)    0/  6 done
+Iteration  91: ||Err||_av=4.976e-02  ||Err||_max=1.018e-01 (#   5)    0/  6 done
+Iteration  92: ||Err||_av=4.978e-02  ||Err||_max=1.017e-01 (#   5)    0/  6 done
+Iteration  93: ||Err||_av=4.976e-02  ||Err||_max=1.017e-01 (#   5)    0/  6 done
+Iteration  94: ||Err||_av=4.978e-02  ||Err||_max=1.017e-01 (#   5)    0/  6 done
+Iteration  95: ||Err||_av=4.977e-02  ||Err||_max=1.017e-01 (#   5)    0/  6 done
+Iteration  96: ||Err||_av=4.975e-02  ||Err||_max=1.017e-01 (#   5)    0/  6 done
+Iteration  97: ||Err||_av=4.975e-02  ||Err||_max=1.017e-01 (#   5)    0/  6 done
+Iteration  98: ||Err||_av=4.975e-02  ||Err||_max=1.017e-01 (#   5)    0/  6 done
+Iteration  99: ||Err||_av=5.013e-02  ||Err||_max=1.017e-01 (#   5)    0/  6 done
+Iteration 100: ||Err||_av=7.734e-02  ||Err||_max=1.268e-01 (#   5)    0/  6 done
+Iteration 101: ||Err||_av=4.140e+00  ||Err||_max=6.034e+00 (#   5)    0/  6 done
+Iteration 102: ||Err||_av=5.962e+02  ||Err||_max=8.614e+02 (#   2)    0/  6 done
+Iteration 103: ||Err||_av=3.493e+03  ||Err||_max=6.265e+03 (#   1)    0/  6 done
+WARNING (BatchOrganizer): There was a batch setup problem
+Available core memory in MB                 ...   4084.24
+MB needed for one item                      ...      0.00
+Fixed MB needed                             ...      0.00
+Number of items                             ...         0
+Number of batches                           ...         0
+Items treated per batch                     ...         0
+ ... restarting the RPA Davidson solver
+Iteration 104: ||Err||_av=2.508e+00  ||Err||_max=4.293e+00 (#   5)    0/  6 done
+Iteration 105: ||Err||_av=3.368e-01  ||Err||_max=5.310e-01 (#   5)    0/  6 done
+Iteration 106: ||Err||_av=9.743e-02  ||Err||_max=1.814e-01 (#   5)    0/  6 done
+Iteration 107: ||Err||_av=5.128e-02  ||Err||_max=1.044e-01 (#   5)    0/  6 done
+Iteration 108: ||Err||_av=4.904e-02  ||Err||_max=1.023e-01 (#   5)    0/  6 done
+Iteration 109: ||Err||_av=4.892e-02  ||Err||_max=1.020e-01 (#   5)    0/  6 done
+Iteration 110: ||Err||_av=4.889e-02  ||Err||_max=1.020e-01 (#   5)    0/  6 done
+Iteration 111: ||Err||_av=4.889e-02  ||Err||_max=1.020e-01 (#   5)    0/  6 done
+Iteration 112: ||Err||_av=4.885e-02  ||Err||_max=1.020e-01 (#   5)    0/  6 done
+Iteration 113: ||Err||_av=4.877e-02  ||Err||_max=1.019e-01 (#   5)    0/  6 done
+Iteration 114: ||Err||_av=4.877e-02  ||Err||_max=1.019e-01 (#   5)    0/  6 done
+Iteration 115: ||Err||_av=4.877e-02  ||Err||_max=1.019e-01 (#   5)    0/  6 done
+Iteration 116: ||Err||_av=4.880e-02  ||Err||_max=1.019e-01 (#   5)    0/  6 done
+Iteration 117: ||Err||_av=5.408e-02  ||Err||_max=1.033e-01 (#   5)    0/  6 done
+Iteration 118: ||Err||_av=2.672e-01  ||Err||_max=4.445e-01 (#   6)    0/  6 done
+Iteration 119: ||Err||_av=7.598e+01  ||Err||_max=1.370e+02 (#   3)    0/  6 done
+Iteration 120: ||Err||_av=2.076e+03  ||Err||_max=3.050e+03 (#   3)    0/  6 done
+WARNING (BatchOrganizer): There was a batch setup problem
+Available core memory in MB                 ...   4082.90
+MB needed for one item                      ...      0.00
+Fixed MB needed                             ...      0.00
+Number of items                             ...         0
+Number of batches                           ...         0
+Items treated per batch                     ...         0
+ ... restarting the RPA Davidson solver
+Iteration 121: ||Err||_av=2.412e+00  ||Err||_max=2.481e+00 (#   4)    0/  6 done
+Iteration 122: ||Err||_av=4.539e-01  ||Err||_max=7.925e-01 (#   6)    0/  6 done
+Iteration 123: ||Err||_av=1.252e-01  ||Err||_max=2.184e-01 (#   6)    0/  6 done
+Iteration 124: ||Err||_av=5.231e-02  ||Err||_max=1.027e-01 (#   5)    0/  6 done
+Iteration 125: ||Err||_av=4.890e-02  ||Err||_max=1.021e-01 (#   5)    0/  6 done
+Iteration 126: ||Err||_av=4.882e-02  ||Err||_max=1.021e-01 (#   5)    0/  6 done
+Iteration 127: ||Err||_av=4.886e-02  ||Err||_max=1.021e-01 (#   5)    0/  6 done
+ --------------------------------------------------------------------------------------------
+
+     RPA Linear Equations Did NOT CONVERGE Below 1.000e-03
+
+ --------------------------------------------------------------------------------------------
+
+   => Entering ResponseDensities
+   => copied occ/virt blocks
+   => opened integral & CPSCF container
+   => Opened density container
+   => E-Field ixyz=0
+   => Getting vector (rpa 0, icmplx 0, pert 0) at position=0
+   => Getting vector (rpa 1, icmplx 0, pert 0) at position=6
+   => Storage section
+   => Filenames set (dyn.pefield_el_freq_0_xyz_0.tmp)
+   =>Storing response density ...24,24 done
+   => Increasing counter cnt_pert=   0
+   => E-Field ixyz=1
+   => Getting vector (rpa 0, icmplx 0, pert 1) at position=1
+   => Getting vector (rpa 1, icmplx 0, pert 1) at position=7
+   => Storage section
+   => Filenames set (dyn.pefield_el_freq_0_xyz_1.tmp)
+   =>Storing response density ...24,24 done
+   => Increasing counter cnt_pert=   1
+   => E-Field ixyz=2
+   => Getting vector (rpa 0, icmplx 0, pert 2) at position=2
+   => Getting vector (rpa 1, icmplx 0, pert 2) at position=8
+   => Storage section
+   => Filenames set (dyn.pefield_el_freq_0_xyz_2.tmp)
+   =>Storing response density ...24,24 done
+   => Increasing counter cnt_pert=   2
+   => E-Field ixyz=0
+   => Getting vector (rpa 0, icmplx 0, pert 3) at position=3
+   => Getting vector (rpa 1, icmplx 0, pert 3) at position=9
+   => Storage section
+   => Filenames set (dyn.pefield_el_freq_1_xyz_0.tmp)
+   =>Storing response density ...24,24 done
+   => Increasing counter cnt_pert=   3
+   => E-Field ixyz=1
+   => Getting vector (rpa 0, icmplx 0, pert 4) at position=4
+   => Getting vector (rpa 1, icmplx 0, pert 4) at position=10
+   => Storage section
+   => Filenames set (dyn.pefield_el_freq_1_xyz_1.tmp)
+   =>Storing response density ...24,24 done
+   => Increasing counter cnt_pert=   4
+   => E-Field ixyz=2
+   => Getting vector (rpa 0, icmplx 0, pert 5) at position=5
+   => Getting vector (rpa 1, icmplx 0, pert 5) at position=11
+   => Storage section
+   => Filenames set (dyn.pefield_el_freq_1_xyz_2.tmp)
+   =>Storing response density ...24,24 done
+   => Increasing counter cnt_pert=   5
+   => Done storing electric field perturbations
+   => Closing propint file
+
+Maximum memory used throughout the entire SCFRESP-calculation: 18.4 MB
+
+------------------------------------------------------------------------------
+                              ORCA PROPERTY CALCULATIONS
+------------------------------------------------------------------------------
+
+GBWName                                 ... dyn.gbw
+Number of atoms                         ...      3
+Number of basis functions               ...     24
+Max core memory                         ...   4096 MB
+
+Electric properties:
+Dipole moment                           ... YES
+Quadrupole moment                       ... YES
+Dynamic polarizability                  ... YES
+Static hyperpolarizability              ...  NO
+
+Atomic electric properties:
+Dipole moment                           ...  NO
+Quadrupole moment                       ...  NO
+Static polarizability                   ...  NO
+
+Choice of electric origin               ... Center of mass
+Position of electric origin             ...     0.000000     0.000000     0.097636
+
+General magnetic properties:
+Magnetizability                         ...  NO
+
+EPR properties:
+g-Tensor (aka g-matrix)                 ...  NO
+Zero-Field splitting spin-orbit         ...  NO
+Zero-field splitting spin-spin          ...  NO
+Hyperfine couplings                     ...  NO (   0 nuclei)
+Quadrupole couplings                    ...  NO (   0 nuclei)
+Contact density                         ...  NO (   0 nuclei)
+
+NMR properties:
+Chemical shifts                         ...  NO (   0 nuclei)
+Spin-rotation constants                 ...  NO (   0 nuclei)
+Spin-spin couplings                     ...  NO (   0 nuclei,    0 pairs)
+
+Choice of magnetic origin               ... GIAO
+Position of magnetic origin             ...     0.000000     0.000000     0.000000
+
+Properties with geometric perturbations:
+SCF Hessian                             ...  NO
+IR spectrum                             ...  NO
+VCD spectrum                            ...  NO
+X-ray spectroscopy properties:
+SCF XES/XAS/RIXS spectra                ...  NO
+
+SCF SOC stabilization energy            ...  NO
+Diagonal Born-Oppenheimer correction    ...  NO
+
+-------------
+DIPOLE MOMENT
+-------------
+
+Method             : SCF
+Type of density    : Electron Density
+Multiplicity       :   1
+Irrep              :   0
+Energy             :   -75.9609839785833003 Eh
+Basis              : AO
+                                X                 Y                 Z
+Electronic contribution:     -0.000000000       0.000000000       0.137020422
+Nuclear contribution   :      0.000000000       0.000000000      -0.976359027
+                        -----------------------------------------
+Total Dipole Moment    :     -0.000000000       0.000000000      -0.839338605
+                        -----------------------------------------
+Magnitude (a.u.)       :      0.839338605
+Magnitude (Debye)      :      2.133429188
+
+--------------------
+Rotational spectrum
+--------------------
+
+Rotational constants in cm-1:            27.372306            14.584273             9.514722
+Rotational constants in MHz :        820601.097515        437225.504702        285244.188975
+
+Dipole components along the rotational axes:
+x,y,z [a.u.] :     0.000000    -0.839339    -0.000000
+x,y,z [Debye]:     0.000000    -2.133429    -0.000000
+
+-----------------
+QUADRUPOLE MOMENT
+-----------------
+
+Method             : SCF
+Type of density    : Electron Density
+Multiplicity       :   1
+Irrep              :   0
+Energy             :   -75.9609839785833003 Eh
+Basis              : AO
+
+                XX              YY              ZZ              XY              XZ              YZ
+  NUC        0.000000000     4.094953218     2.060740376     0.000000000     0.000000000     0.000000000
+  EL        -5.234939467    -7.178470806    -6.306306977     0.000000000     0.000000000    -0.000000000
+  TOT       -5.234939467    -3.083517588    -4.245566600     0.000000000     0.000000000    -0.000000000 (a.u.)
+            -7.041172618    -4.147436612    -5.710432276     0.000000000     0.000000000    -0.000000000 (Buckingham)
+
+diagonalized tensor:
+            -5.234939467    -4.245566600    -3.083517588 (a.u.)
+            -7.041172618    -5.710432276    -4.147436612 (Buckingham)
+            -4.224476349    -0.232255321     4.456731671 (traceless form in Buckingham)
+
+            -1.000000000     0.000000000     0.000000000
+             0.000000000     0.000000000     1.000000000
+             0.000000000     1.000000000    -0.000000000
+
+Isotropic quadrupole :    -4.188007885
+
+---------------------------------------------------
+DYNAMIC POLARIZABILITY TENSOR (Dipole/Dipole)
+  real frequency : 0.043
+---------------------------------------------------
+
+Method             : SCF
+Type of density    : Electron Density
+Type of derivative : Electric Field (Direction=X)
+Multiplicity       :   1
+Irrep              :   0
+Basis              : AO
+
+The raw cartesian tensor (atomic units):
+       2.993108148         0.000047524        -0.000042581
+       0.000047524         6.830942040        -0.000423194
+      -0.000042581        -0.000423194         5.001430300
+diagonalized tensor:
+       2.993108147         5.001430203         6.830942138
+
+Orientation:
+       1.000000000         0.000021197         0.000012386
+      -0.000012381        -0.000231316         0.999999973
+       0.000021199        -0.999999973        -0.000231316
+
+Isotropic polarizability :   4.94183
+
+---------------------------------------------------
+DYNAMIC POLARIZABILITY TENSOR (Dipole/Dipole)
+  real frequency : 0.077
+---------------------------------------------------
+
+Method             : SCF
+Type of density    : Electron Density
+Type of derivative : Electric Field (Direction=X)
+Multiplicity       :   1
+Irrep              :   0
+Basis              : AO
+
+The raw cartesian tensor (atomic units):
+       2.993108148         0.000047524        -0.000042581
+       0.000047524         6.830942040        -0.000423194
+      -0.000042581        -0.000423194         5.001430300
+diagonalized tensor:
+       2.993108147         5.001430203         6.830942138
+
+Orientation:
+       1.000000000         0.000021197         0.000012386
+      -0.000012381        -0.000231316         0.999999973
+       0.000021199        -0.999999973        -0.000231316
+
+Isotropic polarizability :   4.94183
+
+---------------------------------------------------
+DYNAMIC POLARIZABILITY TENSOR (Dipole/Dipole)
+  real frequency : 0.043
+---------------------------------------------------
+
+Method             : SCF
+Type of density    : Electron Density
+Type of derivative : Electric Field (Direction=X)
+Multiplicity       :   1
+Irrep              :   0
+Basis              : AO
+
+The raw cartesian tensor (atomic units):
+       2.993108148         0.000047524        -0.000042581
+       0.000047524         6.830942040        -0.000423194
+      -0.000042581        -0.000423194         5.001430300
+diagonalized tensor:
+       2.993108147         5.001430203         6.830942138
+
+Orientation:
+       1.000000000         0.000021197         0.000012386
+      -0.000012381        -0.000231316         0.999999973
+       0.000021199        -0.999999973        -0.000231316
+
+Isotropic polarizability :   4.94183
+
+---------------------------------------------------
+DYNAMIC POLARIZABILITY TENSOR (Dipole/Dipole)
+  real frequency : 0.077
+---------------------------------------------------
+
+Method             : SCF
+Type of density    : Electron Density
+Type of derivative : Electric Field (Direction=X)
+Multiplicity       :   1
+Irrep              :   0
+Basis              : AO
+
+The raw cartesian tensor (atomic units):
+       2.993108148         0.000047524        -0.000042581
+       0.000047524         6.830942040        -0.000423194
+      -0.000042581        -0.000423194         5.001430300
+diagonalized tensor:
+       2.993108147         5.001430203         6.830942138
+
+Orientation:
+       1.000000000         0.000021197         0.000012386
+      -0.000012381        -0.000231316         0.999999973
+       0.000021199        -0.999999973        -0.000231316
+
+Isotropic polarizability :   4.94183
+
+Maximum memory used throughout the entire PROP-calculation: 1.4 MB
+
+--------------------------------
+                             ****ORCA TERMINATED NORMALLY****

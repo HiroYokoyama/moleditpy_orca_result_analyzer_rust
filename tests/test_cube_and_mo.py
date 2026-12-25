@@ -22,7 +22,7 @@ from _parser_loader import load_standalone_parser
 # ---------------------------------------------------------------------------
 
 _HERE = os.path.dirname(__file__)
-_SAMPLES = os.path.join(_HERE, "sample_outputs")
+_SAMPLES = os.path.join(_HERE, "sample_outputs", "basic")
 _CUBE_FILE = os.path.join(
     _SAMPLES, "benzene-opt-ene_cubes", "benzene-opt-ene_MO_21.cube"
 )

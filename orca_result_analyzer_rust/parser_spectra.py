@@ -3,10 +3,22 @@
 import re
 import logging
 
+from .parser_structure import final_energy
+
 
 #: Imaginary vibrations smaller than this (cm^-1) are counted but marked "soft":
 #: often numerical noise (methyl rotors, grid, loose convergence), but not always.
 IMAGINARY_FREQ_THRESHOLD = 10.0
+
+#: "7a ->   8b  : ..."; a gradient run also prints "=> Orbital Window: 1...4 -> 5...23".
+_TRANSITION = re.compile(r"\d+[ab]?\s*->\s*\d+[ab]?\s*:")
+
+#: CASSCF or NEVPT2 roots of every multiplicity, counted from the lowest one.
+_ROOT_TABLE = re.compile(r"^\s*\S+ TRANSITION ENERGIES\s*$")
+_LOWEST_ROOT = re.compile(r"^LOWEST ROOT \(ROOT\s+(\d+)\s*,\s*MULT\s+(\d+)\)")
+_ROOT_ROW = re.compile(
+    r"^\s*(\d+):\s+(\d+)\s+(\d+)\s+-?\d+\.\d+\s+-?\d+\.\d+\s+(-?\d+\.\d+)\s*$"
+)
 
 
 def classify_imaginary(freqs):
@@ -27,6 +39,13 @@ def format_imaginary(imaginary, soft):
             " (may be numerical noise; check the mode)"
         )
     return text
+
+
+def _nearest_multiplicity(s2, reference):
+    """Multiplicity whose <S**2> spin is nearest, of the reference's parity."""
+    unpaired = (1.0 + 4.0 * s2) ** 0.5 - 1.0
+    parity = (reference - 1) % 2
+    return 2 * round((unpaired - parity) / 2) + parity + 1
 
 
 class _SpectraParsingMixin:
@@ -208,6 +227,30 @@ class _SpectraParsingMixin:
 
                 curr += 1
 
+    def _multireference_roots(self):
+        """(first line, (mult, root) of the lowest root, states) of the last root table."""
+        starts = [i for i, l in enumerate(self.lines) if _ROOT_TABLE.match(l)]
+        lowest, states = None, []
+        for line in self.lines[starts[-1] + 2 :] if starts else []:
+            head = _LOWEST_ROOT.match(line)
+            row = _ROOT_ROW.match(line)
+            if head:
+                lowest = (int(head.group(2)), int(head.group(1)))
+            elif row:
+                states.append(
+                    {
+                        "state": int(row.group(1)),
+                        "root": int(row.group(2)),
+                        "mult": int(row.group(3)),
+                        # The eV column has only three decimals.
+                        "energy_ev": float(row.group(4)) / 8065.54425,
+                        "energy_cm": float(row.group(4)),
+                    }
+                )
+            elif states or line.startswith("---"):
+                break
+        return (starts[-1] if starts else 0), lowest, states
+
     def parse_tddft(self):
         """
         Parse TD-DFT/TDA excited states and spectra (Absorption/CD).
@@ -217,6 +260,12 @@ class _SpectraParsingMixin:
         - Handles '0-1A -> 1-1A' transition lines and auto-calculates eV from nm.
         - Every state carries 'mult'; states of another multiplicity than the
           ground state (triplets of a closed-shell run) keep zero strengths.
+        - A strength is None when the run prints no table of it.
+        - CASSCF and NEVPT2 roots carry 'root', ORCA's number within their
+          multiplicity, and are excitations from the lowest root of all.
+        - Spin-flip states carry 'spin_flip' and are excitations from the lowest
+          spin-flip state, as in ORCA's spectrum, not from the high-spin reference.
+          That state, and any degenerate with it (zero energy), is not listed.
         """
         self.data["tddft"] = []
         states_dict = {}  # (mult, state_id) -> dict
@@ -230,12 +279,12 @@ class _SpectraParsingMixin:
                     "energy_ev": 0.0,
                     "energy_nm": 0.0,
                     "energy_cm": 0.0,
-                    "osc": 0.0,  # Default (usually Length)
-                    "osc_len": 0.0,  # Length Gauge
-                    "osc_vel": 0.0,  # Velocity Gauge
-                    "rotatory_strength": 0.0,  # Default (usually Length)
-                    "rot_len": 0.0,  # Length Gauge
-                    "rot_vel": 0.0,  # Velocity Gauge
+                    "osc": None,  # Default (usually Length)
+                    "osc_len": None,  # Length Gauge
+                    "osc_vel": None,  # Velocity Gauge
+                    "rotatory_strength": None,  # Default (usually Length)
+                    "rot_len": None,  # Length Gauge
+                    "rot_vel": None,  # Velocity Gauge
                     "transitions": [],
                 }
             return states_dict[(mult, idx)]
@@ -263,6 +312,10 @@ class _SpectraParsingMixin:
         ground_mult = self.data.get("mult") or 1
         block_mult = ground_mult
         current_mult = ground_mult
+        # An unrestricted run's Mult comes from its contaminated <S**2>, so its
+        # states are all listed whatever it says.
+        unrestricted = bool(singlet_heads) and "SINGLETS" not in self.lines[run_start]
+        spin_flip = unrestricted and self.lines[run_start].strip().startswith("SF-")
         for i in range(run_start, len(self.lines)):
             line = self.lines[i]
             line_strip = line.strip()
@@ -278,15 +331,27 @@ class _SpectraParsingMixin:
                 current_state_id = -1
                 continue
 
+            # Natural transition orbitals of every state follow the last one.
+            if "NATURAL TRANSITION ORBITALS" in line_upper:
+                current_state_id = -1
+                continue
+
             # Detect State Header
             match_state = re.search(r"STATE\s+(\d+)\s*:", line_upper)
             if match_state:
                 try:
                     current_state_id = int(match_state.group(1))
                     match_mult = re.search(r"\bMULT\s+(\d+)", line_upper)
-                    current_mult = (
-                        int(match_mult.group(1)) if match_mult else block_mult
-                    )
+                    match_s2 = re.search(r"<S\*\*2>\s*=\s*(\d+\.\d+)", line_upper)
+                    if match_mult and (spin_flip or not unrestricted):
+                        current_mult = int(match_mult.group(1))
+                    elif spin_flip and match_s2:
+                        # ORCA 5 prints no Mult here.
+                        current_mult = _nearest_multiplicity(
+                            float(match_s2.group(1)), ground_mult
+                        )
+                    else:
+                        current_mult = block_mult
                     state_entry = get_state(current_state_id, current_mult)
 
                     # Extract Energies
@@ -308,7 +373,7 @@ class _SpectraParsingMixin:
             elif current_state_id != -1:
                 if "-------" in line or "SPECTRUM" in line_upper:
                     pass
-                elif "->" in line and ":" in line:
+                elif _TRANSITION.match(line_strip):
                     parts = line_strip.split(":")
                     if len(parts) >= 2:
                         trans_desc = parts[0].strip()
@@ -318,9 +383,26 @@ class _SpectraParsingMixin:
                         if t_str not in entry["transitions"]:
                             entry["transitions"].append(t_str)
 
+        if spin_flip:
+            self._refer_to_spin_flip_ground_state(states_dict)
+
+        lowest_root = None
+        if not singlet_heads:
+            first, lowest_root, roots = self._multireference_roots()
+            run_start = max(run_start, first)
+            for root in roots:
+                get_state(root["root"], root["mult"]).update(root)
+
+        def table_state(idx, mult):
+            # Spin-flip states share one numbering, whatever multiplicity a row has.
+            if spin_flip:
+                mult = next((m for m, known in states_dict if known == idx), mult)
+            return get_state(idx, mult)
+
         # -------------------------------------------------------------------------
         # PASS 2: Parse Summary Tables (All Gauges)
         # -------------------------------------------------------------------------
+        printed = set()  # the strengths this run has a table of
 
         def parse_summary_table(start_idx, data_key):
             curr = start_idx + 1
@@ -351,6 +433,7 @@ class _SpectraParsingMixin:
 
             if not header_found:
                 return
+            printed.add(data_key)
 
             # 2. Parse the data rows
             data_parsing_started = False
@@ -401,15 +484,45 @@ class _SpectraParsingMixin:
                             target_state_str = parts[arrow_idx + 1]
                             src = re.match(r"^\d+-(\d+)", parts[arrow_idx - 1])
                             dst = re.match(r"^\d+-(\d+)", target_state_str)
+                            row_mult = int(dst.group(1)) if dst else ground_mult
+                            if lowest_root and src:
+                                initial = re.match(r"^(\d+)", parts[arrow_idx - 1])
+                                if lowest_root != (
+                                    int(src.group(1)),
+                                    int(initial.group(1)),
+                                ):
+                                    curr += 1
+                                    continue
+                            elif (
+                                src
+                                and not spin_flip
+                                and re.match(r"[1-9]", parts[arrow_idx - 1])
+                            ):
+                                # From an excited state (DoTrans).
+                                curr += 1
+                                continue
                             if src and dst and src.group(1) != dst.group(1):
                                 match = None
+                                if spin_flip:
+                                    match = re.search(r"^(\d+)", target_state_str)
+                                elif unrestricted:
+                                    # Accept the row only for the state it names.
+                                    match = re.search(r"^(\d+)", target_state_str)
+                                    row_mult = ground_mult
+                                    known = states_dict.get(
+                                        (ground_mult, int(match.group(1)))
+                                    )
+                                    ev = float(parts[arrow_idx + 2])
+                                    if (
+                                        not known
+                                        or abs(known["energy_ev"] - ev) > 0.002
+                                    ):
+                                        match = None
                             else:
                                 match = re.search(r"^(\d+)", target_state_str)
                             if match:
                                 s_id = int(match.group(1))
-                                entry = get_state(
-                                    s_id, int(dst.group(1)) if dst else ground_mult
-                                )
+                                entry = table_state(s_id, row_mult)
 
                                 # 2. Values (intensity)
                                 entry[data_key] = float(parts[arrow_idx + 5])
@@ -463,7 +576,7 @@ class _SpectraParsingMixin:
                 elif len(parts) >= 4 and parts[0].isdigit():
                     try:
                         s_id = int(parts[0])
-                        entry = get_state(s_id, ground_mult)
+                        entry = table_state(s_id, ground_mult)
 
                         entry[data_key] = float(parts[3])
 
@@ -507,9 +620,14 @@ class _SpectraParsingMixin:
             line_upper = self.lines[i].upper()
             if "SOC" in line_upper or "SPIN ORBIT" in line_upper:
                 continue
+            # %tddft DoTrans: spectra between excited states, after the normal ones.
+            if "TRANSIENT" in line_upper:
+                continue
 
             # Absorption Spectrum
-            if "ABSORPTION SPECTRUM" in line_upper:
+            # The COMBINED (D2+M2+Q2) tables print fosc(D2) to 5 decimals only,
+            # and fosc(P2) in their velocity form.
+            if "ABSORPTION SPECTRUM" in line_upper and "COMBINED" not in line_upper:
                 if "ELECTRIC DIPOLE" in line_upper:
                     # Parse as 'osc_len' AND default 'osc'
                     parse_summary_table(i, "osc_len")
@@ -537,6 +655,13 @@ class _SpectraParsingMixin:
         # -------------------------------------------------------------------------
         all_items = list(states_dict.values())
 
+        # A state missing from a printed table is forbidden; without the table
+        # its strength is unknown and stays None.
+        for item in all_items:
+            for key in printed:
+                if item[key] is None:
+                    item[key] = 0.0
+
         # 1. Auto-Calculate Missing eV from nm
         for item in all_items:
             if item["energy_ev"] == 0.0:
@@ -555,6 +680,20 @@ class _SpectraParsingMixin:
         valid_items.sort(key=lambda x: x["energy_ev"])
 
         self.data["tddft"] = valid_items
+
+    @staticmethod
+    def _refer_to_spin_flip_ground_state(states):
+        """Drop spin-flip state 1 and count the other states' energies from it."""
+        lowest = next((key for key in states if key[1] == 1), None)
+        if lowest is None:
+            return
+        origin = states.pop(lowest)
+        for state in states.values():
+            state["spin_flip"] = True
+            state["energy_cm"] -= origin["energy_cm"]
+            # The eV column has only three decimals.
+            state["energy_ev"] = state["energy_cm"] / 8065.54425
+            state["energy_nm"] = 1e7 / state["energy_cm"] if state["energy_cm"] else 0.0
 
     def parse_thermal(self):
         """Extract the thermochemistry block (enthalpy, entropy, free energy) into self.data."""
@@ -683,9 +822,7 @@ class _SpectraParsingMixin:
             target = "FINAL SINGLE POINT ENERGY"
             if target in line:
                 try:
-                    parts = line.split()
-                    val = float(parts[-1])
-                    self.data["scf_energy"] = val
+                    self.data["scf_energy"] = final_energy(line)
                     break
                 except (KeyError, IndexError, TypeError, ValueError) as e:
                     logging.warning(
@@ -694,93 +831,98 @@ class _SpectraParsingMixin:
                         e,
                     )
 
-    def parse_frequencies(self):
-        """Extract vibrational frequencies with their IR/Raman intensities and vectors."""
-        self.data["frequencies"] = []
+    def _read_cartesian_coords(self, header_line):
+        """Parse an ORCA CARTESIAN COORDINATES (ANGSTROEM) block starting at header_line."""
+        coords = []
+        curr = header_line + 2
+        while curr < len(self.lines):
+            l_geo = self.lines[curr].strip()
+            if not l_geo or "---" in l_geo:
+                break
+            xyz = self._parse_xyz_row(l_geo)
+            if xyz is not None:
+                coords.append(xyz[1])
+            curr += 1
+        return coords
+
+    @staticmethod
+    def _format_frequency_set_label(index, total, opt_cycle, is_final, modes):
+        """Human-readable label for a frequency block in a multi-block job."""
+        if is_final and index == total - 1:
+            kind = "Final Freq"
+        elif opt_cycle is not None:
+            kind = f"Opt Cycle {opt_cycle}"
+        else:
+            kind = f"Freq {index + 1}"
+        imaginary, _soft = classify_imaginary([m.get("freq", 0.0) for m in modes])
+        return f"#{index + 1}: {kind} ({len(imaginary)} imag)"
+
+    def _parse_frequency_block(self, freq_start, block_end):
+        """Parse one VIBRATIONAL FREQUENCIES block and its IR/Raman/normal modes."""
+        modes = []
         frequencies_by_id = {}
 
-        # 1. Frequencies
-        freq_start = -1
-        for i, line in enumerate(self.lines):
-            if "VIBRATIONAL FREQUENCIES" in line.upper():
-                freq_start = i
-                # Don't break immediately, could be multiple? usually last one matters or first?
-                # In optimization + freq, it's at end.
+        curr = freq_start + 1
+        # Skip until we find first data line (Index: Value)
+        while curr < block_end and curr < freq_start + 10:
+            line = self.lines[curr].strip()
+            if ":" in line and ("cm**-1" in line or "cm-1" in line):
+                break
+            curr += 1
 
-        if freq_start != -1:
-            curr = freq_start + 1
-            # Skip until we find first data line (Index: Value)
-            while curr < len(self.lines) and curr < freq_start + 10:
-                line = self.lines[curr].strip()
-                if ":" in line and ("cm**-1" in line or "cm-1" in line):
-                    break  # Found data match
-                curr += 1
-
-            # Now parse data
-            while curr < len(self.lines):
-                line = self.lines[curr].strip()
-                if "NORMAL MODES" in line or "-------" in line:
-                    # If we already have freqs, a dashed line means end
-                    if len(self.data["frequencies"]) > 0:
-                        break
-
-                if not line:
-                    curr += 1
-                    continue
-
-                # Format:   0:         0.00 cm**-1
-                if ":" in line and ("cm**-1" in line or "cm-1" in line):
-                    parts = line.split()
-                    # Find value after colon?
-                    # usually parts: "0:", "0.00", "cm**-1"
-                    try:
-                        # Value is typically index 1 if index 0 ends with colon
-                        val_str = parts[1]
-                        val = float(val_str)
-                        mode_id = int(parts[0].rstrip(":"))
-                        mode = {"freq": val, "ir": 0.0, "raman": 0.0, "vector": []}
-                        self.data["frequencies"].append(mode)
-                        frequencies_by_id[mode_id] = mode
-                    except (KeyError, IndexError, TypeError, ValueError) as e:
-                        logging.warning(
-                            "Frequencies: could not parse the vibrational frequency row %r: %s",
-                            line,
-                            e,
-                        )
-                elif len(self.data["frequencies"]) > 0 and ":" not in line:
-                    # Maybe end of block
+        while curr < block_end:
+            line = self.lines[curr].strip()
+            if "NORMAL MODES" in line or "-------" in line:
+                if modes:
                     break
 
+            if not line:
                 curr += 1
+                continue
 
-        # IR, Raman and normal modes are read only after the last frequency
-        # block, so a later run without (say) an IR table cannot inherit an
-        # earlier run's intensities onto its own modes.
-        if freq_start == -1:
-            return
-        after_freqs = range(freq_start + 1, len(self.lines))
+            # Format:   0:         0.00 cm**-1
+            if ":" in line and ("cm**-1" in line or "cm-1" in line):
+                parts = line.split()
+                try:
+                    val = float(parts[1])
+                    mode_id = int(parts[0].rstrip(":"))
+                    mode = {"freq": val, "ir": 0.0, "raman": 0.0, "vector": []}
+                    modes.append(mode)
+                    frequencies_by_id[mode_id] = mode
+                except (KeyError, IndexError, TypeError, ValueError) as e:
+                    logging.warning(
+                        "Frequencies: could not parse the vibrational frequency row %r: %s",
+                        line,
+                        e,
+                    )
+            elif modes and ":" not in line:
+                break
+
+            curr += 1
+
+        # IR, Raman and normal modes are read only within this frequency block
+        # so an earlier block cannot bleed intensities into a later one.
+        after_freqs = range(freq_start + 1, block_end)
 
         # 2. IR Spectrum
         ir_start = -1
         for i in after_freqs:
-            if "IR SPECTRUM" in self.lines[i].upper():
+            if self.lines[i].strip().upper() == "IR SPECTRUM":
                 ir_start = i
+                break
 
-        if ir_start != -1:
-            # Locate the km/mol column from the header rather than assuming
-            # position 3: the layout differs between ORCA versions, and a
-            # mismatch used to be swallowed into ir=0.0, which is
-            # indistinguishable from a genuinely IR-inactive mode.
+        has_ir = ir_start != -1
+        if has_ir:
             ir_col = self._find_intensity_column(ir_start, ("int", "t**2"), default=3)
 
             curr = ir_start + 5
-            while curr < len(self.lines):
+            while curr < block_end:
                 line = self.lines[curr].strip()
                 if "The first frequency" in line or "-----" in line:
                     if "The first frequency" in line:
                         break
                     if "-----" in line and curr > ir_start + 10:
-                        break  # End of block
+                        break
 
                 parts = line.split()
                 if len(parts) > ir_col and ":" in parts[0]:
@@ -801,10 +943,12 @@ class _SpectraParsingMixin:
         # 3. Raman
         raman_start = -1
         for i in after_freqs:
-            if "RAMAN SPECTRUM" in self.lines[i].upper():
+            if self.lines[i].strip().upper() == "RAMAN SPECTRUM":
                 raman_start = i
+                break
 
-        if raman_start != -1:
+        has_raman = raman_start != -1
+        if has_raman:
             raman_col = self._find_intensity_column(
                 raman_start, ("activity",), default=2
             )
@@ -813,7 +957,7 @@ class _SpectraParsingMixin:
             )
 
             curr = raman_start + 5
-            while curr < len(self.lines):
+            while curr < block_end:
                 line = self.lines[curr].strip()
                 if "The first frequency" in line or "-----" in line:
                     if "The first frequency" in line:
@@ -841,11 +985,26 @@ class _SpectraParsingMixin:
                         )
                 curr += 1
 
-        # 4. Normal Modes
+        # 4. VCD, printed by the property step after the vibrational analysis
+        row = re.compile(r"^\s*(\d+)\s+(-?\d+\.\d+)\s+(-?\d+\.\d+)\s*$")
+        for i in after_freqs:
+            if self.lines[i].strip().upper() != "VCD SPECTRUM CALCULATION":
+                continue
+            for line in self.lines[i + 1 : block_end]:
+                m = row.match(line)
+                mode = frequencies_by_id.get(int(m.group(1))) if m else None
+                if mode is not None:
+                    mode["vcd"] = float(m.group(3))
+                elif "Maximum memory" in line or "SUGGESTED CITATIONS" in line:
+                    break
+            break
+
+        # 5. Normal Modes
         modes_start = -1
         for i in after_freqs:
-            if "NORMAL MODES" in self.lines[i].upper():
+            if self.lines[i].strip().upper() == "NORMAL MODES":
                 modes_start = i
+                break
 
         if modes_start != -1 and self.data["atoms"]:
             n_atoms = len(self.data["atoms"])
@@ -854,7 +1013,7 @@ class _SpectraParsingMixin:
 
             mode_buffer = {}  # m_idx -> [vals]
 
-            while curr < len(self.lines):
+            while curr < block_end:
                 line = self.lines[curr].strip()
                 if not line:
                     curr += 1
@@ -866,7 +1025,7 @@ class _SpectraParsingMixin:
                     headers = [int(x) for x in line.split()]
                     start_data = curr + 1
                     for r in range(n_coords):
-                        if start_data + r >= len(self.lines):
+                        if start_data + r >= block_end:
                             break
                         dline = self.lines[start_data + r]
                         dparts = dline.split()
@@ -883,7 +1042,6 @@ class _SpectraParsingMixin:
                     curr += 1
                     continue
 
-            # Process collected mode buffer AFTER parsing all mode blocks
             for m_idx, vec_flat in mode_buffer.items():
                 if m_idx in frequencies_by_id and len(vec_flat) == n_coords:
                     vecs = []
@@ -891,6 +1049,101 @@ class _SpectraParsingMixin:
                         if k + 2 < len(vec_flat):
                             vecs.append((vec_flat[k], vec_flat[k + 1], vec_flat[k + 2]))
                     frequencies_by_id[m_idx]["vector"] = vecs
+
+        return modes, has_ir, has_raman
+
+    def parse_frequencies(self):
+        """Extract all vibrational frequency blocks with their geometries, spectra and vectors."""
+        self.data["frequencies"] = []
+        self.data["frequency_sets"] = []
+
+        freq_starts = []
+        coord_headers = []
+        opt_cycles = []
+        final_starts = set()  # blocks computed after the optimization converged
+        converged = False
+        cycle_re = re.compile(r"GEOMETRY OPTIMIZATION CYCLE\s+(\d+)")
+
+        for i, line in enumerate(self.lines):
+            upper = line.upper()
+            if upper.strip() == "VIBRATIONAL FREQUENCIES":
+                freq_starts.append(i)
+                if converged:
+                    final_starts.add(i)
+            elif "CARTESIAN COORDINATES (ANGSTROEM)" in upper:
+                coord_headers.append(i)
+            elif "GEOMETRY OPTIMIZATION CYCLE" in upper:
+                m = cycle_re.search(upper)
+                if m:
+                    opt_cycles.append((i, int(m.group(1))))
+                    converged = False  # the next step of a scan, for example
+            elif (
+                "THE OPTIMIZATION HAS CONVERGED" in upper
+                or "FINAL ENERGY EVALUATION AT THE STATIONARY POINT" in upper
+            ):
+                converged = True
+
+        if not freq_starts:
+            return
+
+        n_atoms = len(self.data.get("atoms") or [])
+        default_coords = self.data.get("coords") or []
+        total = len(freq_starts)
+        frequency_sets = []
+
+        for idx, freq_start in enumerate(freq_starts):
+            block_end = freq_starts[idx + 1] if idx + 1 < total else len(self.lines)
+            modes, has_ir, has_raman = self._parse_frequency_block(
+                freq_start, block_end
+            )
+            if not modes:
+                continue  # only the header is there: the job is still running
+
+            # Link the most recent geometry printed before this frequency block.
+            prev_coord_line = None
+            for ch in coord_headers:
+                if ch < freq_start:
+                    prev_coord_line = ch
+                else:
+                    break
+            coords = (
+                self._read_cartesian_coords(prev_coord_line)
+                if prev_coord_line is not None
+                else []
+            )
+            if not coords or (n_atoms and len(coords) != n_atoms):
+                coords = default_coords
+
+            opt_cycle = None
+            for cyc_line, cyc_num in opt_cycles:
+                if cyc_line < freq_start:
+                    opt_cycle = cyc_num
+                else:
+                    break
+            frequency_sets.append(
+                {
+                    "opt_cycle": opt_cycle,
+                    "is_final": freq_start in final_starts,
+                    "coords": coords,
+                    "frequencies": modes,
+                    "has_ir": has_ir,
+                    "has_raman": has_raman,
+                    "has_vcd": any("vcd" in m for m in modes),
+                }
+            )
+
+        for index, fset in enumerate(frequency_sets):
+            fset["index"] = index
+            fset["label"] = self._format_frequency_set_label(
+                index,
+                len(frequency_sets),
+                fset["opt_cycle"],
+                fset["is_final"],
+                fset["frequencies"],
+            )
+        self.data["frequency_sets"] = frequency_sets
+        if frequency_sets:
+            self.data["frequencies"] = frequency_sets[-1]["frequencies"]
 
     def _find_intensity_column(self, section_start, wanted, default):
         """Index of the first column in `wanted` within a spectrum header.

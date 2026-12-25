@@ -1,0 +1,634 @@
+                         Program Version 7.0.0  -  RELEASE   -
+
+  * Starting time: REMOVED
+  * Host name:     REMOVED
+  * Process ID:    REMOVED
+  * Working dir.:  REMOVED
+================================================================================
+                                       INPUT FILE
+================================================================================
+NAME = ts-hcn.inp
+|  1> ! B3LYP def2-SVP NEB-TS Freq
+|  2> %pal nprocs 2 end
+|  3> %maxcore 1500
+|  4> %neb neb_end_xyzfile "../hnc_product.xyz" neb_ts_xyzfile "../ts_guess.xyz" NImages 6 end
+|  5> * xyz 0 1
+|  6> C 0.0 0.0 0.0
+|  7> N 1.153 0.0 0.0
+|  8> H -0.95 0.50 0.0
+|  9> *
+| 10>                          ****END OF INPUT****
+================================================================================
+
+--------------------------------------------------------------------------------
+                        Nudged Elastic Band Calculation
+--------------------------------------------------------------------------------
+
+Number of images (incl. end points)     ....  8
+Number of intermediate images           ....  6
+Number of optimized images              ....  6
+Optimization of end points before NEB   ....  NO
+Use existing gbw files for MO input     ....  NO
+Number of atoms                         ....  3
+Number of (active) degrees of freedom   ....  9
+Constrained atoms                       ....  None
+
+-----------------------------------------
+  REACTANT (ANGSTROEM)
+-----------------------------------------
+C      0.000000     0.000000     0.000000
+N      1.153000     0.000000     0.000000
+H     -0.950000     0.500000     0.000000
+
+-----------------------------------------
+  PRODUCT (ANGSTROEM)
+-----------------------------------------
+C      0.000000     0.000000     0.000000
+N      1.176000     0.000000     0.000000
+H      2.050000     0.500000     0.000000
+
+----------------------
+NEB settings
+----------------------
+Method type                             ....  climbing image
+Threshold for climbing image            ....  2.00e-02 Eh/Bohr
+Free endpoints                          ....  off
+Tangent type                            ....  improved
+Number of intermediate images           ....  6
+Number of images free to move           ....  6
+Spring type for image distribution      ....  distance between adjacent images
+Spring constant                         ....  energy weighted (0.0100 -to- 0.1000) Eh/Bohr^2
+Spring force perp. to the path          ....  none
+Generation of initial path              ....  image dependent pair potential
+Initial path via TS guess (as image #)  ....  ../ts_guess.xyz (determined on-the-fly)
+Minimization of RMSD: Rotation          ....  always
+Minimization of RMSD: Translation type  ....  centroid
+Center fixed to origin                  ....  true
+Remove external force                   ....  true
+
+Reparametrization of the path           ....  off
+Convergence thresholds:
+Convergence monitored for               ....  all images
+Scaling factor                          ....  10.00
+
+Convergence parameters for regular images:
+               Max(|Fp|)                ....  2.00e-02 Eh/Bohr
+               RMS(Fp)                  ....  1.00e-02 Eh/Bohr
+
+Convergence parameters for climbing image:
+               Max(|F|)                 ....  2.00e-03 Eh/Bohr
+               RMS(F)                   ....  1.00e-03 Eh/Bohr
+Optimization method:
+Method                                  ....  L-BFGS
+Max. iterations                         ....  500
+Step size                               ....  1.00
+Maximum allowed step size               ....  0.10 Bohr
+
+LBFGS parameters:
+               Memory                   ....  20
+               Initial step size        ....  0.0010
+               Estimate curvature       ....  YES
+               Reset on maxmove         ....  YES
+               Reparam. on reset        ....  NO
+Generation of  the initial path:
+Minimize RMSD between reactant and TS configurations          .... done
+       RMSD (R-TS) before minimization  ....  0.9103 Bohr
+       RMSD (R-TS) after minimization   ....  0.4880 Bohr
+Minimize RMSD between TS and product configurations           .... done
+       RMSD (TS-P) before minimization  ....  1.7399 Bohr
+       RMSD (TS-P) after minimization   ....  0.6247 Bohr
+Optimal image number for TS guess       ....  3
+Performing linear interpolation         ....  done
+Generating initial path 1 out of 129Running IDPP from reactant to TS guess structure:
+Running IDPP from TS guess structure to product:
+ -> Success!
+Displacement along initial path:              3.4123 Bohr
+Writing initial trajectory to file      ....  ts-hcn_initial_path_trj.xyz
+
+----------------------
+NEB OPTIMIZATION
+----------------------
+
+Following output files will be written:
+Energy profile during opt. written to    ....  ts-hcn.interp
+Optimization log-file                    ....  ts-hcn.NEB.log
+Current trajectory will be written to    ....  ts-hcn_MEP_trj.xyz
+       and to allxyz file                ....  ts-hcn_MEP.allxyz
+       and individual images to xyz file ....  ts-hcn_im{NIm}.xyz
+Trajectory history will be written to    ....  ts-hcn_MEP_ALL_trj.xyz
+Converged CI will be written to          ....  ts-hcn_NEB-CI_converged.xyz
+Converged TS will be written to          ....  ts-hcn_NEB-TS_converged.xyz
+
+Single point energy and gradient calculation of reactant and
+product configurations (have to be performed only once)
+
+           ************************************************************
+           *        Program running with 2 parallel MPI-processes     *
+           *              working on a common directory               *
+           ************************************************************
+
+------------------------------------------------------------------------------
+                    ***        THE NEB OPTIMIZATION HAS CONVERGED     ***
+                    *****************************************************
+
+---------------------------------------------------------------
+                         PATH SUMMARY
+---------------------------------------------------------------
+All forces in Eh/Bohr.
+
+Image Dist.(Ang.)    E(Eh)   dE(kcal/mol)  max(|Fp|)  RMS(Fp)
+  0     0.000     -93.29256      0.00       0.00660   0.00290
+  1     0.372     -93.25582     23.05       0.00161   0.00094
+  2     0.587     -93.23365     36.96       0.00086   0.00045
+  3     0.795     -93.22428     42.84       0.00031   0.00017 <= CI
+  4     1.002     -93.23195     38.03       0.00376   0.00216
+  5     1.232     -93.24514     29.75       0.01028   0.00572
+  6     1.489     -93.25986     20.52       0.00298   0.00175
+  7     1.813     -93.27453     11.31       0.00347   0.00166
+
+Straight line distance between images along the path:
+        D( 0- 1) =   0.3723 Ang.
+        D( 1- 2) =   0.2144 Ang.
+        D( 2- 3) =   0.2082 Ang.
+        D( 3- 4) =   0.2075 Ang.
+        D( 4- 5) =   0.2296 Ang.
+        D( 5- 6) =   0.2571 Ang.
+        D( 6- 7) =   0.3239 Ang.
+
+---------------------------------------------------------------
+               INFORMATION ABOUT SADDLE POINT
+---------------------------------------------------------------
+
+Climbing image                            ....  3
+Energy                                    ....  -93.22428243 Eh
+Max. abs. force                           ....  3.0374e-04 Eh/Bohr
+
+-----------------------------------------
+  SADDLE POINT (ANGSTROEM)
+-----------------------------------------
+C     -0.160933    -0.623631     0.000000
+N      0.755872     0.132447    -0.000000
+H     -0.594939     0.491184     0.000000
+
+-----------------------------------------
+  FORCES (Eh/Bohr)
+-----------------------------------------
+C      0.000105    -0.000260     0.000000
+N      0.000156    -0.000043    -0.000000
+H     -0.000261     0.000304    -0.000000
+
+-----------------------------------------
+  UNIT TANGENT
+-----------------------------------------
+C      0.048171    -0.521624     0.000000
+N     -0.566200     0.278206    -0.000000
+H      0.518029     0.243418    -0.000000
+ => Unit tangent is an approximation to the TS mode at the saddle point
+
+Next a TS optimization is performed on the CI from the NEB run.
+
+         *************************************************************
+         *                       TS OPTIMIZATION                     *
+         *************************************************************
+
+Following output files will be written:
+Converged TS will be written to          ....  ts-hcn_NEB-TS_converged.xyz
+                                         ....  ts-hcn.xyz
+Current trajectory will be written to    ....  ts-hcn_trj.xyz
+Initial Hessian will be stored in        ....  ts-hcn.appr.hess
+Geometry optimization settings:
+Update method            Update   .... Bofill
+Choice of coordinates    CoordSys .... (2022) Redundant Internals
+Initial Hessian          InHess   .... Read
+Max. no of cycles        MaxIter  .... 50
+
+Convergence Tolerances:
+Energy Change            TolE     ....  5.0000e-06 Eh
+Max. Gradient            TolMAXG  ....  3.0000e-04 Eh/bohr
+RMS Gradient             TolRMSG  ....  1.0000e-04 Eh/bohr
+Max. Displacement        TolMAXD  ....  4.0000e-03 bohr
+RMS Displacement         TolRMSD  ....  2.0000e-03 bohr
+Strict Convergence                .... False
+
+------------------------------------------------------------------------------
+                        ORCA OPTIMIZATION COORDINATE SETUP
+------------------------------------------------------------------------------
+
+The optimization will be done in redundant internal coordinates (2022)
+Making redundant internal coordinates   ...  (2022 redundants) done
+Following TS mode number                ...     0
+TS-active-atoms for coordinate setup... 0 1 2
+Evaluating the coordinates              ...  done
+Reading Exact Hessian                   ...
+InHessName: ts-hcn.appr.hess	The file <ts-hcn.appr.hess> is opened as a .hess file
+done
+Calculating the B-matrix                .... done
+Calculating the G-matrix                .... done
+The number of degrees of freedom        ....    4
+
+    -----------------------------------------------------------------
+         *                GEOMETRY OPTIMIZATION CYCLE   1            *
+         *************************************************************
+
+           ************************************************************
+           *        Program running with 2 parallel MPI-processes     *
+           *              working on a common directory               *
+           ************************************************************
+------------------------------------------------------------------------------
+               *           SCF CONVERGED AFTER   2 CYCLES          *
+               *****************************************************
+
+Old exchange energy                            :     -2.394191628 Eh
+New exchange energy                            :     -2.394195617 Eh
+Exchange energy change after final integration :     -0.000003989 Eh
+Total energy after final integration           :    -93.224280219 Eh
+             **** ENERGY FILE WAS UPDATED (ts-hcn.en.tmp) ****
+
+----------------
+TOTAL SCF ENERGY
+----------------
+
+Total Energy       :        -93.22428021897308 Eh           -2536.76163 eV
+
+Components:
+Nuclear Repulsion  :         24.00711112570500 Eh             653.26671 eV
+Electronic Energy  :       -117.23138735526577 Eh           -3190.02823 eV
+One Electron Energy:       -172.56462607864361 Eh           -4695.72220 eV
+Two Electron Energy:         55.33323872337785 Eh            1505.69397 eV
+
+Virial components:
+Potential Energy   :       -185.74297398848176 Eh           -5054.32328 eV
+Kinetic Energy     :         92.51869376950870 Eh            2517.56165 eV
+Virial Ratio       :          2.00762642035589
+
+DFT components:
+N(Alpha)           :        7.000000353311 electrons
+N(Beta)            :        7.000000353311 electrons
+N(Total)           :       14.000000706623 electrons
+E(X)               :       -9.541467373628 Eh
+E(C)               :       -0.548271392944 Eh
+E(XC)              :      -10.089738766572 Eh
+
+---------------
+SCF CONVERGENCE
+---------------
+
+  Last Energy change         ...    1.5064e-12  Tolerance :   1.0000e-08
+  Last MAX-Density change    ...    1.3654e-06  Tolerance :   1.0000e-07
+  Last RMS-Density change    ...    2.1994e-07  Tolerance :   5.0000e-09
+  Last Orbital Gradient      ...    4.6160e-07  Tolerance :   1.0000e-05
+  Last Orbital Rotation      ...    1.0032e-06  Tolerance :   1.0000e-05
+  Last DIIS Error            ...    2.3747e-06  Tolerance :   5.0000e-07
+
+----------------
+FINAL SINGLE POINT ENERGY       -93.224280218973
+-------------------------   --------------------
+
+           ************************************************************
+           *        Program running with 2 parallel MPI-processes     *
+           *              working on a common directory               *
+           ************************************************************
+
+--------------------------------------------------------------------------------
+CARTESIAN GRADIENT
+------------------
+
+   1   C   :   -0.000104764    0.000259504   -0.000000018
+   2   N   :   -0.000156383    0.000043967    0.000000013
+   3   H   :    0.000261147   -0.000303471    0.000000005
+
+Difference to translation invariance:
+           :    0.0000000000    0.0000000000   -0.0000000000
+
+Difference to rotation invariance:
+           :    0.0000000299   -0.0000000180   -0.0000016550
+
+Norm of the Cartesian gradient     ...    0.0005147804
+RMS gradient                       ...    0.0001715935
+MAX gradient                       ...    0.0003034708
+
+-------
+                         ORCA GEOMETRY RELAXATION STEP
+------------------------------------------------------------------------------
+
+Reading the OPT-File                    .... done
+Getting information on internals        .... done
+Copying old internal coords+grads       .... done
+Making the new internal coordinates     .... (2022 redundants) done
+Validating the new internal coordinates .... (2022 redundants) done
+Calculating the B-matrix                .... done
+Calculating the G,G- and P matrices     .... done
+Transforming gradient to internals      .... done
+Projecting the internal gradient        .... done
+Number of atoms                         ....   3
+Number of internal coordinates          ....   4
+Current Energy                          ....   -93.224280219 Eh
+Current gradient norm                   ....     0.000514780 Eh/bohr
+Maximum allowed component of the step   ....  0.300
+Current trust radius                    ....  0.100
+Evaluating the initial hessian          ....  (read)
+(Reading Exact Hessian)...
+InHessName: ts-hcn.appr.hess	The file <ts-hcn.appr.hess> is opened as a .hess file
+done
+done
+Projecting the Hessian                  .... done
+Diagonalizing the Hessian               .... done
+Dimension of the hessian                ....   4
+Lowest eigenvalues of the Hessian:
+ -0.049364844  0.173049496  1.109411958 1000.000000000
+Hessian has   1 negative eigenvalues
+Taking P-RFO step
+Searching for lambda that maximizes along the lowest mode
+TS mode is mode number   0 with eigenvalue  -0.04936484 and components:
+   1.   -0.02575036
+   2.    0.73719694
+   3.   -0.40253261
+   4.    0.54207481
+
+Lambda that maximizes along the TS mode:       0.00000000
+Searching for lambda that minimizes along all other modes
+In cycle   1: lambdaN =  -0.00000061   step =   0.00000061
+In cycle   2: lambdaN =  -0.00000061   step =   0.00000000
+Lambda that minimizes along all other modes:  -0.00000061
+The final length of the internal step   ....       0.0019
+Converting the step to Cartesian space:
+ Initial RMS(Int)=    0.0009431844
+Transforming coordinates:
+ Iter   0:  RMS(Cart)=    0.0004154094 RMS(Int)=    0.0009432248
+done
+Storing new coordinates                 .... done
+
+                                .--------------------.
+          ----------------------|Geometry convergence|-------------------------
+          Item                value                   Tolerance       Converged
+          ---------------------------------------------------------------------
+          RMS gradient        0.0001626911            0.0001000000      NO
+          MAX gradient        0.0002807935            0.0003000000      YES
+          RMS step            0.0009431844            0.0020000000      YES
+          MAX step            0.0017055030            0.0040000000      YES
+          -------------------------------------------------------------------------
+          ........................................................
+          Max(Bonds)      0.0009      Max(Angles)    0.01
+          Max(Dihed)        0.00      Max(Improp)    0.00
+          ---------------------------------------------------------------------
+
+The optimization has not yet converged - more geometry cycles are needed
+
+    ---------------------------------------------------------------------------
+         *                GEOMETRY OPTIMIZATION CYCLE   2            *
+         *************************************************************
+---------------------------------
+CARTESIAN COORDINATES (ANGSTROEM)
+---------------------------------
+  C     -0.160707   -0.623977    0.000000
+  N      0.755908    0.132362   -0.000000
+  H     -0.595201    0.491615    0.000000
+
+----------------------------
+               *           SCF CONVERGED AFTER   5 CYCLES          *
+               *****************************************************
+
+Old exchange energy                            :     -2.394141935 Eh
+New exchange energy                            :     -2.394145776 Eh
+Exchange energy change after final integration :     -0.000003841 Eh
+Total energy after final integration           :    -93.224280298 Eh
+             **** ENERGY FILE WAS UPDATED (ts-hcn.en.tmp) ****
+
+----------------
+TOTAL SCF ENERGY
+----------------
+
+Total Energy       :        -93.22428029829778 Eh           -2536.76163 eV
+
+Components:
+Nuclear Repulsion  :         24.00399993829116 Eh             653.18205 eV
+Electronic Energy  :       -117.22827639554475 Eh           -3189.94357 eV
+One Electron Energy:       -172.55915659370464 Eh           -4695.57337 eV
+Two Electron Energy:         55.33088019815988 Eh            1505.62979 eV
+
+Virial components:
+Potential Energy   :       -185.74222099131950 Eh           -5054.30279 eV
+Kinetic Energy     :         92.51794069302171 Eh            2517.54116 eV
+Virial Ratio       :          2.00763462307943
+
+DFT components:
+N(Alpha)           :        7.000000347623 electrons
+N(Beta)            :        7.000000347623 electrons
+N(Total)           :       14.000000695246 electrons
+E(X)               :       -9.541287075376 Eh
+E(C)               :       -0.548259332079 Eh
+E(XC)              :      -10.089546407454 Eh
+
+---------------
+SCF CONVERGENCE
+---------------
+
+  Last Energy change         ...    8.0985e-10  Tolerance :   1.0000e-08
+  Last MAX-Density change    ...    6.8655e-06  Tolerance :   1.0000e-07
+  Last RMS-Density change    ...    1.5305e-06  Tolerance :   5.0000e-09
+  Last Orbital Gradient      ...    4.8968e-06  Tolerance :   1.0000e-05
+  Last Orbital Rotation      ...    6.1437e-06  Tolerance :   1.0000e-05
+  Last DIIS Error            ...    1.9051e-04  Tolerance :   5.0000e-07
+
+Maximum memory used throughout the entire LEANSCF-calculation: 5.0 MB
+
+           ************************************************************
+           *        Program running with 2 parallel MPI-processes     *
+           *              working on a common directory               *
+           ************************************************************
+
+------------------------------------------------------------------------------
+FINAL SINGLE POINT ENERGY       -93.224280298298
+-------------------------   --------------------
+
+           ************************************************************
+           *        Program running with 2 parallel MPI-processes     *
+           *              working on a common directory               *
+           ************************************************************
+
+--------------------------------------------------------------------------------
+CARTESIAN GRADIENT
+------------------
+
+   1   C   :    0.000046951    0.000004300   -0.000000018
+   2   N   :   -0.000065632   -0.000022695    0.000000011
+   3   H   :    0.000018681    0.000018395    0.000000007
+
+Difference to translation invariance:
+           :    0.0000000000    0.0000000000    0.0000000000
+
+Difference to rotation invariance:
+           :    0.0000000298   -0.0000000127    0.0000000095
+
+Norm of the Cartesian gradient     ...    0.0000879362
+RMS gradient                       ...    0.0000293121
+MAX gradient                       ...    0.0000656316
+
+-------
+                         ORCA GEOMETRY RELAXATION STEP
+------------------------------------------------------------------------------
+
+Reading the OPT-File                    .... done
+Getting information on internals        .... done
+Copying old internal coords+grads       .... done
+Making the new internal coordinates     .... (2022 redundants) done
+Validating the new internal coordinates .... (2022 redundants) done
+Calculating the B-matrix                .... done
+Calculating the G,G- and P matrices     .... done
+Transforming gradient to internals      .... done
+Projecting the internal gradient        .... done
+Number of atoms                         ....   3
+Number of internal coordinates          ....   4
+Current Energy                          ....   -93.224280298 Eh
+Current gradient norm                   ....     0.000087936 Eh/bohr
+Maximum allowed component of the step   ....  0.300
+Current trust radius                    ....  0.100
+
+(DQ * DQ)^2 = 0.00000000000241     Bofill update is skipped
+Updating the Hessian (Bofill)           ....
+(DQ * DQ)^2 = 0.00000000001266     Bofill update is skipped
+done
+Diagonalizing the Hessian               .... done
+Dimension of the hessian                ....   4
+Lowest eigenvalues of the Hessian:
+ -0.049364844  0.173049496  1.109411958 1000.000000000
+Hessian has   1 negative eigenvalues
+Taking P-RFO step
+Searching for lambda that maximizes along the lowest mode
+TS mode is mode number   0 with eigenvalue  -0.04936484 and components:
+   1.   -0.02575036
+   2.    0.73719694
+   3.   -0.40253261
+   4.    0.54207481
+
+Lambda that maximizes along the TS mode:       0.00000002
+Searching for lambda that minimizes along all other modes
+In cycle   1: lambdaN =  -0.00000000   step =   0.00000000
+Lambda that minimizes along all other modes:  -0.00000000
+The final length of the internal step   ....       0.0007
+Converting the step to Cartesian space:
+ Initial RMS(Int)=    0.0003262011
+Transforming coordinates:
+ Iter   0:  RMS(Cart)=    0.0001533151 RMS(Int)=    0.0003262019
+done
+Storing new coordinates                 .... done
+The predicted energy change is          ....     0.000000009
+Previously predicted energy change      ....    -0.000000305
+Actually observed energy change         ....    -0.000000079
+Ratio of predicted to observed change   ....     0.260338363
+New trust radius                        ....     0.100000000
+
+                                .--------------------.
+          ----------------------|Geometry convergence|-------------------------
+          Item                value                   Tolerance       Converged
+          ---------------------------------------------------------------------
+          Energy change      -0.0000000793            0.0000050000      YES
+          RMS gradient        0.0000311438            0.0001000000      YES
+          MAX gradient        0.0000498608            0.0003000000      YES
+          RMS step            0.0003262011            0.0020000000      YES
+          MAX step            0.0004966369            0.0040000000      YES
+          -------------------------------------------------------------------------
+          ........................................................
+          Max(Bonds)      0.0003      Max(Angles)    0.02
+          Max(Dihed)        0.00      Max(Improp)    0.00
+          ---------------------------------------------------------------------
+
+                    ***********************HURRAY********************
+                    ***        THE OPTIMIZATION HAS CONVERGED     ***
+                    *************************************************
+
+    ---------------------------------------------------------------------------
+                 *** FINAL ENERGY EVALUATION AT THE STATIONARY POINT ***
+                 ***               (AFTER    2 CYCLES)               ***
+                 *******************************************************
+
+           ************************************************************
+           *        Program running with 2 parallel MPI-processes     *
+           *              working on a common directory               *
+           ************************************************************
+------------------------------------------------------------------------------
+               *           SCF CONVERGED AFTER   3 CYCLES          *
+               *****************************************************
+
+Old exchange energy                            :     -2.394138692 Eh
+New exchange energy                            :     -2.394139464 Eh
+Exchange energy change after final integration :     -0.000000772 Eh
+Total energy after final integration           :    -93.224277234 Eh
+             **** ENERGY FILE WAS UPDATED (ts-hcn.en.tmp) ****
+
+----------------
+TOTAL SCF ENERGY
+----------------
+
+Total Energy       :        -93.22427723358179 Eh           -2536.76155 eV
+
+Components:
+Nuclear Repulsion  :         24.00373669622345 Eh             653.17488 eV
+Electronic Energy  :       -117.22801315785344 Eh           -3189.93641 eV
+One Electron Energy:       -172.55863116833490 Eh           -4695.55907 eV
+Two Electron Energy:         55.33061801048145 Eh            1505.62266 eV
+
+Virial components:
+Potential Energy   :       -185.74222376462245 Eh           -5054.30286 eV
+Kinetic Energy     :         92.51794653104065 Eh            2517.54131 eV
+Virial Ratio       :          2.00763452637056
+
+DFT components:
+N(Alpha)           :        7.000000343810 electrons
+N(Beta)            :        7.000000343810 electrons
+N(Total)           :       14.000000687620 electrons
+E(X)               :       -9.541277231131 Eh
+E(C)               :       -0.548258668624 Eh
+E(XC)              :      -10.089535899756 Eh
+
+---------------
+SCF CONVERGENCE
+---------------
+
+  Last Energy change         ...    4.9527e-09  Tolerance :   1.0000e-08
+  Last MAX-Density change    ...    7.2405e-05  Tolerance :   1.0000e-07
+  Last RMS-Density change    ...    1.0839e-05  Tolerance :   5.0000e-09
+  Last Orbital Gradient      ...    3.8649e-05  Tolerance :   1.0000e-05
+  Last Orbital Rotation      ...    4.4190e-05  Tolerance :   1.0000e-05
+  Last DIIS Error            ...    1.1408e-04  Tolerance :   5.0000e-07
+
+----------------
+FINAL SINGLE POINT ENERGY       -93.224277233582
+-------------------------   --------------------
+
+                                *** OPTIMIZATION RUN DONE ***
+
+                    ***********************HURRAY************************
+                    ***        THE TS OPTIMIZATION HAS CONVERGED      ***
+                    *****************************************************
+
+---------------------------------------------------------------
+                      PATH SUMMARY FOR NEB-TS
+---------------------------------------------------------------
+All forces in Eh/Bohr. Global forces for TS.
+
+Image     E(Eh)   dE(kcal/mol)  max(|Fp|)  RMS(Fp)
+  0     -93.29256     0.00       0.00660   0.00290
+  1     -93.25582    23.05       0.00161   0.00094
+  2     -93.23365    36.96       0.00086   0.00045
+  3     -93.22428    42.84       0.00031   0.00017 <= CI
+ TS     -93.22428    42.85       0.00007   0.00003 <= TS
+  4     -93.23195    38.03       0.00376   0.00216
+  5     -93.24514    29.75       0.01028   0.00572
+  6     -93.25986    20.52       0.00298   0.00175
+  7     -93.27453    11.31       0.00347   0.00166
+----------
+STATISTICS
+----------
+
+For the individual parts of the NEB, NEB-CI or NEB-TS run:
+
+Number of iterations:
+     NEB                               ... 8  72.7%
+     TS optimization                   ... 3  27.3%
+Number of SCF / gradient calculations:
+     NEB                               ... 62  95.4%
+     TS optimization                   ... 3  4.6%
+
+----------
+                             ****ORCA TERMINATED NORMALLY****

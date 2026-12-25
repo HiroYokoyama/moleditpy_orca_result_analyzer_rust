@@ -33,6 +33,19 @@ def _make_host(coords, n_atoms):
         current_mol=object(),
     )
     context = MagicMock()
+
+    def _set_atom_colors(colors):
+        for idx, color in colors.items():
+            if color is None:
+                v3d._plugin_color_overrides.pop(idx, None)
+            else:
+                v3d._plugin_color_overrides[idx] = color
+        if mw.current_mol:
+            context.draw_molecule_3d(mw.current_mol)
+
+    ctrl = MagicMock()
+    ctrl.set_atom_colors = MagicMock(side_effect=_set_atom_colors)
+    context.get_3d_controller.return_value = ctrl
     return types.SimpleNamespace(
         mw=mw,
         context=context,
@@ -169,6 +182,8 @@ class TestChargeDialog(unittest.TestCase):
     def test_apply_colors_writes_overrides(self):
         dlg, host = self._dialog()
         dlg.apply_colors()
+        ctrl = host.context.get_3d_controller.return_value
+        ctrl.set_atom_colors.assert_called_once()
         overrides = host.mw.view_3d_manager._plugin_color_overrides
         self.assertEqual(set(overrides.keys()), {0, 1, 2})
         # each override is a hex color string
@@ -464,3 +479,73 @@ class TestMissingSavedScheme(unittest.TestCase):
 
         dlg = ChargeDialog(_make_host([[0, 0, 0]] * 3, 3), _charges())
         self.assertEqual(dlg.current_scheme, "Red(-) - White - Blue(+)")
+
+
+class TestCustomSchemeAndColoringPaths(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        saved = _C.__file__
+        _C.__file__ = os.path.join(self._tmp.name, "charge_analysis.py")
+        self.addCleanup(lambda: setattr(_C, "__file__", saved))
+
+    def test_edit_custom_scheme_creates_and_persists_scheme(self):
+        from unittest.mock import patch
+
+        dlg = ChargeDialog(_make_host(COORDS, 3), _charges())
+        c1, c2 = MagicMock(), MagicMock()
+        c1.isValid.return_value = True
+        c1.name.return_value = "#112233"
+        c2.isValid.return_value = True
+        c2.name.return_value = "#445566"
+
+        with (
+            patch.object(_C.QInputDialog, "getText", return_value=("MyScheme", True)),
+            patch.object(_C.QInputDialog, "getInt", return_value=(2, True)),
+            patch.object(_C.QColorDialog, "getColor", side_effect=[c1, c2]),
+        ):
+            dlg.edit_custom_scheme()
+
+        self.assertIn("Custom: MyScheme", dlg.schemes)
+        self.assertEqual(dlg.schemes["Custom: MyScheme"], ["#112233", "#445566"])
+
+    def test_edit_custom_scheme_cancel_paths_make_no_change(self):
+        from unittest.mock import patch
+
+        dlg = ChargeDialog(_make_host(COORDS, 3), _charges())
+        before = set(dlg.schemes)
+
+        with patch.object(_C.QInputDialog, "getText", return_value=("", False)):
+            dlg.edit_custom_scheme()
+        self.assertEqual(set(dlg.schemes), before)
+
+        with (
+            patch.object(_C.QInputDialog, "getText", return_value=("X", True)),
+            patch.object(_C.QInputDialog, "getInt", return_value=(3, False)),
+        ):
+            dlg.edit_custom_scheme()
+        self.assertEqual(set(dlg.schemes), before)
+
+        invalid_color = MagicMock()
+        invalid_color.isValid.return_value = False
+        with (
+            patch.object(_C.QInputDialog, "getText", return_value=("X", True)),
+            patch.object(_C.QInputDialog, "getInt", return_value=(2, True)),
+            patch.object(_C.QColorDialog, "getColor", return_value=invalid_color),
+        ):
+            dlg.edit_custom_scheme()
+        self.assertEqual(set(dlg.schemes), before)
+
+    def test_apply_coloring_removes_old_labels_and_scalar_bar_safely(self):
+        host = _make_host(COORDS, 3)
+        dlg = ChargeDialog(host, _charges())
+        dlg.chk_show_labels.setChecked(True)
+        dlg._charge_labels = [object()]
+        dlg._charge_scalar_bar = object()
+        host.mw.plotter.remove_actor = MagicMock(side_effect=RuntimeError("gone"))
+
+        # Must survive remove_actor failures and apply colors via set_atom_colors.
+        dlg.apply_colors()
+        ctrl = host.context.get_3d_controller.return_value
+        ctrl.set_atom_colors.assert_called_once()
+        self.assertEqual(set(ctrl.set_atom_colors.call_args[0][0].keys()), {0, 1, 2})

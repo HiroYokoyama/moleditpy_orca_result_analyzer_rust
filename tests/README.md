@@ -88,7 +88,18 @@ its Agg backend from `sys.modules` at call time.
 
 ## Sample output files
 
-Real ORCA output lives in `tests/sample_outputs/` (19 files). Files ending
+`tests/sample_outputs/` holds real ORCA output, one folder per purpose:
+
+| Folder | What | Read by |
+|---|---|---|
+| `basic/` | One typical file per kind of job, listed below | most parser and window tests |
+| `job_outputs/` | Every output of the reference jobs, failed runs included | `test_job_outputs.py` |
+| `result_tables/` | Jobs behind the property windows | `test_result_tables.py` |
+| `feature_reference/` | Jobs checked value by value | `test_feature_reference_*.py` |
+| `mo_reference/` | Orbitals with reference data to compare with | `test_mo_reference_*.py` |
+| `program_grids/` | Grids written by ORCA's own programs (xz-compressed) | `test_against_orca_tools.py` |
+
+Files in `basic/` ending
 `_5` are ORCA 5 counterparts of the same calculation, used for cross-version
 consistency checks.
 
@@ -119,6 +130,14 @@ checked in `test_feature_reference_orca7.py`: H₂O Raman (`!Raman` and `%elprop
 the HCN ⇌ HNC transition state and IRC, triplet O₂, benzene TD-DFT and NMR,
 MOIST/CPCM/MP2 final-energy last-wins checks, `cc-pV5Z` MO orthonormality, and
 pointwise comparison against ORCA 7.0.0 `.cube` files.
+
+`sample_outputs/result_tables/` holds the ORCA 6.1.1 and 7.0.0 runs behind
+`test_result_tables.py`: EPR, spin-orbit coupling, ESD, solvation, EDA, LED and GOAT.
+
+`sample_outputs/program_grids/` (xz-compressed) holds outputs with what ORCA's own
+programs made of them: cube files of `%plots`, `orca_vpot` and `orca_mapspc`.
+`test_against_orca_tools.py` compares the plugin's densities, potential and
+spectra with them at every point.
 
 See `tests/sample_outputs/NOTICE` for the licensing position on these files —
 they are ORCA output, excluded from this project's LGPL-3.0-or-later licence.

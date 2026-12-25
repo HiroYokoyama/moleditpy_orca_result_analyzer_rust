@@ -16,13 +16,10 @@ _mod = load_standalone_parser("orca_parser_split_check")
 OrcaParser = _mod.OrcaParser
 ParseCancelled = _mod.ParseCancelled
 
-from _parser_loader import _PKG_DIR
-
-sys.path.insert(0, _PKG_DIR)
-import parser_structure as _pstruct
-import parser_electronic as _pelec
-import parser_properties as _pprops
-import parser_spectra as _pspec
+_pstruct = sys.modules[f"{_mod.__package__}.parser_structure"]
+_pelec = sys.modules[f"{_mod.__package__}.parser_electronic"]
+_pprops = sys.modules[f"{_mod.__package__}.parser_properties"]
+_pspec = sys.modules[f"{_mod.__package__}.parser_spectra"]
 
 _EXPECTED = {
     "_StructureParsingMixin": (
@@ -41,6 +38,8 @@ _EXPECTED = {
             "parse_gradient",
             "parse_gradients",
             "parse_scan_results_table",
+            "_scan_step_headers",
+            "_set_scan_position",
         ],
     ),
     "_ElectronicParsingMixin": (
@@ -62,6 +61,11 @@ _EXPECTED = {
             "parse_dispersion",
             "parse_energy_components",
             "parse_mayer_bond_orders",
+            "_nbo_spin_ranges",
+            "_last_with",
+            "_nbo_totals_from",
+            "_nbo_bending_rows",
+            "_nbo_hybrid_rows",
             "parse_nbo_orbitals",
             "parse_nbo_perturbation",
             "parse_nbo_hybrids",
@@ -77,8 +81,13 @@ _EXPECTED = {
         _pspec._SpectraParsingMixin,
         [
             "parse_nmr",
+            "_multireference_roots",
             "parse_tddft",
+            "_refer_to_spin_flip_ground_state",
             "parse_thermal",
+            "_read_cartesian_coords",
+            "_format_frequency_set_label",
+            "_parse_frequency_block",
             "parse_frequencies",
             "_find_intensity_column",
             "_parse_dipole_derivative",

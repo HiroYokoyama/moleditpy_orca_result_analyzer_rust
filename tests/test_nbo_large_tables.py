@@ -252,7 +252,7 @@ class RealOrcaSample(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         path = os.path.join(
-            os.path.dirname(__file__), "sample_outputs", "c33cl-nbo7.out"
+            os.path.dirname(__file__), "sample_outputs", "basic", "c33cl-nbo7.out"
         )
         with open(path, encoding="utf-8") as handle:
             text = handle.read()

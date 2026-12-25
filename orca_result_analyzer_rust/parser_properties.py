@@ -14,6 +14,32 @@ def _has_spin_column(lines, start):
     return start != -1 and "SPIN POPULATIONS" in lines[start].upper()
 
 
+def _starts_nbo_run(line):
+    """Whether *line* is the banner opening an NBO program run."""
+    return "N A T U R A L   A T O M I C   O R B I T A L" in line.upper()
+
+
+def _first_in_last_nbo_run(lines, title):
+    """Index of the first *title* line within the last NBO run that has one, or None."""
+    title = title.lower()
+    start = None
+    found_in_run = False
+    for i, line in enumerate(lines):
+        if _starts_nbo_run(line):
+            found_in_run = False
+        elif not found_in_run and title in line.lower():
+            start = i
+            found_in_run = True
+    return start
+
+
+_NBO_SPIN_BANNER = re.compile(r"^\s*\*{3,}\s*(Alpha|Beta)\s+spin orbitals\s*\*{3,}\s*$")
+_NBO_TOTAL = re.compile(
+    r"^\s*(Total Lewis|Valence non-Lewis|Rydberg non-Lewis|Total non-Lewis)"
+    r"\s+(\d+\.\d+)\s+\(\s*(\d+\.\d+)%"
+)
+
+
 def _split_atom_label(line):
     """Split a table row, separating a fused label such as "Cl101" from 100 on."""
     return re.sub(r"^\s*([A-Z][a-z]?)(\d+)(?=\s)", r"\1 \2", line).split()
@@ -263,6 +289,36 @@ class _PropertyParsingMixin:
 
         self.data["mayer_bond_orders"] = bonds
 
+    def _nbo_spin_ranges(self):
+        """(spin, first, end) line ranges whose NBO tables belong together.
+
+        An open-shell job analyses the alpha and the beta set separately, each
+        under its own banner in the last NBO run; spin is then "alpha" or
+        "beta". A closed-shell job has one range, the whole file, spin None.
+        """
+        runs = [i for i, line in enumerate(self.lines) if _starts_nbo_run(line)] or [0]
+        # A last run cut before its spin sets leaves those of the run before it.
+        for run, run_end in reversed(list(zip(runs, runs[1:] + [len(self.lines)]))):
+            banners = [
+                (i, match.group(1).lower())
+                for i in range(run, run_end)
+                for match in [_NBO_SPIN_BANNER.match(self.lines[i])]
+                if match
+            ]
+            if banners:
+                ends = [i for i, _spin in banners[1:]] + [run_end]
+                return [(spin, i, end) for (i, spin), end in zip(banners, ends)]
+            if self._last_with("NATURAL BOND ORBITALS (Summary)", run, run_end):
+                break
+        return [(None, 0, len(self.lines))]
+
+    def _last_with(self, text, first, end):
+        """Index of the last line in [first, end) containing *text*, or None."""
+        for i in range(end - 1, first - 1, -1):
+            if text in self.lines[i]:
+                return i
+        return None
+
     def parse_nbo_orbitals(self):
         """Parse the "NATURAL BOND ORBITALS (Summary)" table (NBO analysis).
 
@@ -270,42 +326,44 @@ class _PropertyParsingMixin:
             1. CR ( 1) O  1             1.99996   -18.75648
             4. BD ( 1) O  1- H  2       1.99864    -0.60737  23(v)
             6. BD*( 1) O  1- H  2       0.00013     0.38562
-        Stored as a list of {index, type, atoms, occupancy, energy}, or [].
+        Stored as a list of {index, type, atoms, occupancy, energy}, or []; an
+        open-shell job's entries also carry their "spin" set.
         Types: CR (core), LP (lone pair), BD (bond), BD* (antibond),
         RY/RY* (Rydberg), LV (lone vacancy).
 
         If the section appears more than once (e.g. multiple NBO analyses
         across an optimization/scan job), the last occurrence wins.
         """
-        self.data["nbo_orbitals"] = []
-        start = -1
-        for i, line in enumerate(self.lines):
-            if "NATURAL BOND ORBITALS (Summary)" in line:
-                start = i
-        if start == -1:
-            return
         pattern = re.compile(
             r"^\s*(\d+)\.\s+(\S+?)\s*\(\s*\d+\)\s*(.+?)\s{2,}(\d+\.\d+)\s+(-?\d+\.\d+)"
         )
         orbitals = []
-        for j in range(start + 1, len(self.lines)):
-            line = self.lines[j]
-            if "NBO analysis completed" in line or (orbitals and "Total Lewis" in line):
-                break
-            m = pattern.match(line)
-            if m:
+        for spin, first, end in self._nbo_spin_ranges():
+            start = self._last_with("NATURAL BOND ORBITALS (Summary)", first, end)
+            if start is None:
+                continue
+            found = False
+            for line in self.lines[start + 1 : end]:
+                if "NBO analysis completed" in line or (
+                    found and "Total Lewis" in line
+                ):
+                    break
+                m = pattern.match(line)
+                if not m:
+                    continue
+                found = True
                 atoms_str = m.group(3).strip()
-                atom_indices = [int(n) - 1 for n in re.findall(r"\d+", atoms_str)]
-                orbitals.append(
-                    {
-                        "index": int(m.group(1)),
-                        "type": m.group(2),
-                        "atoms": atoms_str,
-                        "atom_indices": atom_indices,
-                        "occupancy": float(m.group(4)),
-                        "energy": float(m.group(5)),
-                    }
-                )
+                orbital = {
+                    "index": int(m.group(1)),
+                    "type": m.group(2),
+                    "atoms": atoms_str,
+                    "atom_indices": [int(n) - 1 for n in re.findall(r"\d+", atoms_str)],
+                    "occupancy": float(m.group(4)),
+                    "energy": float(m.group(5)),
+                }
+                if spin:
+                    orbital["spin"] = spin
+                orbitals.append(orbital)
         self.data["nbo_orbitals"] = orbitals
 
     def parse_nbo_perturbation(self):
@@ -320,36 +378,36 @@ class _PropertyParsingMixin:
         If the section appears more than once (e.g. multiple NBO analyses
         across an optimization/scan job), the last occurrence wins.
         """
-        self.data["nbo_perturbation"] = []
-        start = -1
-        for i, line in enumerate(self.lines):
-            if "SECOND ORDER PERTURBATION THEORY ANALYSIS" in line.upper():
-                start = i
-        if start == -1:
-            return
         pattern = re.compile(
             r"^\s*(\d+)\.\s+(\S.*?\S)\s+(\d+)\.\s+(\S.*?\S)\s+"
             r"(\d+\.\d+)\s+(-?\d+\.\d+)\s+(-?\d+\.\d+)\s*$"
         )
         inter = []
-        for j in range(start + 1, len(self.lines)):
-            line = self.lines[j]
-            if (
-                "NATURAL BOND ORBITALS (Summary)" in line
-                or "NBO analysis completed" in line
-            ):
-                break
-            m = pattern.match(line)
-            if m:
-                inter.append(
-                    {
-                        "donor": f"{m.group(1)}. {m.group(2)}",
-                        "acceptor": f"{m.group(3)}. {m.group(4)}",
-                        "e2_kcal": float(m.group(5)),
-                        "e_diff": float(m.group(6)),
-                        "fock": float(m.group(7)),
-                    }
-                )
+        for spin, first, end in self._nbo_spin_ranges():
+            start = self._last_with(
+                "SECOND ORDER PERTURBATION THEORY ANALYSIS", first, end
+            )
+            if start is None:
+                continue
+            for line in self.lines[start + 1 : end]:
+                if (
+                    "NATURAL BOND ORBITALS (Summary)" in line
+                    or "NBO analysis completed" in line
+                ):
+                    break
+                m = pattern.match(line)
+                if not m:
+                    continue
+                entry = {
+                    "donor": f"{m.group(1)}. {m.group(2)}",
+                    "acceptor": f"{m.group(3)}. {m.group(4)}",
+                    "e2_kcal": float(m.group(5)),
+                    "e_diff": float(m.group(6)),
+                    "fock": float(m.group(7)),
+                }
+                if spin:
+                    entry["spin"] = spin
+                inter.append(entry)
         self.data["nbo_perturbation"] = inter
 
     def parse_nbo_totals(self):
@@ -363,14 +421,23 @@ class _PropertyParsingMixin:
         "valence_nonlewis_pct", "rydberg_nonlewis", "rydberg_nonlewis_pct"}
         (occupancies in electrons, percents of the total), or None when the
         job printed no NBO summary. The same lines also appear in the NPA
-        summary block, and open-shell jobs print one footer per spin set;
-        the first occurrence of each label wins (the alpha set in
-        open-shell jobs), consistent with the NPA charge reader.
+        summary block; the first occurrence of each label in the last NBO
+        run wins, consistent with the NPA charge reader. Open-shell jobs print
+        one footer per spin set: nbo_totals then holds the alpha set's and
+        nbo_totals_beta the beta set's, each with its "spin".
         """
-        pattern = re.compile(
-            r"^\s*(Total Lewis|Valence non-Lewis|Rydberg non-Lewis|Total non-Lewis)"
-            r"\s+(\d+\.\d+)\s+\(\s*(\d+\.\d+)%"
-        )
+        self.data["nbo_totals_beta"] = None
+        ranges = self._nbo_spin_ranges()
+        self.data["nbo_totals"] = None
+        for spin, first, end in ranges:
+            totals = self._nbo_totals_from(self.lines[first:end])
+            if totals and spin:
+                totals["spin"] = spin
+            self.data["nbo_totals_beta" if spin == "beta" else "nbo_totals"] = totals
+
+    @staticmethod
+    def _nbo_totals_from(lines):
+        """Lewis / non-Lewis totals of the last NBO run in *lines*, or None."""
         keys = {
             "Total Lewis": "lewis",
             "Valence non-Lewis": "valence_nonlewis",
@@ -378,8 +445,15 @@ class _PropertyParsingMixin:
             "Total non-Lewis": "total_nonlewis",
         }
         found = {}
-        for line in self.lines:
-            match = pattern.match(line)
+        new_run = False
+        for line in lines:
+            if _starts_nbo_run(line):
+                new_run = True
+                continue
+            match = _NBO_TOTAL.match(line)
+            if match and new_run:
+                found = {}
+                new_run = False
             if match and keys[match.group(1)] not in found:
                 found[keys[match.group(1)]] = (
                     float(match.group(2)),
@@ -391,12 +465,12 @@ class _PropertyParsingMixin:
             for key, (occupancy, pct) in found.items():
                 totals[key] = occupancy
                 totals[f"{key}_pct"] = pct
-        self.data["nbo_totals"] = totals
+        return totals
 
     def parse_nbo_population(self):
         """Per-atom NPA breakdown: charge, Core, Valence, Rydberg, Total.
 
-        Reads the first "Summary of Natural Population Analysis" table —
+        Reads the last NBO run's first "Summary of Natural Population Analysis" table —
         the same table parse_charges takes the NBO charges from, keeping
         its remaining columns. The first table is the spin-summed one in
         open-shell jobs (per-spin tables follow it). Each entry is
@@ -405,16 +479,11 @@ class _PropertyParsingMixin:
         """
         row_pattern = re.compile(
             r"^\s*([A-Z][a-z]?)\s*(\d+)\s+(-?\d+\.\d+)\s+(\d+\.\d+)\s+"
-            r"(\d+\.\d+)\s+(\d+\.\d+)\s+(\d+\.\d+)\s*$"
+            r"(\d+\.\d+)\s+(\d+\.\d+)\s+(\d+\.\d+)(?:\s+-?\d+\.\d+)?\s*$"
         )
         rows = []
-        start = next(
-            (
-                i
-                for i, line in enumerate(self.lines)
-                if "Summary of Natural Population Analysis" in line
-            ),
-            None,
+        start = _first_in_last_nbo_run(
+            self.lines, "Summary of Natural Population Analysis"
         )
         if start is not None:
             for line in self.lines[start:]:
@@ -443,20 +512,13 @@ class _PropertyParsingMixin:
         {"index", "element", "core": True,
          "orbitals": {"2s": 1.75, "2p": 5.12, "3p": 0.01},
          "raw": "[core]2s( 1.75)2p( 5.12)3p( 0.01)"}.
-        First table wins, as for parse_nbo_population; [] when absent.
+        The last run's first table wins, as for parse_nbo_population; [] when absent.
         """
         orbital_pattern = re.compile(
             r"(\d+[a-z][a-z0-9]*)\(\s*(\d+\.\d+)\)", re.IGNORECASE
         )
         configs = []
-        start = next(
-            (
-                i
-                for i, line in enumerate(self.lines)
-                if "Natural Electron Configuration" in line
-            ),
-            None,
-        )
+        start = _first_in_last_nbo_run(self.lines, "Natural Electron Configuration")
         if start is not None:
             for line in self.lines[start + 1 :]:
                 match = re.match(r"^\s*([A-Z][a-z]?)\s*(\d+)\s+(\S.*)$", line)
@@ -483,12 +545,12 @@ class _PropertyParsingMixin:
     def parse_nbo_nao(self):
         """Natural atomic orbital (NAO) occupancies and energies.
 
-        Reads the first "Natural atomic orbital occupancies" table.
+        Reads the last NBO run's first "Natural atomic orbital occupancies" table.
         Each entry is {"index", "element", "atom", "lang", "kind",
         "ao", "occupancy", "energy"} where kind is Cor/Val/Ryd and ao
         the orbital label inside the parentheses (e.g. "2p"). The first
-        table is the spin-summed one in open-shell jobs; NBO 3.1 prints
-        no Energy column there, so energy is None for its rows.
+        table is the spin-summed one in open-shell jobs, with a spin density
+        in place of the energy, so energy is None for its rows.
         [] when no table was printed.
         """
         row_pattern = re.compile(
@@ -496,17 +558,13 @@ class _PropertyParsingMixin:
             r"(Cor|Val|Ryd)\(\s*([^)]+)\)\s+(\d+\.\d+)(?:\s+(-?\d+\.\d+))?\s*$"
         )
         rows = []
-        start = next(
-            (
-                i
-                for i, line in enumerate(self.lines)
-                if "natural atomic orbital occupancies" in line.lower()
-            ),
-            None,
-        )
+        start = _first_in_last_nbo_run(self.lines, "natural atomic orbital occupancies")
         if start is not None:
             gap = 0
+            has_energy = True
             for line in self.lines[start + 1 :]:
+                if not rows and "Occupancy" in line:
+                    has_energy = "Energy" in line
                 if rows and "natural atomic orbital occupancies" in line.lower():
                     break  # the next (per-spin) NAO table begins
                 match = row_pattern.match(line)
@@ -522,7 +580,9 @@ class _PropertyParsingMixin:
                             "ao": match.group(6).strip(),
                             "occupancy": float(match.group(7)),
                             "energy": (
-                                float(match.group(8)) if match.group(8) else None
+                                float(match.group(8))
+                                if match.group(8) and has_energy
+                                else None
                             ),
                         }
                     )
@@ -547,6 +607,17 @@ class _PropertyParsingMixin:
         (e.g. a lone pair has no line of centers). [] when no table
         printed any rows — NBO only prints rows above its thresholds.
         """
+        entries = []
+        for spin, first, end in self._nbo_spin_ranges():
+            rows = self._nbo_bending_rows(first, end)
+            if spin:
+                for row in rows:
+                    row["spin"] = spin
+            entries.extend(rows)
+        self.data["nbo_bending"] = entries
+
+    def _nbo_bending_rows(self, first, end):
+        """Rows of the last bending table in lines [first, end) that has any."""
         row_pattern = re.compile(
             r"^\s*(\d+)\.\s+(.+?)\s{2,}"
             r"((?:--|-?\d+\.\d+)(?:\s+(?:--|-?\d+\.\d+)){7})\s*$"
@@ -554,15 +625,15 @@ class _PropertyParsingMixin:
         entries = []
         starts = [
             i
-            for i, line in enumerate(self.lines)
-            if "nho directionality" in line.lower()
+            for i in range(first, end)
+            if "nho directionality" in self.lines[i].lower()
         ]
         for start in reversed(starts):
             entries = []
             i = start
-            while i < len(self.lines) and "====" not in self.lines[i]:
+            while i < end and "====" not in self.lines[i]:
                 i += 1
-            for line in self.lines[i + 1 :]:
+            for line in self.lines[i + 1 : end]:
                 match = row_pattern.match(line)
                 if not match:
                     if entries:
@@ -603,7 +674,7 @@ class _PropertyParsingMixin:
                 )
             if entries:
                 break
-        self.data["nbo_bending"] = entries
+        return entries
 
     def parse_nbo_hybrids(self):
         """Augment nbo_orbitals with per-atom hybridization (%s / %p / %d).
@@ -625,14 +696,19 @@ class _PropertyParsingMixin:
         orbitals = self.data.get("nbo_orbitals", [])
         if not orbitals:
             return
+        for orb in orbitals:
+            orb["hybrids"] = []
+        for spin, first, end in self._nbo_spin_ranges():
+            start = self._last_with("Bond orbital / Coefficients / Hybrids", first, end)
+            if start is None:
+                continue
+            hybrids = self._nbo_hybrid_rows(start, end)
+            for orb in orbitals:
+                if orb.get("spin") == spin:
+                    orb["hybrids"] = hybrids.get(orb["index"], [])
 
-        start = -1
-        for i, line in enumerate(self.lines):
-            if "Bond orbital / Coefficients / Hybrids" in line:
-                start = i
-        if start == -1:
-            return
-
+    def _nbo_hybrid_rows(self, start, end):
+        """{NBO index: hybrid components} from the block at *start*."""
         s_re = re.compile(r"s\(\s*([\d.]+)%\)")
         p_re = re.compile(r"p\s*[\d.]*\(\s*([\d.]+)%\)")
         d_re = re.compile(r"d\s*[\d.]*\(\s*([\d.]+)%\)")
@@ -685,8 +761,7 @@ class _PropertyParsingMixin:
             "NATURAL BOND ORBITALS (Summary)",
             "NBO analysis completed",
         )
-        for j in range(start + 1, len(self.lines)):
-            line = self.lines[j]
+        for line in self.lines[start + 1 : end]:
             if any(mk in line for mk in end_markers):
                 break
 
@@ -711,8 +786,7 @@ class _PropertyParsingMixin:
                 if comp is not None:
                     hybrids.setdefault(current_idx, []).append(comp)
 
-        for orb in orbitals:
-            orb["hybrids"] = hybrids.get(orb["index"], [])
+        return hybrids
 
     def parse_charges(self):
         """Extract every available atomic-charge scheme into self.data["charges"]."""
@@ -740,7 +814,7 @@ class _PropertyParsingMixin:
                 hirshfeld_start = i
             elif "MAYER POPULATION ANALYSIS" in uu:
                 mayer_start = i
-            elif "N A T U R A L   A T O M I C   O R B I T A L" in uu:
+            elif _starts_nbo_run(line):
                 nbo_run_read = False
             elif "NATURAL POPULATIONS" in uu and not nbo_run_read:
                 # The first table of an NBO run is the spin-summed one; an
@@ -771,9 +845,7 @@ class _PropertyParsingMixin:
             elif "FRONTIER MOLECULAR ORBITAL POPULATION ANALYSIS" in uu:
                 fmo_start = i
 
-        def parse_standard_block(
-            start_idx, header_lines=2, spin=False, mbis=False
-        ):
+        def parse_standard_block(start_idx, header_lines=2, spin=False, mbis=False):
             res = []
             if start_idx == -1:
                 return res
@@ -937,12 +1009,10 @@ class _PropertyParsingMixin:
             # 1. Try to find Detailed Summary Table first
             # "Summary of Natural Population Analysis"
             summary_start = -1
-            # Search a bit deeper than nbo_start, as "NATURAL POPULATIONS" might be just one header
-            # But usually the summary is a distinct block.
-            # Let's search the whole file? No, usually near the end or after NBO analysis
-            # Optimization: Look forward from nbo_start
-
-            for i in range(nbo_start, min(nbo_start + 2000, len(self.lines))):
+            # The NAO table before it has a row per basis function, so no line limit.
+            for i in range(nbo_start, len(self.lines)):
+                if _starts_nbo_run(self.lines[i]):
+                    break
                 if "Summary of Natural Population Analysis" in self.lines[i]:
                     summary_start = i
                     break

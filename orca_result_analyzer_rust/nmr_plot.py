@@ -666,22 +666,21 @@ class _NMRPlotMixin:
                                 and other_item.get("atom_sym", "").strip().upper()
                                 == peak_nuc
                             ):
-                                J = abs(c["coupling"])
-                                if J > 0.01:
-                                    pid = next(
-                                        (
-                                            min(g["indices"])
-                                            for g in groups
-                                            if other in g["indices"]
-                                        ),
-                                        other,
-                                    )
-                                    if pid not in partner_j_values:
-                                        partner_j_values[pid] = []
-                                    partner_j_values[pid].append(J)
-                                    partner_multiplicity[pid] = atom_to_group_size.get(
-                                        other, 1
-                                    )
+                                # Signed: the splitting is the size of the mean, not the mean size.
+                                pid = next(
+                                    (
+                                        min(g["indices"])
+                                        for g in groups
+                                        if other in g["indices"]
+                                    ),
+                                    other,
+                                )
+                                if pid not in partner_j_values:
+                                    partner_j_values[pid] = []
+                                partner_j_values[pid].append(c["coupling"])
+                                partner_multiplicity[pid] = atom_to_group_size.get(
+                                    other, 1
+                                )
 
                 for pid, j_list in partner_j_values.items():
                     n_partner = partner_multiplicity[pid]
@@ -690,7 +689,7 @@ class _NMRPlotMixin:
                     # subset (nucleus selection, symmetry-unique pairs), and
                     # dividing by the full count scaled J down towards zero
                     # and collapsed the multiplet.
-                    avg_J = sum(j_list) / len(j_list)
+                    avg_J = abs(sum(j_list) / len(j_list))
                     if avg_J > 0.1:
                         couplings_list.append((avg_J, n_partner))
 
