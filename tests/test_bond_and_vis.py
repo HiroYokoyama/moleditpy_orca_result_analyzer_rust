@@ -719,6 +719,44 @@ class _FakeLabel:
         return self._text
 
 
+class TestOpenShellNboTabs(_BondCase):
+    def test_every_table_names_the_spin_set(self):
+        orbital = {
+            "index": 2,
+            "atoms": "C  1",
+            "atom_indices": [0],
+            "occupancy": 0.99924,
+            "energy": -0.22738,
+            "hybrids": [],
+        }
+        pair = {"donor": "2. LP", "acceptor": "18. RY", "e_diff": 1.84, "fock": 0.031}
+        data = {
+            "nbo_orbitals": [
+                dict(orbital, type="LP", spin="alpha"),
+                dict(orbital, type="BD", spin="beta"),
+            ],
+            "nbo_perturbation": [dict(pair, e2_kcal=0.33, spin="alpha")],
+            "nbo_totals": {"lewis": 4.99762, "spin": "alpha"},
+            "nbo_totals_beta": {"lewis": 3.99915, "spin": "beta"},
+        }
+        tabs = _FakeTabs()
+        _FakeLabel.instances = []
+        with patch.object(B, "QTabWidget", lambda *a, **k: tabs):
+            with patch.object(B, "QLabel", _FakeLabel):
+                B.BondAnalysisDialog(self.host, data)
+        tables = dict(tabs.added)
+        orbitals = tables["NBO Orbitals (2)"]
+        self.assertEqual(orbitals.horizontalHeaderItem(0).text(), "Spin")
+        self.assertEqual(
+            [orbitals.item(r, 0).text() for r in (0, 1)], ["alpha", "beta"]
+        )
+        self.assertEqual(orbitals.item(0, 2).text(), "LP")
+        self.assertEqual(tables["NBO E(2) (1)"].item(0, 0).text(), "alpha")
+        summary = " ".join(label.text() for label in _FakeLabel.instances)
+        self.assertIn("(alpha spin set): 4.99762", summary)
+        self.assertIn("(beta spin set): 3.99915", summary)
+
+
 class TestNboExtendedTabs(_BondCase):
     def setUp(self):
         super().setUp()

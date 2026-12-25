@@ -549,7 +549,7 @@ class MOCompareDialog(QDialog):
     def _cube_path(self, display_id):
         """Resolve a display id to its cube file path via the parent MO dialog."""
         try:
-            return self.parent_dlg.get_cube_path(display_id)
+            return self.parent_dlg.cached_cube_path(display_id)
         except (AttributeError, RuntimeError) as e:
             logging.warning(
                 "MO compare: could not resolve the cube path for %s: %s", display_id, e

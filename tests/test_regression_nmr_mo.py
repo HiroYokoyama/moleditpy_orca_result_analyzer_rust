@@ -318,6 +318,8 @@ def _install_nmr_stubs():
     _utils_mod = types.ModuleType("orca_result_analyzer_rust.utils")
     _utils_mod.get_default_export_path = MagicMock(return_value="")
     _utils_mod.clear_atom_color_overrides = MagicMock()
+    _utils_mod.cube_is_current = lambda path, source: bool(path) and os.path.exists(path)
+    _utils_mod.job_suffix = lambda parser: ""
 
     def _save_json_atomic(path, data, indent=2):
         import json as _json
@@ -586,9 +588,18 @@ def _install_mo_stubs():
             }
         )
 
+    existing_core = sys.modules.get("PySide6.QtCore")
+    if existing_core is not None:
+        if not hasattr(existing_core, "QThread"):
+            existing_core.QThread = _Base
+        if not hasattr(existing_core, "Signal"):
+            existing_core.Signal = lambda *a, **k: MagicMock()
+
     _utils_mo = types.ModuleType("orca_result_analyzer_rust.utils")
     _utils_mo.get_default_export_path = MagicMock(return_value="")
     _utils_mo.clear_atom_color_overrides = MagicMock()
+    _utils_mo.cube_is_current = lambda path, source: bool(path) and os.path.exists(path)
+    _utils_mo.job_suffix = lambda parser: ""
     sys.modules.setdefault("orca_result_analyzer_rust.utils", _utils_mo)
 
     sys.modules[marker] = types.ModuleType(marker)

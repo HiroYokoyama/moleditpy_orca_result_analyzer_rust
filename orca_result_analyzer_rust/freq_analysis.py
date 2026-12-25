@@ -73,7 +73,7 @@ class FreqSpectrumWindow(QWidget):
         self.scaling_a = 1.0
         self.scaling_b = 0.0
 
-        self.setWindowTitle("IR/Raman Spectrum")
+        self.setWindowTitle("Vibrational Spectrum")
         # Ensure it stays on top of the parent window
         self.setWindowFlags(self.windowFlags() | Qt.WindowType.Window)
         self.resize(800, 550)
@@ -169,6 +169,11 @@ class FreqSpectrumWindow(QWidget):
         self.radio_raman = QRadioButton("Raman")
         self.radio_raman.toggled.connect(self.switch_spectrum_type)
         ctrl_layout.addWidget(self.radio_raman)
+
+        self.radio_vcd = QRadioButton("VCD")
+        self.radio_vcd.toggled.connect(self.switch_spectrum_type)
+        ctrl_layout.addWidget(self.radio_vcd)
+        self._refresh_vcd_choice()
 
         layout.addLayout(ctrl_layout)
 
@@ -270,6 +275,14 @@ class FreqSpectrumWindow(QWidget):
         self.toggle_auto_x()  # Initialize state
         self.switch_spectrum_type()
 
+    def _refresh_vcd_choice(self):
+        """Offer VCD only when ORCA printed it for these modes."""
+        found = any("vcd" in f for f in self.frequencies)
+        self.radio_vcd.setEnabled(found)
+        self.radio_vcd.setToolTip("" if found else "No VCD spectrum in this output")
+        if not found and self.radio_vcd.isChecked():
+            self.radio_ir.setChecked(True)
+
     def set_sigma(self, value):
         """Draw each band as a Gaussian of standard deviation *value* (cm-1)."""
         self.spectrum.set_sigma(value * SIGMA_TO_WIDTH)
@@ -278,6 +291,13 @@ class FreqSpectrumWindow(QWidget):
         """Forward a clicked spectrum peak to the parent dialog to select the matching mode."""
         if self.freq_dialog:
             self.freq_dialog.select_mode_by_item(item)
+
+    def set_frequencies(self, frequencies):
+        """Replace the plotted frequency modes and clear any stale selection."""
+        self.frequencies = frequencies
+        self.spectrum.set_selected_item(None)
+        self._refresh_vcd_choice()
+        self.update_data()
 
     def set_scaling_params(self, a, b):
         """Store the frequency scaling factors and rebuild the plotted data."""
@@ -305,7 +325,7 @@ class FreqSpectrumWindow(QWidget):
         self.spectrum.update()
 
     def switch_spectrum_type(self):
-        """Switch the plotted axis between IR and Raman, resetting axis units and default inversion."""
+        """Switch between IR, Raman and VCD, resetting axis units and default inversion."""
         # Trigger update data to ensure scaling is applied
         is_raman = self.radio_raman.isChecked()
         if is_raman:
@@ -314,6 +334,13 @@ class FreqSpectrumWindow(QWidget):
             self.spectrum.y_unit = "Activity (Å⁴/amu)"
             self.spectrum.stick_extra_columns = [("Depolarization", "raman_depol")]
             # Default Raman: Reversed X (standard), Normal Y
+            self.chk_invert_x.setChecked(True)
+            self.chk_invert_y.setChecked(False)
+        elif self.radio_vcd.isChecked():
+            self.spectrum.y_key = "vcd"
+            self.spectrum.x_unit = "Frequency (cm-1)"
+            self.spectrum.y_unit = "VCD (10⁻⁴⁴ esu² cm²)"
+            self.spectrum.stick_extra_columns = []
             self.chk_invert_x.setChecked(True)
             self.chk_invert_y.setChecked(False)
         else:
@@ -476,13 +503,28 @@ class FrequencyDialog(QDialog):
     # pylint: disable=attribute-defined-outside-init
     # Qt pattern: widget attributes are set in init_ui(), called from __init__.
 
-    def __init__(self, parent, frequencies, atoms, coords, context=None):
+    def __init__(
+        self, parent, frequencies, atoms, coords, context=None, frequency_sets=None
+    ):
         super().__init__(parent)
         self.mw = parent
         self.context = context
         self.frequencies = frequencies  # List of dicts
         self.atoms = atoms
-        self.base_coords = coords
+        self.original_coords = coords
+        self.frequency_sets = list(frequency_sets) if frequency_sets else []
+        self.current_freq_set_idx = (
+            len(self.frequency_sets) - 1 if self.frequency_sets else -1
+        )
+        self.combo_freq_set = None
+        if self.frequency_sets:
+            last_coords = self.frequency_sets[-1].get("coords")
+            if last_coords and (not atoms or len(last_coords) == len(atoms)):
+                self.base_coords = last_coords
+            else:
+                self.base_coords = coords
+        else:
+            self.base_coords = coords
 
         self.is_playing = False
         self.timer = QTimer()
@@ -518,6 +560,18 @@ class FrequencyDialog(QDialog):
         # 1. Frequency List Section
         list_group = QGroupBox("Frequency Modes")
         list_layout = QVBoxLayout(list_group)
+
+        # Frequency set selector (shown only when a job contains multiple Freq blocks)
+        if len(self.frequency_sets) > 1:
+            fset_layout = QHBoxLayout()
+            fset_layout.addWidget(QLabel("Frequency Set:"))
+            self.combo_freq_set = QComboBox()
+            for idx, fset in enumerate(self.frequency_sets):
+                self.combo_freq_set.addItem(fset.get("label") or f"#{idx + 1}")
+            self.combo_freq_set.setCurrentIndex(self.current_freq_set_idx)
+            self.combo_freq_set.currentIndexChanged.connect(self.on_freq_set_changed)
+            fset_layout.addWidget(self.combo_freq_set, 1)
+            list_layout.addLayout(fset_layout)
 
         # Preset row
         preset_layout = QHBoxLayout()
@@ -559,23 +613,13 @@ class FrequencyDialog(QDialog):
 
         # List
         self.tree = QTreeWidget()
-        self.has_depol = any("raman_depol" in f for f in self.frequencies)
-        headers = [
-            "Mode",
-            "Freq (cm⁻¹)",
-            "Unscaled (cm⁻¹)",
-            "IR (km/mol)",
-            "Raman (Å⁴/amu)",
-        ]
-        if self.has_depol:
-            headers.append("Depolarization")
-        self.tree.setHeaderLabels(headers)
+        self._refresh_tree_headers()
         self.tree.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
         self.tree.currentItemChanged.connect(self.on_mode_selected)
         list_layout.addWidget(self.tree)
 
         # Spectrum Button
-        btn_spectrum = QPushButton("Open IR/Raman Spectrum...")
+        btn_spectrum = QPushButton("Open Spectrum (IR / Raman / VCD)...")
         btn_spectrum.clicked.connect(self.open_spectrum)
         list_layout.addWidget(btn_spectrum)
 
@@ -783,9 +827,92 @@ class FrequencyDialog(QDialog):
 
         self.load_settings()
 
+    def _refresh_tree_headers(self):
+        """Update the mode tree headers to match whether depolarization data is present."""
+        self.has_depol = any("raman_depol" in f for f in self.frequencies)
+        headers = [
+            "Mode",
+            "Freq (cm⁻¹)",
+            "Unscaled (cm⁻¹)",
+            "IR (km/mol)",
+            "Raman (Å⁴/amu)",
+        ]
+        if self.has_depol:
+            headers.append("Depolarization")
+        self.has_vcd = any("vcd" in f for f in self.frequencies)
+        if self.has_vcd:
+            headers.append("VCD (10⁻⁴⁴ esu² cm²)")
+        self.tree.setColumnCount(len(headers))  # labels alone never remove a column
+        self.tree.setHeaderLabels(headers)
+
+    def on_freq_set_changed(self, index):
+        """Switch to another frequency block in the job and map it onto its geometry."""
+        if index < 0 or index >= len(self.frequency_sets):
+            return
+        if index == self.current_freq_set_idx or getattr(self, "_gif_saving", False):
+            return
+
+        self.is_playing = False
+        self.timer.stop()
+        self.animation_step = 0
+        self.btn_play.setEnabled(not self.chk_manual_displ.isChecked())
+        self.btn_pause.setEnabled(False)
+        self.btn_stop.setEnabled(False)
+
+        if self.vector_actor:
+            try:
+                self.mw.plotter.remove_actor(self.vector_actor)
+            except (RuntimeError, AttributeError, KeyError, ValueError) as e:
+                logging.debug(
+                    "Frequency analysis: could not remove the vector actor on set switch: %s",
+                    e,
+                )
+            self.vector_actor = None
+        self._clear_dipole_actor()
+        self.lbl_dipole.setText("")
+
+        self.current_freq_set_idx = index
+        fset = self.frequency_sets[index]
+        self.frequencies = fset.get("frequencies", [])
+        set_coords = fset.get("coords")
+        if set_coords and (not self.atoms or len(set_coords) == len(self.atoms)):
+            self.base_coords = set_coords
+        else:
+            self.base_coords = self.original_coords
+
+        self.current_mode_idx = -1
+        if self.chk_manual_displ.isChecked():
+            self.slider_displ.blockSignals(True)
+            self.slider_displ.setValue(0)
+            self.slider_displ.blockSignals(False)
+            self.lbl_displ_val.setText("+0.00")
+
+        self.reset_geometry()
+        self._refresh_tree_headers()
+        self.populate_list()
+
+        if self.spectrum_win is not None:
+            self.spectrum_win.set_frequencies(self.frequencies)
+
+    def _intensity_text(self, mode, key):
+        """A mode's IR or Raman intensity, or "-" when its set has no such spectrum."""
+        index = self.current_freq_set_idx
+        if index >= 0 and self.frequency_sets[index].get(f"has_{key}") is False:
+            return "-"
+        return f"{mode.get(key, 0.0):.2f}"
+
+    def show_loaded_geometry_set(self):
+        """Return to the last set, whose geometry is the one the main window draws."""
+        last = len(self.frequency_sets) - 1
+        if self.combo_freq_set is not None and self.current_freq_set_idx != last:
+            self.combo_freq_set.setCurrentIndex(last)
+
     def populate_list(self):
         """Fill the mode tree, hiding ORCA's projected 0.00 modes and colouring imaginary ones red."""
+        # Clearing moves the current row, which would select an old row in a new set.
+        self.tree.blockSignals(True)
         self.tree.clear()
+        self.tree.blockSignals(False)
         a = self.spin_sf_a.value()
         b = self.spin_sf_b.value()
 
@@ -811,12 +938,15 @@ class FrequencyDialog(QDialog):
                 str(i),
                 f"{freq_val:.2f}",
                 f"{raw_freq:.2f}",
-                f"{f.get('ir', 0.0):.2f}",
-                f"{f.get('raman', 0.0):.2f}",
+                self._intensity_text(f, "ir"),
+                self._intensity_text(f, "raman"),
             ]
             if getattr(self, "has_depol", False):
                 depol = f.get("raman_depol")
                 columns.append("" if depol is None else f"{depol:.4f}")
+            if getattr(self, "has_vcd", False) is True:
+                vcd = f.get("vcd")
+                columns.append("" if vcd is None else f"{vcd:.2f}")
             item = QTreeWidgetItem(columns)
             # Colour imaginary modes red based on the unscaled frequency
             if raw_freq < 0:
@@ -1238,7 +1368,7 @@ class FrequencyDialog(QDialog):
         if self.chk_vector.isChecked():
             self.update_view()  # Restore vectors
 
-        self.btn_play.setEnabled(True)
+        self.btn_play.setEnabled(not self.chk_manual_displ.isChecked())
         self.btn_pause.setEnabled(False)
         self.btn_stop.setEnabled(False)
 
@@ -1432,6 +1562,10 @@ class FrequencyDialog(QDialog):
 
         self._gif_saving = True
         self.btn_gif.setEnabled(False)
+        # processEvents() below lets the user act: another set or closing mid-loop.
+        if self.combo_freq_set is not None:
+            self.combo_freq_set.setEnabled(False)
+        base_coords = self.base_coords
         try:
             self.setCursor(Qt.CursorShape.WaitCursor)
 
@@ -1446,13 +1580,15 @@ class FrequencyDialog(QDialog):
             conf = mol.GetConformer()
 
             for i in range(20):
+                if getattr(self, "_is_closing", False) is True:
+                    return
                 cycle_pos = i / 20.0
                 phase = cycle_pos * 2 * np.pi
 
                 amp = self.spin_amp.value()
                 factor = math.sin(phase) * amp
 
-                for j, (bx, by, bz) in enumerate(self.base_coords):
+                for j, (bx, by, bz) in enumerate(base_coords):
                     vx, vy, vz = vecs[j]
                     nx = bx + vx * factor
                     ny = by + vy * factor
@@ -1482,11 +1618,13 @@ class FrequencyDialog(QDialog):
             QMessageBox.critical(self, "Error", f"Failed to save GIF:\n{e}")
         finally:
             self._gif_saving = False
+            if self.combo_freq_set is not None:
+                self.combo_freq_set.setEnabled(True)
             # Manual displacement mode keeps GIF disabled (toggle_manual_displacement).
             self.btn_gif.setEnabled(HAS_PIL and not self.chk_manual_displ.isChecked())
             self.setCursor(Qt.CursorShape.ArrowCursor)
             self.reset_geometry()
-            if was_playing:
+            if was_playing and getattr(self, "_is_closing", False) is not True:
                 self.start_animation()
 
     # pylint: enable=duplicate-code
@@ -1525,11 +1663,20 @@ class FrequencyDialog(QDialog):
 
     def closeEvent(self, event):
         """Stop animation, remove 3D actors, close the spectrum window and persist settings."""
-        if self.chk_manual_displ.isChecked():
+        self._is_closing = True
+        keep_displaced = (
+            self.chk_manual_displ.isChecked()
+            and self.slider_displ.value() != 0
+            and self.current_freq_set_idx == len(self.frequency_sets) - 1
+        )
+        if keep_displaced:
             self.is_playing = False
             self.timer.stop()
             self.animation_step = 0
         else:
+            orig_coords = getattr(self, "original_coords", None)
+            if isinstance(orig_coords, (list, tuple)):
+                self.base_coords = orig_coords
             self.stop_animation()
 
         if self.vector_actor:

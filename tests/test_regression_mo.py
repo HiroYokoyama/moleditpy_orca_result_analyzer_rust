@@ -175,7 +175,7 @@ class TestMOTableElectronvolts(unittest.TestCase):
 
 def _parse(sample):
     parser = load_standalone_parser("bugfix_orca_mo").OrcaParser()
-    path = os.path.join(os.path.dirname(__file__), "sample_outputs", sample + ".out")
+    path = os.path.join(os.path.dirname(__file__), "sample_outputs", "basic", sample + ".out")
     with open(path, encoding="utf-8") as handle:
         parser.load_from_memory(handle.read(), path)
     return parser
@@ -237,7 +237,7 @@ class TestOrcaCoefficientsReachTheEngine(unittest.TestCase):
             s for s in printed.PARSE_STEPS if s[0] != "parse_orca_signs"
         ]
         path = os.path.join(
-            os.path.dirname(__file__), "sample_outputs", "benzene-opt-eneQZ.out"
+            os.path.dirname(__file__), "sample_outputs", "basic", "benzene-opt-eneQZ.out"
         )
         with open(path, encoding="utf-8") as handle:
             printed.load_from_memory(handle.read(), path)

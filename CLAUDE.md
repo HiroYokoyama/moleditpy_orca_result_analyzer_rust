@@ -57,11 +57,9 @@ The two parsers must produce the same `self.data`. To check, load a sample
 with both and diff the dicts key by key — that is how the missing
 `mayer_bond_orders` / `termination_status` / `dispersion` /
 `energy_components` blocks and the truncated SCF traces were found, none of
-which any test was asserting. Known-benign differences: `all_steps` (Rust
-populates it for optimisations) and `neb_trj_file` (Rust reads the NEB
-trajectory name; the shared GUI looks it up with `.get`). As of 5.4.1 every
-other key matches on all `tests/sample_outputs`, including the order of
-degenerate TD-DFT states.
+which any test was asserting. As of 6.5.6 every key
+matches on all `tests/sample_outputs`. Steps outside `NATIVE_STEPS` in
+`parser.py` run in the shared Python mixins, so only native steps can differ.
 
 ## Build (required before tests/use)
 

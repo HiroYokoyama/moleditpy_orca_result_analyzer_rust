@@ -20,7 +20,7 @@ import gui_harness
 
 OrcaParser = load_standalone_parser("orca_parser_multi_job").OrcaParser
 
-SAMPLES = os.path.join(os.path.dirname(__file__), "sample_outputs")
+SAMPLES = os.path.join(os.path.dirname(__file__), "sample_outputs", "basic")
 _END = "****END OF INPUT****"
 
 
@@ -158,7 +158,10 @@ class TestJobSelector(unittest.TestCase):
             patcher = patch.object(self.dlg, name)
             patcher.start()
             self.addCleanup(patcher.stop)
-        self.dlg._refresh_job_selector()
+
+    def test_a_window_opened_with_a_file_lists_its_jobs(self):
+        self.assertEqual(self.dlg.cmb_job.count(), 2)
+        self.assertEqual(self.dlg.cmb_job.currentIndex(), 1)
 
     def test_selecting_a_job_swaps_the_data_every_dialog_reads(self):
         last = self.parser.data
@@ -173,6 +176,49 @@ class TestJobSelector(unittest.TestCase):
         with patch.object(self.dlg, "close_all_sub_dialogs", return_value=False):
             self.dlg.select_job(0)
         self.assertIs(self.parser.data, last)
+
+
+def compound_output():
+    """The same two jobs as steps of a %compound input, with the banners and
+    input echoes of ORCA 6.0.1."""
+    head, opt = _read("benzene-opt.out").split(_END, 1)
+    nmr = _read("benzene-opt-nmr.out").split(_END, 1)[1]
+    bar = "#" * 80
+
+    def step(name, keywords=""):
+        text = f"\n{bar}\n\n\n{' ' * 32}COMPOUND JOB {name} \n\n{bar}\n"
+        if keywords:
+            text += f"INPUT FILE\n|  1>     ! {keywords}\n|  2>      {_END}\n"
+        return text
+
+    start = head.index("INPUT FILE")
+    return (
+        head[:start]
+        + step("MainJOB")
+        + f"INPUT FILE\n|  1> %maxcore 1400\n|  2>      {_END}\n"
+        + step(" 1", "B3LYP Opt Freq")
+        + opt
+        + step(" 2", "B3LYP NMR")
+        + nmr
+    )
+
+
+class TestCompoundSteps(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.parser = _parse(compound_output())
+
+    def test_each_step_is_a_job_with_its_own_keywords(self):
+        jobs = self.parser.data["jobs"]
+        self.assertEqual([j["index"] for j in jobs], [1, 2])
+        self.assertEqual([j["keywords"] for j in jobs], ["B3LYP Opt Freq", "B3LYP NMR"])
+
+    def test_the_last_step_has_nothing_of_the_first(self):
+        first, last = self.parser.job_data
+        self.assertTrue(first["frequencies"])
+        self.assertFalse(last["frequencies"])
+        self.assertTrue(last["nmr_shielding"])
+
 
 
 if __name__ == "__main__":

@@ -180,9 +180,6 @@ class _NMRExportMixin:
             idx2 = c["atom_idx2"]
             j_val = c["coupling"]
 
-            if abs(j_val) < 0.1:
-                continue  # Ignore tiny couplings
-
             partner = None
             if idx1 in group_set and idx2 not in group_set:
                 partner = idx2
@@ -218,6 +215,8 @@ class _NMRExportMixin:
 
             j_list = partner_map[p]
             avg_j = sum(j_list) / len(j_list)
+            if abs(avg_j) < 0.1:
+                continue  # Ignore tiny couplings
 
             # If standard deviation is high, maybe indicate?
             # For now, just show average.

@@ -157,7 +157,7 @@ def _coefficients(mo, signs=None):
 
 def _parse(sample):
     parser = getattr(load_standalone_parser(), _PARSER)()
-    path = os.path.join(_ROOT, "tests", "sample_outputs", sample + ".out")
+    path = os.path.join(_ROOT, "tests", "sample_outputs", "basic", sample + ".out")
     with open(path, encoding="utf-8") as handle:
         parser.load_from_memory(handle.read(), sample + ".out")
     return parser

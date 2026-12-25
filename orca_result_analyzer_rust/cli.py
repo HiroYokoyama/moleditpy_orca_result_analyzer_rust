@@ -413,6 +413,10 @@ def _step_comment(step):
         parts.append(f"E = {step['energy']:.10f} Eh")
     if step.get("scan_coord") is not None:
         parts.append(f"coordinate = {step['scan_coord']}")
+    n = 2
+    while step.get(f"scan_coord{n}") is not None:
+        parts.append(f"coordinate {n} = {step[f'scan_coord{n}']}")
+        n += 1
     return "  ".join(parts)
 
 

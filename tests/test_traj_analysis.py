@@ -66,6 +66,9 @@ def _install_stubs(force=False):
         "QPushButton",
         "QSpinBox",
         "QFormLayout",
+        "QDoubleSpinBox",
+        "QLineEdit",
+        "QGroupBox",
         "QDialogButtonBox",
         "QCheckBox",
         "QFileDialog",
@@ -150,6 +153,7 @@ def _install_stubs(force=False):
     _orca_utils.list_orca_output_files = lambda directory: []  # no-op stub
     _orca_utils.clear_atom_color_overrides = lambda mw: None  # no-op stub
     _orca_utils.notify = lambda owner, message, timeout=3000: False  # no-op stub
+    _orca_utils.save_json_atomic = MagicMock()
 
     _orca_spectrum = types.ModuleType("orca_result_analyzer_rust.spectrum_widget")
     _orca_spectrum.SpectrumWidget = MagicMock()
@@ -195,6 +199,11 @@ TrajectoryResultDialog = _traj_mod.TrajectoryResultDialog
 
 class _FakeDialog:
     """Minimal stand-in for TrajectoryResultDialog in pure-logic tests."""
+
+    _map_indices = None
+    _unselected = False
+    use_log_scale = False
+    _select_step = TrajectoryResultDialog._select_step
 
     def __init__(self, steps, unit="kJ/mol", relative=True):
         self.steps = steps
@@ -533,6 +542,9 @@ class _FakeNavDialog:
         self.is_playing = is_playing
         self.slider = MagicMock()
         self.toggle_play_calls = 0
+
+    def _select_step(self, idx):
+        TrajectoryResultDialog._select_step(self, idx)
 
     def toggle_play(self):
         self.toggle_play_calls += 1

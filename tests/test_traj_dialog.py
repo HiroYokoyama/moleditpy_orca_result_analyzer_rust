@@ -20,6 +20,8 @@ sys.path.insert(0, os.path.dirname(__file__))
 import gui_harness
 
 T = gui_harness.load_isolated("traj_analysis")
+_settings_dir = tempfile.TemporaryDirectory()  # not the package's settings.json
+T.__file__ = os.path.join(_settings_dir.name, "traj_analysis.py")
 
 HARTREE_TO_KJ = 2625.4996395
 HARTREE_TO_KCAL = 627.50947406
@@ -495,6 +497,72 @@ class TestExports(_TrajCase):
         with patch.object(self.dlg, "close") as closer:
             self.dlg.reject()
         closer.assert_called_once()
+
+
+class TestGifExport(_TrajCase):
+    def _export(self, on_events=None):
+        path = os.path.join(self.tmp, "movie.gif")
+        accepted = T.QDialog.DialogCode.Accepted
+        encode = MagicMock()
+        app = MagicMock()
+        if on_events:
+            app.processEvents.side_effect = on_events
+        with (
+            patch.object(T.QDialog, "exec", lambda *_a: accepted, create=True),
+            patch.object(
+                T.QFileDialog, "getSaveFileName", return_value=(path, ""), create=True
+            ),
+            patch.object(T, "QApplication", app),
+            patch.object(T, "HAS_PIL", True),
+            patch.object(T, "Image", MagicMock()),
+            patch.object(T, "encode_frames_to_gif", encode),
+        ):
+            self.dlg.save_gif()
+        return encode
+
+    def test_every_step_becomes_a_frame(self):
+        self.dlg.slider.setValue(1)
+        encode = self._export()
+        self.assertEqual(len(encode.call_args[0][0]), 3)
+        self.assertEqual(self.dlg.slider.value(), 1)
+
+    def test_closing_during_the_export_stops_it(self):
+        encode = self._export(on_events=lambda: self.dlg.closeEvent(MagicMock()))
+        encode.assert_not_called()
+        self.assertEqual(self.dlg.slider.value(), 0)
+        self.assertFalse(self.dlg._gif_saving)
+
+
+class TestCloseOnNewDocument(_TrajCase):
+    def _close(self, molecule):
+        self.dlg.gl_widget = MagicMock(current_mol=molecule)
+        with patch.object(self.dlg, "update_structure") as update:
+            self.dlg.closeEvent(MagicMock())
+        return update
+
+    def test_an_emptied_host_stays_empty(self):
+        self._close(None).assert_not_called()
+
+    def test_an_ordinary_close_redraws_the_step(self):
+        self._close(MagicMock()).assert_called_once()
+
+
+class TestPathWithoutDistances(unittest.TestCase):
+    """A NEB-TS prints no distances with its images: numbers are not Angstrom."""
+
+    def _axis(self, steps):
+        dlg = _make(steps)
+        dlg.show_coord_x = True
+        with patch.object(T, "draw_profile") as draw:
+            dlg.plot_data()
+        return draw.call_args[0][1], dlg.canvas.axes.get_xlabel()
+
+    def test_the_axis_counts_steps_when_one_has_no_distance(self):
+        steps = _neb_steps()
+        self.assertEqual(self._axis(steps), ([0.0, 0.5, 1.0], "Path Distance (Angstrom)"))
+        steps[1]["dist"] = None
+        self.assertEqual(self._axis(steps), ([0, 1, 2], "Step"))
+
 
 
 if __name__ == "__main__":

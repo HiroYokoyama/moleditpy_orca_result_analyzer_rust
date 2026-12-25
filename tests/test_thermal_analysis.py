@@ -487,3 +487,30 @@ class TestExportFailure(unittest.TestCase):
                 T.QMessageBox.critical.assert_called_once()
             finally:
                 T.QFileDialog, T.QMessageBox = saved_fd, saved_mb
+
+
+class TestLifecycleAndCorruptSettings(unittest.TestCase):
+    def test_reject_routes_to_close_and_close_event_saves_and_accepts(self):
+        dlg = _bare_dialog({})
+        with tempfile.TemporaryDirectory() as d:
+            dlg.settings_file = os.path.join(d, "settings.json")
+            closed = []
+            dlg.close = lambda: closed.append(True)
+            dlg.reject()
+            self.assertEqual(closed, [True])
+
+            ev = MagicMock()
+            dlg.closeEvent(ev)
+            ev.accept.assert_called_once()
+            self.assertTrue(os.path.exists(dlg.settings_file))
+
+    def test_load_settings_survives_widget_error(self):
+        dlg = _bare_dialog({})
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "settings.json")
+            with open(path, "w", encoding="utf-8") as fh:
+                json.dump({"thermal_settings": {"show_details": True}}, fh)
+            dlg.settings_file = path
+            dlg.chk_details.setChecked = MagicMock(side_effect=RuntimeError("gone"))
+            # Must log warning rather than crash.
+            dlg.load_settings()

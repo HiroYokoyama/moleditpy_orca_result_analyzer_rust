@@ -17,7 +17,7 @@ import gui_harness
 
 M = gui_harness.load_isolated("cli")
 
-SAMPLES = os.path.join(os.path.dirname(__file__), "sample_outputs")
+SAMPLES = os.path.join(os.path.dirname(__file__), "sample_outputs", "basic")
 
 
 def _run(*argv):
@@ -196,6 +196,44 @@ class Xyz(unittest.TestCase):
         text = M.xyz_frame(["H"], [(0.0, 0.0, 0.0)], "a\nb")
         self.assertEqual(text.splitlines()[1], "a b")
 
+    def test_without_ghosts_keeps_all_when_mask_length_mismatches(self):
+        atoms, coords = M._without_ghosts(["H", "O"], [(0, 0, 0), (0, 0, 1)], [True])
+        self.assertEqual(atoms, ["H", "O"])
+        self.assertEqual(coords, [(0, 0, 0), (0, 0, 1)])
+
+    def test_step_comment_formats_irc_point_with_energy_and_ts_flag(self):
+        step = {
+            "type": "irc_point",
+            "step": 5,
+            "energy": -93.123456789012,
+            "irc_ts": True,
+        }
+        comment = M._step_comment(step)
+        self.assertIn("IRC point 5", comment)
+        self.assertIn("E = -93.123456789012 Eh", comment)
+        self.assertTrue(comment.endswith("TS"))
+
+    def test_xyz_all_reports_missing_irc_trajectory_geometries(self):
+        from unittest.mock import patch
+
+        fake_data = {
+            "irc_path": [{"step": 0, "energy": -1.0}, {"step": 1, "energy": -1.1}],
+            "irc_trj_file": "job_IRC_Full_trj.xyz",
+        }
+        with patch.object(M, "_load", return_value=(fake_data, 0)):
+            code, out, err = _run("xyz", "--all", "job.out")
+        self.assertEqual((code, out), (1, ""))
+        self.assertIn("job_IRC_Full_trj.xyz was not found beside it", err)
+        self.assertIn("2 IRC points", err)
+
+    def test_xyz_reports_missing_structure(self):
+        from unittest.mock import patch
+
+        with patch.object(M, "_load", return_value=({"atoms": [], "coords": []}, 0)):
+            code, out, err = _run("xyz", "empty.out")
+        self.assertEqual((code, out), (1, ""))
+        self.assertIn("has no structure", err)
+
 
 class Errors(unittest.TestCase):
     def test_a_missing_file(self):
@@ -237,6 +275,55 @@ class Frontier(unittest.TestCase):
     def test_formula_is_hill_ordered(self):
         self.assertEqual(M._formula(["Cl", "H", "C", "H", "O"]), "CH2ClO")
         self.assertEqual(M._formula(["O", "H", "H"]), "H2O")
+
+    def test_summary_lines_cover_ghosts_mults_nics_irc_warning_and_multijob(self):
+        data = {
+            "version": "6.1.1",
+            "termination_status": "Terminated normally",
+            "atoms": ["C", "H", "X"],
+            "atom_ghost": [False, False, True],
+            "charge": 0,
+            "mult": 1,
+            "scf_energy": -40.5,
+            "irc_path": [
+                {"step": 0, "energy": -40.5, "ts": False},
+                {"step": 1, "energy": -40.4, "ts": True},
+            ],
+            "irc_trj_warning": "frame count mismatch",
+            "tddft": [{"mult": 1, "energy_ev": 3.5}, {"mult": 3, "energy_ev": 2.8}],
+            "nmr_shielding": [{"atom": "C"}, {"atom": "X"}],
+            "nics": [{"atom": "X"}],
+            "jobs": [
+                {
+                    "index": 1,
+                    "keywords": "Opt Freq",
+                    "scf_energy": -40.5,
+                    "spin_s2": 0.7501,
+                    "optimized": True,
+                    "n_frequencies": 6,
+                    "n_imaginary": 1,
+                    "imaginary_freqs": [-120.0],
+                    "thermal": {"gibbs": -40.45},
+                    "n_irc_points": 2,
+                    "n_excited_states": 2,
+                    "n_nmr_shieldings": 2,
+                },
+                {"index": 2, "keywords": ""},
+            ],
+        }
+        lines = M.summary_lines("multi.out", data)
+        joined = "\n".join(lines)
+        self.assertIn("(+1 ghost)", joined)
+        self.assertIn("1 mult 1, 1 mult 3", joined)
+        self.assertIn("1 NICS points (ghost atoms)", joined)
+        self.assertIn("no geometries: frame count mismatch", joined)
+        self.assertIn("Jobs:        2 in this run", joined)
+        self.assertIn("Job 1:", joined)
+        self.assertIn("2 IRC points", joined)
+        self.assertIn("2 excited states", joined)
+        self.assertIn("2 NMR shieldings", joined)
+        self.assertIn("(no keywords)", joined)
+        self.assertIn("(no results)", joined)
 
 
 class EntryPoint(unittest.TestCase):

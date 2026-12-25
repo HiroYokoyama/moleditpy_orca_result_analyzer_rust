@@ -2,7 +2,7 @@
 
 The shared Python UI, analysis modules, parser compatibility mixins and tests
 were synchronized from HiroYokoyama/moleditpy_orca_result_analyzer_plugin at
-commit 5a991e87847391f883e5668299424195dd1bef96 (plugin 5.0.6).
+commit 0456f1b5e5dd2431b564caa4e2d7a77ad33e51ff (plugin 6.5.6).
 Copyright: Hiromichi Yokoyama / HiroYokoyama and the existing project notices.
 That upstream source is available under LGPL-3.0-or-later; retain the included
 licenses/LGPL-3.0.txt and GPL text in LICENSE with these copies.

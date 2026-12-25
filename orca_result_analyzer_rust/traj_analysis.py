@@ -29,6 +29,25 @@ from PySide6.QtWidgets import (
 from PySide6.QtCore import Qt, QTimer
 from .parser import OrcaParser
 from .gif_export import Image, HAS_PIL, encode_frames_to_gif
+from .graph_tooltip import place_tooltip, point_under_mouse
+from .scan_map import (
+    DEFAULT_OPTIONS,
+    LOG_FLOOR,
+    TEXT_OPTIONS,
+    UNITS,
+    ScanPlane,
+    apply_text,
+    coordinate_repeats,
+    coordinate_text,
+    draw_profile,
+    draw_scan_map,
+    is_two_dimensional,
+    map_position,
+    merged_options,
+    scan_coordinates,
+)
+from .scan_map_dialog import GraphSettingsDialog, PlaneSelector
+from .settings import load_section, save_section
 from .utils import (
     get_default_export_path,
     normalize_atom_symbol,
@@ -58,6 +77,14 @@ class MplCanvas(FigureCanvasQTAgg):
 
 class TrajectoryResultDialog(QDialog):
     """Trajectory/scan dialog: energy profile plot, structure playback and MEP/export controls."""
+
+    show_map = False
+    _map_indices = None
+    _map_colorbar = None
+    plane_selector = None  # only for a scan over more than two coordinates
+    graph_options = DEFAULT_OPTIONS
+    _unselected = False
+    _other_labels = ("", "")  # axis labels typed for the view not shown
 
     # pylint: disable=attribute-defined-outside-init
     # Qt pattern: widget attributes are set in init_ui(), called from __init__.
@@ -111,7 +138,15 @@ class TrajectoryResultDialog(QDialog):
             s.get("scan_coord", None) is not None or s.get("dist", None) is not None
             for s in self.all_steps
         )
-        self.show_coord_x = is_neb or has_coord_values
+        self.show_coord_x = is_neb or (
+            has_coord_values and not coordinate_repeats(self.scan_points)
+        )
+        self.show_map = is_two_dimensional(self.scan_points)
+        self.show_relative = self.show_relative or self.show_map
+        self.settings_file = os.path.join(os.path.dirname(__file__), "settings.json")
+        self.graph_options = merged_options(
+            load_section(self.settings_file, "trajectory_graph")
+        )
         self.use_log_scale = False
         self.is_playing = False
         self.timer = QTimer()
@@ -119,7 +154,7 @@ class TrajectoryResultDialog(QDialog):
         # pylint: disable-next=no-member
         self._periodic_table = Chem.GetPeriodicTable() if Chem else None
 
-        self.current_unit = "kJ/mol"
+        self.current_unit = self.graph_options["unit"]
         self.global_min_e = (
             min([s["energy"] for s in self.all_steps]) if self.all_steps else 0
         )
@@ -136,19 +171,10 @@ class TrajectoryResultDialog(QDialog):
         # Connect events
         self.canvas.mpl_connect("pick_event", self.on_pick)
         self.canvas.mpl_connect("motion_notify_event", self.on_hover)
+        self.canvas.mpl_connect("figure_leave_event", self.hide_tooltip)
         self.canvas.mpl_connect("scroll_event", self.on_scroll)
 
-        # Tooltip annotation
-        self.annot = self.canvas.axes.annotate(
-            "",
-            xy=(0, 0),
-            xytext=(20, 20),
-            textcoords="offset points",
-            bbox=dict(boxstyle="round", fc="w", alpha=0.9),
-            arrowprops=dict(arrowstyle="->"),
-            zorder=1000,
-        )
-        self.annot.set_visible(False)
+        self._add_tooltip()
 
         self.init_ui()
         self.plot_data()
@@ -229,7 +255,7 @@ class TrajectoryResultDialog(QDialog):
 
         self.slider = QSlider(Qt.Orientation.Horizontal)
         self.slider.setRange(0, len(self.steps) - 1)
-        self.slider.valueChanged.connect(self.on_step_changed)
+        self.slider.valueChanged.connect(self.on_step_selected)
         ctrl_layout.addWidget(QLabel("Step:"))
         ctrl_layout.addWidget(self.slider)
 
@@ -277,7 +303,8 @@ class TrajectoryResultDialog(QDialog):
         self.chk_log.setChecked(self.use_log_scale)
 
         self.combo_unit = QComboBox()
-        self.combo_unit.addItems(["kJ/mol", "kcal/mol", "eV", "Eh"])
+        self.combo_unit.addItems(list(UNITS))
+        self.combo_unit.setCurrentText(self.current_unit)
         self.combo_unit.currentTextChanged.connect(self.on_unit_changed)
 
         # Add to layout
@@ -285,45 +312,64 @@ class TrajectoryResultDialog(QDialog):
         toggle_layout.addWidget(self.radio_full)
         toggle_layout.addWidget(self.radio_scan)
 
-        line = QLabel(" | ")
-        line.setStyleSheet("color: gray;")
-        toggle_layout.addWidget(line)
-
-        toggle_layout.addWidget(QLabel("Mode:"))
-        toggle_layout.addWidget(self.radio_abs)
-        toggle_layout.addWidget(self.radio_rel)
-        toggle_layout.addWidget(self.chk_log)
-        toggle_layout.addWidget(QLabel("Unit:"))
-        toggle_layout.addWidget(self.combo_unit)
-
-        line2 = QLabel(" | ")
-        line2.setStyleSheet("color: gray;")
-        toggle_layout.addWidget(line2)
-
-        toggle_layout.addWidget(QLabel("X-Axis:"))
         self.x_axis_grp = QButtonGroup(self)
         self.radio_idx = QRadioButton("Step")
         self.radio_coord = QRadioButton("Coordinate")
         self.x_axis_grp.addButton(self.radio_idx)
         self.x_axis_grp.addButton(self.radio_coord)
+        self.radio_map = QRadioButton("2D Map")
+        self.radio_map.setToolTip("Energy over both coordinates of a 2D scan")
+        self.radio_map.setEnabled(self.show_map)
+        self.x_axis_grp.addButton(self.radio_map)
 
-        if self.show_coord_x:
+        self.radio_coord.setEnabled(self.show_coord_x)
+        if self.show_map:
+            self.radio_map.setChecked(True)
+        elif self.show_coord_x:
             self.radio_coord.setChecked(True)
         else:
             self.radio_idx.setChecked(True)
-            self.radio_coord.setEnabled(False)
+
+        if self.show_map and ScanPlane(self.scan_points).count > 2:
+            self.plane_selector = PlaneSelector(
+                self.scan_points, self.on_map_plane_changed
+            )
+            self.layout().addWidget(self.plane_selector)
 
         self.radio_idx.toggled.connect(self.on_x_axis_mode_changed)
         self.radio_coord.toggled.connect(self.on_x_axis_mode_changed)
-
-        toggle_layout.addWidget(self.radio_idx)
-        toggle_layout.addWidget(self.radio_coord)
+        self.radio_map.toggled.connect(self.on_x_axis_mode_changed)
 
         toggle_layout.addStretch()
+        self.btn_unselect = QPushButton("Unselect")
+        self.btn_unselect.setToolTip(
+            "Hide the mark of the current step, for saving the graph without it"
+        )
+        self.btn_unselect.clicked.connect(self.clear_selection)
+        toggle_layout.addWidget(self.btn_unselect)
+
+        self.btn_graph_settings = QPushButton("Graph Settings...")
+        self.btn_graph_settings.clicked.connect(self.show_graph_settings)
+        toggle_layout.addWidget(self.btn_graph_settings)
+        for button in (self.btn_unselect, self.btn_graph_settings):
+            button.setAutoDefault(False)  # Enter in the FPS box would press it
         self.layout().addLayout(toggle_layout)
 
         # Disable Log Scale by default (if not relative)
-        self.chk_log.setEnabled(self.radio_rel.isChecked())
+        self.chk_log.setEnabled(self.radio_rel.isChecked() and not self.show_map)
+
+        controls = [
+            ("Energy:", (self.radio_abs, self.radio_rel, self.chk_log)),
+            ("Unit:", (self.combo_unit,)),
+        ]
+        controls.append(("X axis:", (self.radio_idx, self.radio_coord, self.radio_map)))
+        self.graph_settings = GraphSettingsDialog(
+            self,
+            self.graph_options,
+            self.on_graph_options_changed,
+            controls,
+        )
+        self.graph_settings.show_map_options(self.show_map)
 
         # 3. Buttons (Playback & Export)
         btn_layout = QHBoxLayout()
@@ -483,9 +529,11 @@ class TrajectoryResultDialog(QDialog):
         self.radio_rel.blockSignals(False)
         self.radio_abs.blockSignals(False)
         # Update log scale enable state
-        self.chk_log.setEnabled(self.show_relative)
+        self.chk_log.setEnabled(self.show_relative and not self.show_map)
         if not self.show_relative:
+            self.chk_log.blockSignals(True)  # the energies are not updated yet
             self.chk_log.setChecked(False)
+            self.chk_log.blockSignals(False)
             self.use_log_scale = False
 
         self.recalc_energies()
@@ -494,9 +542,6 @@ class TrajectoryResultDialog(QDialog):
         self.slider.setValue(0)
         self.slider.blockSignals(False)
         self.plot_data()
-        self.canvas.axes.relim()
-        self.canvas.axes.autoscale_view()
-        self.canvas.draw()
         self.on_step_changed(0)
 
     def on_toggle_mode(self):
@@ -509,12 +554,35 @@ class TrajectoryResultDialog(QDialog):
             self.chk_log.setEnabled(False)
             self.use_log_scale = False
         else:
-            self.chk_log.setEnabled(True)
+            self.chk_log.setEnabled(not self.show_map)
             self.use_log_scale = self.chk_log.isChecked()
 
         self.update_display_values()
         self.plot_data()
         self.on_step_changed(self.slider.value())
+
+    def show_graph_settings(self):
+        """Bring up the graph settings, which apply as they are changed."""
+        self.graph_settings.show()
+        self.graph_settings.raise_()
+
+    def on_graph_options_changed(self, options):
+        """Apply edited graph options to the plot and keep them for the next file."""
+        old, options = self.graph_options, {**self.graph_options, **options}
+        changed = {k: v for k, v in options.items() if v != old[k]}
+        if "swap_axes" in changed:  # typed labels stay with their coordinate
+            options.update(xlabel=options["ylabel"], ylabel=options["xlabel"])
+            self.graph_settings.set_options(options)
+        self.graph_options = options
+        self._save_graph_options(changed)
+        self.plot_data()
+
+    def _save_graph_options(self, changed):
+        """Store the changed options, except the labels written for this file."""
+        changed = {k: v for k, v in changed.items() if k not in TEXT_OPTIONS}
+        if changed:  # merged, since another window may have saved others
+            saved = load_section(self.settings_file, "trajectory_graph")
+            save_section(self.settings_file, "trajectory_graph", {**saved, **changed})
 
     def on_log_changed(self):
         """Toggle log-scale plotting of the energy axis and redraw."""
@@ -530,14 +598,47 @@ class TrajectoryResultDialog(QDialog):
             return
 
         self.show_coord_x = self.radio_coord.isChecked()
+        if self.show_map != self.radio_map.isChecked():
+            self.show_map = self.radio_map.isChecked()
+            shown = (self.graph_options["xlabel"], self.graph_options["ylabel"])
+            xlabel, ylabel = self._other_labels
+            self._other_labels = shown
+            self.graph_options = {
+                **self.graph_options,
+                "xlabel": xlabel,
+                "ylabel": ylabel,
+            }
+            self.graph_settings.set_options(self.graph_options)
+        self.graph_settings.show_map_options(self.show_map)
+        if self.plane_selector is not None:
+            self.plane_selector.setVisible(self.show_map)
+        self.chk_log.setEnabled(self.show_relative and not self.show_map)
         # plot_data handles relim / autoscale / draw / highlight_point internally.
         # on_step_changed is still needed to refresh the info label text.
         self.plot_data()
         self.on_step_changed(self.slider.value())
 
+    def _plane(self):
+        """The plane of a scan over more than two coordinates, or None."""
+        return self.plane_selector.plane if self.plane_selector is not None else None
+
+    def on_map_plane_changed(self, other_coordinates):
+        """Draw the chosen plane and go to its first point if the current is not on it."""
+        if other_coordinates:  # typed labels name the coordinates shown before
+            self.graph_options = {**self.graph_options, "xlabel": "", "ylabel": ""}
+            self.graph_settings.set_options(self.graph_options)
+        self.plot_data()
+        idx = self.slider.value()
+        if self._map_indices and not (
+            idx < len(self.steps) and self._plane().contains(self.steps[idx])
+        ):
+            self._select_step(self._map_indices[0])
+
     def on_unit_changed(self, unit):
         """Switch the displayed energy unit and refresh the plot and step label."""
         self.current_unit = unit
+        self.graph_options = {**self.graph_options, "unit": unit}
+        self._save_graph_options({"unit": unit})
         self.update_display_values()
         self.plot_data()
         self.on_step_changed(self.slider.value())
@@ -560,7 +661,12 @@ class TrajectoryResultDialog(QDialog):
 
     def plot_data(self):
         """Redraw the whole energy-profile plot from the current steps, axis mode and unit."""
+        if self._map_colorbar is not None:
+            self._map_colorbar.remove()
+            self._map_colorbar = None
+        self._map_indices = None
         self.canvas.axes.clear()
+        self.toolbar.update()  # its zoom history belongs to the previous axes
         self._highlight_marker = None
         self._highlight_line = None
 
@@ -580,20 +686,43 @@ class TrajectoryResultDialog(QDialog):
             self.canvas.draw_idle()
             return
 
-        if self.show_coord_x:
-            # Try to get scan values or NEB distances.
-            # Use explicit None checks so that 0.0 (first NEB image) is not skipped.
-            x = []
-            for i, s in enumerate(self.steps):
-                v = s.get("scan_coord", None)
-                if v is None:
-                    v = s.get("dist", None)
-                if v is None:
-                    v = float(i)
-                x.append(v)
+        if self.show_relative:
+            ylabel = f"Relative Energy ({self.current_unit})"
+        else:
+            ylabel = f"Absolute Energy ({self.current_unit})"
 
+        plane = self._plane()
+        if self.show_map and plane and not any(map(plane.contains, self.steps)):
+            self.scatter, self._map_indices = None, []
+            self.canvas.axes.text(
+                0.5,
+                0.5,
+                "No points at these values",
+                ha="center",
+                va="center",
+                transform=self.canvas.axes.transAxes,
+            )
+            self._finish_plot()
+            return
+        if self.show_map and (plane or is_two_dimensional(self.steps)):
+            self.scatter, self._map_indices, self._map_colorbar = draw_scan_map(
+                self.canvas.fig,
+                self.canvas.axes,
+                self.steps,
+                self.display_energies,
+                ylabel,
+                self.graph_options,
+                plane,
+            )
+            self._finish_plot()
+            return
+
+        if self.show_coord_x:
+            x = self._coordinates()
             xlabel = "Scan Coordinate"
-            if self.steps and self.steps[0].get("type", None) in [
+            if x is None:
+                x, xlabel = list(range(len(self.steps))), "Step"
+            elif self.steps and self.steps[0].get("type", None) in [
                 "neb_image",
                 "neb_step",
             ]:
@@ -604,49 +733,37 @@ class TrajectoryResultDialog(QDialog):
 
         y = self.display_energies
 
-        if self.show_relative:
-            ylabel = f"Relative Energy ({self.current_unit})"
-        else:
-            ylabel = f"Absolute Energy ({self.current_unit})"
-
-        # Draw Line and Scatter
-        if self.use_log_scale:
-            epsilon = 1e-7
-            plot_y = [max(v, epsilon) for v in y]
-
-            self.canvas.axes.semilogy(x, plot_y, "b-", label="Energy", picker=5)
-            self.scatter = self.canvas.axes.scatter(
-                x, plot_y, c="red", s=40, picker=5, zorder=5
-            )
-        else:
-            # Force data arrays as lists to ensure matplotlib correctly interprets them
-            x_arr = list(x)
-            y_arr = list(y)
-            self.canvas.axes.plot(x_arr, y_arr, "b-", label="Energy", picker=5)
-            self.scatter = self.canvas.axes.scatter(
-                x_arr, y_arr, c="red", s=40, picker=5, zorder=5
-            )
+        # Plain lists: some matplotlib versions misread other sequences here.
+        self.scatter = draw_profile(
+            self.canvas.axes, list(x), list(y), self.graph_options, self.use_log_scale
+        )
 
         self.canvas.axes.set_xlabel(xlabel)
         self.canvas.axes.set_ylabel(ylabel)
         self.canvas.axes.set_title("Energy Profile")
-        self.canvas.axes.grid(True, which="both", ls="-", alpha=0.3)
 
         # Only apply ticklabel_format for non-log scale (it only works with ScalarFormatter)
         if not self.use_log_scale:
             self.canvas.axes.ticklabel_format(useOffset=False, style="plain")
 
-        # Re-add tooltip annotation to cleared axis
-        self.annot = self.canvas.axes.annotate(
-            "",
-            xy=(0, 0),
-            xytext=(20, 20),
-            textcoords="offset points",
-            bbox=dict(boxstyle="round", fc="w", alpha=0.9),
-            arrowprops=dict(arrowstyle="->"),
-            zorder=1000,
-        )
-        self.annot.set_visible(False)
+        self._finish_plot()
+
+    def _coordinates(self):
+        """Scan value or NEB distance of each step shown, or None.
+
+        None when a step has neither, as the images of a NEB-TS: numbers of
+        steps do not belong on the same axis as distances.
+        """
+        values = [
+            s.get("dist") if s.get("scan_coord") is None else s["scan_coord"]
+            for s in self.steps
+        ]
+        return None if None in values else values
+
+    def _finish_plot(self):
+        """Put the tooltip and the marker of the current step on the redrawn plot."""
+        apply_text(self.canvas.axes, self.graph_options)
+        self._add_tooltip()
 
         self.highlight_point(self.slider.value())
         self.canvas.fig.tight_layout()
@@ -670,22 +787,37 @@ class TrajectoryResultDialog(QDialog):
                     "Trajectory: could not remove the old highlight line: %s", e
                 )
 
+        if self._unselected:
+            return
         if not self.display_energies or idx < 0 or idx >= len(self.display_energies):
             return
         if not self.steps or idx >= len(self.steps):
             return
 
-        y = self.display_energies[idx]
+        if self._map_indices is not None:
+            position = map_position(
+                self.steps[idx], self.graph_options["swap_axes"], self._plane()
+            )
+            if position is not None:
+                (self._highlight_marker,) = self.canvas.axes.plot(
+                    *position,
+                    "o",
+                    markersize=14,
+                    markerfacecolor="none",
+                    markeredgecolor="red",
+                    markeredgewidth=3,
+                    clip_on=False,
+                    zorder=10,
+                )
+            self.canvas.draw_idle()
+            return
 
-        if self.show_coord_x:
-            # Explicit None checks so that 0.0 is not treated as missing.
-            x_val = self.steps[idx].get("scan_coord", None)
-            if x_val is None:
-                x_val = self.steps[idx].get("dist", None)
-            if x_val is None:
-                x_val = float(idx)
-        else:
-            x_val = idx
+        y = self.display_energies[idx]
+        if self.use_log_scale:
+            y = max(y, LOG_FLOOR)
+
+        coordinates = self._coordinates() if self.show_coord_x else None
+        x_val = idx if coordinates is None else coordinates[idx]
 
         # Red circle
         (self._highlight_marker,) = self.canvas.axes.plot(
@@ -704,6 +836,19 @@ class TrajectoryResultDialog(QDialog):
 
         self.canvas.draw_idle()
 
+    def on_step_selected(self, idx):
+        """Mark and show a step the user picked, also after Unselect."""
+        if not self.is_playing and not getattr(self, "_gif_saving", False):
+            self._unselected = False
+        self.on_step_changed(idx)
+
+    def _select_step(self, idx):
+        """Pick a step, also when the slider is already there and emits nothing."""
+        self._unselected = False
+        if idx == self.slider.value():
+            self.on_step_changed(idx)
+        self.slider.setValue(idx)
+
     def on_step_changed(self, idx):
         """Update the highlight, info label and 3D structure for a newly selected step index."""
         if getattr(self, "_is_closing", False):
@@ -712,17 +857,17 @@ class TrajectoryResultDialog(QDialog):
         if idx < 0 or idx >= len(self.steps) or idx >= len(self.display_energies):
             return
 
-        self.highlight_point(idx)
         step = self.steps[idx]
+        selector = self.plane_selector
+        if selector is not None and selector.follow(step) and self.show_map:
+            self.plot_data()
+        self.highlight_point(idx)
         val = self.display_energies[idx]
         abs_h = step["energy"]
 
-        coord_info = ""
-        cv = step.get("scan_coord", None)
-        if cv is None:
-            cv = step.get("dist", None)
-        if cv is not None:
-            coord_info = f" | Coord: {cv:.6f}"
+        coord_info = coordinate_text(step, separator=", ")
+        if coord_info:
+            coord_info = f" | {coord_info}"
         if step.get("irc_ts"):
             coord_info += " | TS"
 
@@ -893,6 +1038,12 @@ class TrajectoryResultDialog(QDialog):
                 for s in self.steps
             )
             self.show_coord_x = is_neb_trj or has_coords
+            self.show_map = False
+            self.radio_map.setEnabled(False)
+            if self.plane_selector is not None:
+                self.plane_selector.setVisible(False)
+                self.plane_selector = None
+            self.graph_settings.show_map_options(False)
 
             # Update X-axis radio buttons
             self.radio_coord.blockSignals(True)
@@ -988,44 +1139,51 @@ class TrajectoryResultDialog(QDialog):
 
         if event.artist and hasattr(event, "ind"):
             idx = event.ind[0]  # Index of point
-            self.slider.setValue(idx)
+            if self._map_indices is not None:
+                idx = self._map_indices[idx]
+            self._select_step(idx)
+
+    def _add_tooltip(self):
+        """Put a new, hidden tooltip on the axes, which lose theirs when cleared."""
+        self.canvas.axes.set_zorder(1)  # above the color bar of the map
+        self.annot = self.canvas.axes.annotate(
+            "",
+            xy=(0, 0),
+            xytext=(0, 0),
+            textcoords="offset points",
+            bbox=dict(boxstyle="round", fc="w", alpha=0.9),
+            arrowprops=dict(arrowstyle="->"),
+            zorder=1000,
+        )
+        self.annot.set_visible(False)
+
+    def hide_tooltip(self, _event=None):
+        """Hide the tooltip once the mouse is no longer on a point."""
+        if self.annot.get_visible():
+            self.annot.set_visible(False)
+            self.canvas.draw_idle()
 
     def on_hover(self, event):
-        """Show or hide the tooltip annotation as the mouse moves over a plotted point."""
+        """Show the tooltip of the point under the mouse, or hide it."""
         if not self.scatter:
             return
-        vis = self.annot.get_visible()
-        if event.inaxes == self.canvas.axes:
-            cont, ind = self.scatter.contains(event)
-            if cont:
-                idx = ind["ind"][0]
-                if (
-                    idx < 0
-                    or idx >= len(self.display_energies)
-                    or idx >= len(self.steps)
-                ):
-                    return
-                pos = self.scatter.get_offsets()[idx]
-                self.annot.xy = pos
-                val = self.display_energies[idx]
-                abs_h = self.steps[idx]["energy"]
-                cv = self.steps[idx].get("scan_coord", None)
-                if cv is None:
-                    cv = self.steps[idx].get("dist", None)
-
-                coord_txt = f"Coord: {cv:.6f}\n" if cv is not None else ""
-
-                if self.show_relative:
-                    text = f"Step {idx}\n{coord_txt}{val:.8f} {self.current_unit}\n(Abs: {abs_h:.10f} Eh)"
-                else:
-                    text = f"Step {idx}\n{coord_txt}{val:.8f} {self.current_unit}"
-                self.annot.set_text(text)
-                self.annot.set_visible(True)
-                self.canvas.draw_idle()
-            else:
-                if vis:
-                    self.annot.set_visible(False)
-                    self.canvas.draw_idle()
+        point = idx = point_under_mouse(self.canvas.axes, self.scatter, event)
+        if point is not None and self._map_indices is not None:
+            idx = self._map_indices[point]
+        if idx is None or not 0 <= idx < min(
+            len(self.display_energies), len(self.steps)
+        ):
+            self.hide_tooltip()
+            return
+        lines = [f"Step {idx}"]
+        coord_txt = coordinate_text(self.steps[idx])
+        if coord_txt:
+            lines.append(coord_txt)
+        lines.append(f"{self.display_energies[idx]:.8f} {self.current_unit}")
+        if self.show_relative:
+            lines.append(f"(Abs: {self.steps[idx]['energy']:.10f} Eh)")
+        place_tooltip(self.annot, self.scatter.get_offsets()[point], "\n".join(lines))
+        self.canvas.draw_idle()
 
     def toggle_play(self):
         """Start or stop step-by-step playback of the trajectory."""
@@ -1044,6 +1202,7 @@ class TrajectoryResultDialog(QDialog):
                 if step.get("atoms"):
                     self.update_structure(step["atoms"], step["coords"])
         else:
+            self.is_playing = True
             # If loop is off and we are at the last frame, start from the beginning
             if (
                 not self.chk_loop.isChecked()
@@ -1054,7 +1213,6 @@ class TrajectoryResultDialog(QDialog):
             fps = self.spin_fps.value()
             self.timer.start(int(1000 / fps))
             self.btn_play.setText("Pause")
-            self.is_playing = True
 
     def on_fps_changed(self):
         """Apply a changed FPS spin box value to the running playback timer."""
@@ -1088,13 +1246,13 @@ class TrajectoryResultDialog(QDialog):
         """Stop playback and jump the slider to the first step."""
         if self.is_playing:
             self.toggle_play()
-        self.slider.setValue(0)
+        self._select_step(0)
 
     def go_to_last_frame(self):
         """Stop playback and jump the slider to the last step."""
         if self.is_playing:
             self.toggle_play()
-        self.slider.setValue(len(self.steps) - 1)
+        self._select_step(len(self.steps) - 1)
 
     def save_graph(self):
         """Prompt for a path and save the energy profile plot as an image."""
@@ -1122,6 +1280,7 @@ class TrajectoryResultDialog(QDialog):
 
     def clear_selection(self):
         """Remove the plot's highlight marker/line and clear the step info label."""
+        self._unselected = True
         # Remove highlight markers and line
         if getattr(self, "_highlight_marker", None) is not None:
             try:
@@ -1131,7 +1290,7 @@ class TrajectoryResultDialog(QDialog):
                     "Trajectory: could not remove the highlight marker on selection clear: %s",
                     e,
                 )
-            del self._highlight_marker
+            self._highlight_marker = None
         if getattr(self, "_highlight_line", None) is not None:
             try:
                 self._highlight_line.remove()
@@ -1140,7 +1299,7 @@ class TrajectoryResultDialog(QDialog):
                     "Trajectory: could not remove the highlight line on selection clear: %s",
                     e,
                 )
-            del self._highlight_line
+            self._highlight_line = None
 
         self.lbl_info.setText("Selection Cleared")
         self.canvas.draw()
@@ -1161,6 +1320,8 @@ class TrajectoryResultDialog(QDialog):
                         s.get("scan_coord") is not None or s.get("dist") is not None
                         for s in self.steps
                     )
+                    coordinates = [scan_coordinates(s) for s in self.steps]
+                    n_coordinates = max(map(len, coordinates), default=0)
                     header = [
                         "Step",
                         f"Energy_{self.current_unit.replace('/', '_')}",
@@ -1168,6 +1329,8 @@ class TrajectoryResultDialog(QDialog):
                     ]
                     if has_coord:
                         header.insert(1, "Coordinate")
+                    for n in range(1, n_coordinates):
+                        header.insert(n + 1, f"Coordinate_{n + 1}")
                     has_ts = any(s.get("irc_ts") for s in self.steps)
                     if has_ts:
                         header.append("TS")
@@ -1182,6 +1345,9 @@ class TrajectoryResultDialog(QDialog):
                             if cv is None:
                                 cv = step.get("dist")
                             row.insert(1, cv if cv is not None else "")
+                        for n in range(1, n_coordinates):
+                            known = n < len(coordinates[i])
+                            row.insert(n + 1, coordinates[i][n] if known else "")
                         if has_ts:
                             row.append("TS" if step.get("irc_ts") else "")
                         writer.writerow(row)
@@ -1268,6 +1434,8 @@ class TrajectoryResultDialog(QDialog):
                 self.slider.setValue(i)
                 # Force update
                 QApplication.processEvents()
+                if getattr(self, "_is_closing", False) is True:
+                    return
                 mw.plotter.render()
 
                 img_array = mw.plotter.screenshot(
@@ -1286,12 +1454,14 @@ class TrajectoryResultDialog(QDialog):
         except Exception as e:  # pylint: disable=broad-exception-caught
             QMessageBox.critical(self, "Error", f"Failed to save GIF:\n{e}")
         finally:
-            self._gif_saving = False
             self.btn_save_gif.setEnabled(True)
             self.setCursor(Qt.CursorShape.ArrowCursor)
-            self.slider.setValue(original_idx)
-            if was_playing:
-                self.toggle_play()
+            if getattr(self, "_is_closing", False) is not True:
+                self.slider.setValue(original_idx)
+            self._gif_saving = False
+            if getattr(self, "_is_closing", False) is not True:
+                if was_playing:
+                    self.toggle_play()
 
     # pylint: enable=duplicate-code
 
@@ -1303,12 +1473,15 @@ class TrajectoryResultDialog(QDialog):
     def closeEvent(self, event):
         """Stop animation, push final structure with full bond orders, then clean up."""
         self._is_closing = True
+        self.graph_settings.close()
         if getattr(self, "timer", None) is not None and self.timer.isActive():
             self.timer.stop()
         self.is_playing = False  # ensure bond orders run in update_structure below
         # Re-render current step so main window gets accurate bond types on close
         idx = self.slider.value() if hasattr(self, "slider") else 0
-        if self.steps and 0 <= idx < len(self.steps):
+        # File > New has emptied the host already: the old molecule stays out.
+        emptied = getattr(self.gl_widget, "current_mol", False) is None
+        if not emptied and self.steps and 0 <= idx < len(self.steps):
             step = self.steps[idx]
             if step.get("atoms"):
                 self.update_structure(step["atoms"], step["coords"])

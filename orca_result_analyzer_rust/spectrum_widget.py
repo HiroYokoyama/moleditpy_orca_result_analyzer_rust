@@ -58,6 +58,10 @@ class SpectrumWidget(QWidget):
         self.normalization_mode = "height"  # 'height' or 'area'
         self.broaden_in_energy = False  # If True, broaden in cm-1
         self.stick_extra_columns = []  # (header, key) pairs added to the stick CSV
+        #: Whether the stick CSV lists points of zero intensity too.
+        self.keep_zero_sticks = False
+        #: Drawn when no point has an intensity.
+        self.empty_note = ""
 
         self.x_range = None
         self.y_range = None
@@ -168,6 +172,19 @@ class SpectrumWidget(QWidget):
         """Save the current plot as a PNG."""
         self.canvas.figure.savefig(path, dpi=300, bbox_inches="tight")
 
+    def _band_centre(self, item):
+        """Position of the band of *item* on the x axis.
+
+        ORCA prints wavelengths with one decimal, up to 22 cm-1 off at 150 nm
+        so the wavenumber printed beside it is used where there is one.
+        """
+        x = item.get(self.x_key, 0.0)
+        cm = item.get("energy_cm")
+        if self.broaden_in_energy and isinstance(cm, (int, float)) and cm > 0 and x:
+            if abs(1e7 / cm - x) < 0.06:
+                return 1e7 / cm
+        return x
+
     def _wavelength_band_limits(self, xs, n_sigma):
         """Wavelengths (nm) within which bands broadened in cm-1 reach n_sigma widths."""
         cms = [1e7 / x for x in xs if x > 1e-6]
@@ -182,9 +199,9 @@ class SpectrumWidget(QWidget):
         # Filter valid data
         points = []
         for item in self.data_list:
-            x = item.get(self.x_key, 0.0)
+            x = self._band_centre(item)
             y = item.get(self.y_key, 0.0)
-            if abs(y) > 1e-12:
+            if y is not None and abs(y) > 1e-12:
                 points.append((x, y))
 
         if not points:
@@ -271,7 +288,7 @@ class SpectrumWidget(QWidget):
         for item in self.data_list:
             x = item.get(self.x_key, 0.0)
             y = item.get(stick_key, 0.0)
-            if abs(y) > 1e-12:
+            if self.keep_zero_sticks or (y is not None and abs(y) > 1e-12):
                 points.append((x, y, item))
 
         if not points:
@@ -294,7 +311,8 @@ class SpectrumWidget(QWidget):
                 writer.writerow([x_head, y_head] + [head for head, _key in extras])
                 for x, y, item in points:
                     writer.writerow(
-                        [x, y] + [item.get(key, "") for _head, key in extras]
+                        ["N/A" if v is None else v for v in (x, y)]
+                        + [item.get(key, "") for _head, key in extras]
                     )
             return True
         except (OSError, IndexError, ValueError):
@@ -351,9 +369,9 @@ class SpectrumWidget(QWidget):
             # Filter valid data for Gaussian Curve
             gaussian_points = []
             for item in self.data_list:
-                x = item.get(self.x_key, 0.0)
+                x = self._band_centre(item)
                 y = item.get(self.y_key, 0.0)
-                if abs(y) > 1e-12:
+                if y is not None and abs(y) > 1e-12:
                     gaussian_points.append((x, y))
 
             # Filter valid data for Sticks
@@ -362,10 +380,19 @@ class SpectrumWidget(QWidget):
             for item in self.data_list:
                 x = item.get(self.x_key, 0.0)
                 y = item.get(target_stick_key, 0.0)
-                if abs(y) > 1e-12:
+                if y is not None and abs(y) > 1e-12:
                     stick_points.append((x, y))
 
-            if not gaussian_points and not stick_points:
+            # Points of zero intensity (dark or spin-forbidden states) still get
+            # markers to click on, so they set the range when nothing else does.
+            marker_points = []
+            if self.show_markers:
+                for item in self.data_list:
+                    x = item.get(self.x_key)
+                    if isinstance(x, (int, float)) and not isinstance(x, bool):
+                        marker_points.append((x, 0.0))
+
+            if not gaussian_points and not stick_points and not marker_points:
                 self.canvas.axes.text(
                     0.5,
                     0.5,
@@ -377,8 +404,18 @@ class SpectrumWidget(QWidget):
                 self.canvas.draw_idle()
                 return
 
+            if self.empty_note and not gaussian_points and not stick_points:
+                self.canvas.axes.text(
+                    0.5,
+                    0.5,
+                    self.empty_note,
+                    ha="center",
+                    va="center",
+                    transform=self.canvas.axes.transAxes,
+                )
+
             # Use Gaussian points for X range if available, else Stick points
-            pts_for_range = gaussian_points if gaussian_points else stick_points
+            pts_for_range = gaussian_points or stick_points or marker_points
 
             xs = [p[0] for p in pts_for_range]
             # ys not needed here for range
@@ -566,7 +603,7 @@ class SpectrumWidget(QWidget):
 
                 # Use stick key for highlight height
                 t_key = self.y_key_sticks if self.y_key_sticks else self.y_key
-                sel_y = self.selected_item.get(t_key, 0.0)
+                sel_y = self.selected_item.get(t_key) or 0.0
 
                 if sel_x is not None:
                     # Highlight vertical line (even for zero y)

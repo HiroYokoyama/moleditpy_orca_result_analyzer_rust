@@ -16,6 +16,7 @@ import os
 from .parser_structure import _StructureParsingMixin, irc_trajectory_steps
 from .parser_electronic import _ElectronicParsingMixin
 from .parser_properties import _PropertyParsingMixin
+from .parser_results import _ResultTablesParsingMixin
 from .parser_spectra import (
     _SpectraParsingMixin,
     IMAGINARY_FREQ_THRESHOLD,
@@ -76,25 +77,26 @@ class ParseCancelled(Exception):
     """Raised by the loading UI before or after the native parsing pass."""
 
 
-#: Steps run by the shared Python mixins after the native pass.
-PYTHON_STEPS = frozenset(
+#: Steps done by the native pass. The shared Python mixins run the others after it.
+NATIVE_STEPS = frozenset(
     {
-        "parse_irc_path",
-        "parse_orca_signs",
-        "parse_spin_contamination",
-        "parse_nbo_orbitals",
-        "parse_nbo_hybrids",
-        "parse_nbo_perturbation",
-        "parse_nbo_totals",
-        "parse_nbo_population",
-        "parse_nbo_configurations",
-        "parse_nbo_nao",
-        "parse_nbo_bending",
+        "parse_basic",
+        "parse_gradients",
+        "parse_mo_coeffs",
+        "parse_orbital_energies",
+        "parse_charges",
+        "parse_mayer_bond_orders",
+        "parse_dipole",
+        "parse_dispersion",
+        "parse_energy_components",
+        "parse_nmr",
+        "parse_basis_set",
+        "parse_scf_trace",
     }
 )
 
 
-class OrcaParser(_StructureParsingMixin, _ElectronicParsingMixin, _PropertyParsingMixin, _SpectraParsingMixin):
+class OrcaParser(_StructureParsingMixin, _ElectronicParsingMixin, _PropertyParsingMixin, _SpectraParsingMixin, _ResultTablesParsingMixin):
     """
     Parser for ORCA quantum chemistry output files.
     Parsing is performed by the compiled Rust extension (orca_parser_rs).
@@ -129,6 +131,17 @@ class OrcaParser(_StructureParsingMixin, _ElectronicParsingMixin, _PropertyParsi
         ("parse_orca_signs", "Converting orbital sign conventions"),
         ("parse_scf_trace", "Reading SCF convergence"),
         ("parse_scan_results_table", "Reading scan results"),
+        ("parse_orbital_geometry", "Checking the geometry of the orbitals"),
+        ("parse_nuclear_charges", "Reading nuclear charges"),
+        ("parse_electric_properties", "Reading electric properties"),
+        ("parse_epr", "Reading EPR parameters"),
+        ("parse_soc", "Reading spin-orbit coupling"),
+        ("parse_nto", "Reading natural transition orbitals"),
+        ("parse_solvation", "Reading solvation energies"),
+        ("parse_timings", "Reading timings"),
+        ("parse_interaction_energy", "Reading energy decomposition"),
+        ("parse_goat", "Reading conformers"),
+        ("parse_esd", "Reading excited-state dynamics"),
     )
 
     def __init__(self):
@@ -138,34 +151,50 @@ class OrcaParser(_StructureParsingMixin, _ElectronicParsingMixin, _PropertyParsi
         self._reset_data()
 
     def _reset_data(self):
+        """Discard every result derived from the previous input."""
         self.data = {
-            "scf_traces": [],
+            "scf_traces": [],  # List of SCF energy values per iteration
             "converged": False,
             "scf_energy": None,
             "atoms": [],
             "coords": [],
             "charge": 0,
             "mult": 1,
-            "frequencies": [],
-            "excitation_energies": [],
-            "tddft": [],
+            "frequencies": [],  # List of dicts: {freq, ir, raman, vector}
+            "frequency_sets": [],  # All frequency blocks in this job
+            "excitation_energies": [],  # TDDFT
             "dipole": None,
             "dipoles": None,
-            "atom_ghost": [],
+            "atom_ghost": [],  # Parallel to atoms: True for ghost atoms (H:, NICS points)
             "nmr_shielding": [],
-            "nics": [],
+            "nics": [],  # Ghost-atom NMR points: {atom_idx, nics, coords}
             "nmr_couplings": [],
-            "charges": {},
+            "charges": {},  # Type -> List
             "version": None,
-            "orbital_energies": [],
-            "mos": [],
-            "gradients": [],
-            "all_gradients": [],
-            "thermal": {},
             "scan_steps": [],
             "all_steps": [],
+            "mo_geometry_outdated": False,  # orbitals of an earlier cycle
+            "virtual_orbitals_cut": False,  # only the first virtual levels printed
+            "nuclear_charges": [],  # per atom, reduced by an ECP
+            "rotational_constants": None,  # {"cm", "mhz"}
+            "quadrupole": None,
+            "polarizabilities": [],  # One per method, density and frequency
+            "hyperpolarizability": None,  # {"xxx": value, ...}
+            "g_matrices": [],
+            "zero_field_splitting": [],
+            "epr_nuclei": [],  # Hyperfine, EFG and Moessbauer values per nucleus
+            "exchange_coupling": None,  # Broken-symmetry J
+            "socme": [],  # Spin-orbit matrix elements <T|HSO|S>
+            "soc_states": [],  # Spin-orbit corrected spectrum, as "tddft"
+            "nto": [],
+            "solvation": None,
+            "timings": None,
+            "eda": None,  # EDA-NOCV
+            "led": None,  # Local energy decomposition
+            "conformers": None,  # GOAT ensemble
+            "esd": None,  # Excited-state dynamics
             "termination_status": "Running",
-            "jobs": [],
+            "jobs": [],  # One summary per job; see job_summary
         }
         self.job_data = []
 
@@ -174,15 +203,19 @@ class OrcaParser(_StructureParsingMixin, _ElectronicParsingMixin, _PropertyParsi
     # ------------------------------------------------------------------
 
     #: ORCA's banner for each job of a compound or ``$new_job`` input,
-    #: framed in ``*`` or ``$`` depending on the version.
-    JOB_BANNER = re.compile(r"^\s*[*$]*\s*JOB NUMBER\s+(\d+)\s*[*$]*\s*$")
+    #: framed in ``*`` or ``$`` depending on the version. A ``%compound`` step
+    #: has "COMPOUND JOB  1"; the "COMPOUND JOB MainJOB" before them is no step.
+    JOB_BANNER = re.compile(
+        r"^\s*[*$]*\s*(?:JOB NUMBER|COMPOUND JOB)\s+(\d+)\s*[*$]*\s*$"
+    )
 
     def load_from_memory(self, content, filename="", progress=None):
         """Store the ORCA output text and run parse_all on it.
 
         Top-level keys describe the last job only; ``data["jobs"]`` summarises
         every job of the final run and ``job_data`` holds each job's full dict.
-        Same splitting as the Python plugin's parser.
+        An IRC job's points take their geometries from ORCA's
+        ``<name>_IRC_Full_trj.xyz`` beside *filename* when it matches.
         """
         self._reset_data()
         self.filename = filename
@@ -227,8 +260,14 @@ class OrcaParser(_StructureParsingMixin, _ElectronicParsingMixin, _PropertyParsi
         numbers = [int(self.JOB_BANNER.match(lines[i]).group(1)) for i in banners]
         numbers = numbers or [1]
         self.data["jobs"] = [
-            job_summary(n, data, keywords[n - 1] if 0 < n <= len(keywords) else "")
-            for n, data in zip(numbers, self.job_data)
+            job_summary(
+                n,
+                data,
+                # A compound step echoes its own input after its banner.
+                (banners and self._job_keywords(lines[start:end])[0])
+                or (keywords[n - 1] if 0 < n <= len(keywords) else ""),
+            )
+            for n, data, (start, end) in zip(numbers, self.job_data, bounds)
         ]
 
     @staticmethod
@@ -270,12 +309,13 @@ class OrcaParser(_StructureParsingMixin, _ElectronicParsingMixin, _PropertyParsi
         if progress is not None:
             progress(0, total, self.PARSE_STEPS[0][1])
         content = "\n".join(self.lines) if self.lines else self.raw_content
-        self.data = _rs.parse_all(content)
-        shared = PYTHON_STEPS
+        # Keys of the shared steps keep their defaults, as in the Python parser.
+        self.data.update(_rs.parse_all(content))
+        self._mo_start = self.data.pop("_mo_start")
         for done, (method, label) in enumerate(self.PARSE_STEPS):
             if done and progress is not None:
                 progress(done, total, label)
-            if method in shared:
+            if method not in NATIVE_STEPS:
                 getattr(self, method)()
         if progress is not None:
             progress(total, total, "Finished")
@@ -300,19 +340,13 @@ class OrcaParser(_StructureParsingMixin, _ElectronicParsingMixin, _PropertyParsi
     parse_basic            = _reparse
     parse_gradients        = _reparse
     parse_gradient         = _reparse
-    parse_trajectory       = _reparse
-    parse_scan             = _reparse
-    parse_frequencies      = _reparse
-    parse_thermal          = _reparse
     parse_mo_coeffs        = _reparse
     parse_orbital_energies = _reparse
     parse_charges          = _reparse
     parse_dipole           = _reparse
-    parse_tddft            = _reparse
     parse_nmr              = _reparse
     parse_basis_set        = _ElectronicParsingMixin.parse_basis_set
     parse_scf_trace        = _reparse
-    parse_scan_results_table = _reparse
     parse_mayer_bond_orders = _reparse
     parse_dispersion = _reparse
     parse_energy_components = _reparse

@@ -447,9 +447,11 @@ class TestSpectrumColumnsRealHeaders(unittest.TestCase):
         self.assertNotIn("raman_depol", p.data["frequencies"][0])
 
     def test_raman_table_without_depolarization_header(self):
-        text = _REAL_ORCA5_SPECTRA.replace("   Depolarization", "").replace(
-            "       0.750", ""
-        ).replace("       0.111", "")
+        text = (
+            _REAL_ORCA5_SPECTRA.replace("   Depolarization", "")
+            .replace("       0.750", "")
+            .replace("       0.111", "")
+        )
         p = _parse_method(text, "parse_frequencies")
         self.assertAlmostEqual(p.data["frequencies"][6]["raman"], 45.678, places=3)
         self.assertNotIn("raman_depol", p.data["frequencies"][6])
@@ -690,7 +692,10 @@ class TestParseIrcPathSummary(unittest.TestCase):
     def test_irc_points(self):
         p = _parse_method(_IRC_PATH_SUMMARY, "parse_irc_path")
         self.assertEqual(
-            [(q["step"], q["energy"], q["de_kcal"], q["ts"]) for q in p.data["irc_path"]],
+            [
+                (q["step"], q["energy"], q["de_kcal"], q["ts"])
+                for q in p.data["irc_path"]
+            ],
             [
                 (1, -93.300413, -47.774421, False),
                 (33, -93.226261, -1.243548, False),
@@ -787,6 +792,71 @@ class TestParseGradientsMultipleBlocks(unittest.TestCase):
         p = _parse_method(_TWO_GRADIENT_BLOCKS, "parse_gradients")
         first = p.data["all_gradients"][0]["grads"]
         self.assertAlmostEqual(first[0]["vector"][0], 0.00012, places=5)
+
+
+class TestIRCEdgeCasesAndTermination(unittest.TestCase):
+    def test_irc_summary_without_step_header_is_ignored(self):
+        text = "IRC PATH SUMMARY\n----------------\nno header here\n"
+        p = _parse_method(text, "parse_irc_path")
+        self.assertEqual(p.data.get("irc_path", []), [])
+
+    def test_irc_summary_skips_unparsable_row(self):
+        text = (
+            "IRC PATH SUMMARY\n"
+            "Step  E(Eh)  dE(kcal/mol)  max(|G|)  RMS(G)\n"
+            "  0  not_a_float  0.0  0.0  0.0\n"
+            "  1  -93.123456   0.0  0.0  0.0 <= TS\n"
+        )
+        p = _parse_method(text, "parse_irc_path")
+        self.assertEqual(len(p.data["irc_path"]), 1)
+        self.assertEqual(p.data["irc_path"][0]["step"], 1)
+        self.assertTrue(p.data["irc_path"][0]["ts"])
+
+    def test_irc_trajectory_candidates_handles_empty_filename_and_fallback(self):
+        p = _parse_method("", "parse_irc_path")
+        p.filename = ""
+        self.assertEqual(p.irc_trajectory_candidates({}), [])
+
+        p.filename = os.path.join("some_dir", "job.out")
+        cands = p.irc_trajectory_candidates({"irc_trj_file": "custom_trj.xyz"})
+        self.assertEqual(len(cands), 2)
+        self.assertTrue(cands[0].endswith("custom_trj.xyz"))
+        self.assertTrue(cands[1].endswith("job_IRC_Full_trj.xyz"))
+
+    def test_attach_irc_trajectory_handles_oserror_and_energy_mismatch(self):
+        import tempfile
+        from unittest.mock import patch
+
+        with tempfile.TemporaryDirectory() as tmp:
+            out_path = os.path.join(tmp, "job.out")
+            trj_path = os.path.join(tmp, "job_IRC_Full_trj.xyz")
+            with open(trj_path, "w", encoding="utf-8") as fh:
+                fh.write(
+                    "1\nCoordinates from ORCA-job job E -99.000000\nH 0.0 0.0 0.0\n"
+                )
+
+            p = _parse_method("", "parse_irc_path")
+            p.filename = out_path
+
+            # OSError while reading trajectory sets irc_trj_warning.
+            data_err = {"irc_path": [{"step": 0, "energy": -99.0}]}
+            with patch("builtins.open", side_effect=OSError("perm denied")):
+                p.attach_irc_trajectory(data_err)
+            self.assertIn("could not be read", data_err["irc_trj_warning"])
+
+            # Energy mismatch between frame (-99.0) and summary (-93.0) sets warning.
+            data_mis = {"irc_path": [{"step": 0, "energy": -93.0}]}
+            p.attach_irc_trajectory(data_mis)
+            self.assertIn("frame 0 has", data_mis["irc_trj_warning"])
+
+    def test_termination_status_empty_and_error(self):
+        p_empty = _parse_method("", "parse_termination_status")
+        self.assertEqual(p_empty.data["termination_status"], "Running")
+
+        p_err = _parse_method(
+            "ORCA finished by error termination in SCF\n", "parse_termination_status"
+        )
+        self.assertEqual(p_err.data["termination_status"], "ERROR")
 
 
 if __name__ == "__main__":

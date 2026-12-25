@@ -584,7 +584,7 @@ class TestSignedCouplingsFromSample(_NMRCase):
         from _parser_loader import load_standalone_parser
 
         path = os.path.join(
-            os.path.dirname(__file__), "sample_outputs", "nmr-coupling-test.out"
+            os.path.dirname(__file__), "sample_outputs", "basic", "nmr-coupling-test.out"
         )
         parser = load_standalone_parser("orca_parser_nmr_sign").OrcaParser()
         with open(path, encoding="utf-8", errors="replace") as fh:

@@ -417,5 +417,76 @@ class TestSettings(unittest.TestCase):
             self.assertEqual(dlg.spin_res.value(), 20)
 
 
+class TestDipoleDialogLifecycle(unittest.TestCase):
+    def test_full_init_pick_color_res_and_close(self):
+        from unittest.mock import patch
+
+        with tempfile.TemporaryDirectory() as d:
+            saved_file = D.__file__
+            D.__file__ = os.path.join(d, "dipole_analysis.py")
+            try:
+                parent = MagicMock()
+                parent.parser.data = {
+                    "atoms": ["O", "H"],
+                    "coords": [[0.0, 0.0, 0.0], [0.0, 0.0, 1.0]],
+                }
+                parent.mw.plotter = _RecordingPlotter()
+                parent.dipole_dlg = None
+
+                with patch.object(D.pv, "Arrow", return_value=MagicMock()):
+                    dlg = D.DipoleDialog(
+                        parent,
+                        {
+                            "magnitude_debye": 1.85,
+                            "vector_debye": [0.0, 0.0, 1.85],
+                        },
+                    )
+                    parent.dipole_dlg = dlg
+                    dlg.chk_show.setChecked(True)
+                    dlg.update_view()
+                    self.assertIsNotNone(dlg.arrow_actor)
+
+                    # _select finds matching itemData.
+                    D.DipoleDialog._select(dlg.combo_anchor, "mass")
+                    self.assertEqual(dlg.combo_anchor.currentData(), "mass")
+
+                    # pick_color updates color and redraws.
+                    chosen = MagicMock()
+                    chosen.isValid.return_value = True
+                    chosen.name.return_value = "#00ff00"
+                    with patch.object(D.QColorDialog, "getColor", return_value=chosen):
+                        dlg.pick_color()
+                    self.assertEqual(dlg.arrow_color, "#00ff00")
+
+                    # on_res_changed updates resolution and redraws.
+                    dlg.on_res_changed(32)
+                    self.assertEqual(dlg.arrow_res, 32)
+
+                    # reject routes to close.
+                    closed = []
+                    dlg.close = lambda: closed.append(True)
+                    dlg.reject()
+                    self.assertEqual(closed, [True])
+
+                    # closeEvent cleans actor, clears parent ref, saves settings.
+                    ev = MagicMock()
+                    dlg.closeEvent(ev)
+                    ev.accept.assert_called_once()
+                    self.assertIsNone(parent.dipole_dlg)
+                    self.assertTrue(os.path.exists(dlg.settings_file))
+            finally:
+                D.__file__ = saved_file
+
+    def test_update_view_swallows_plotter_errors(self):
+        dlg = _bare_dialog({"vector": [1.0, 0.0, 0.0]}, coords=[[0, 0, 0]], show=True)
+        dlg.arrow_actor = object()
+        dlg.parent_dlg.mw.plotter.remove_actor = MagicMock(
+            side_effect=RuntimeError("gone")
+        )
+        dlg.parent_dlg.mw.plotter.add_mesh = MagicMock(side_effect=RuntimeError("vtk"))
+        # Neither remove_actor nor add_mesh failure should crash update_view.
+        dlg.update_view()
+
+
 if __name__ == "__main__":
     unittest.main()

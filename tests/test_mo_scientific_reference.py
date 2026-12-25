@@ -123,7 +123,7 @@ def test_external_orca_output_preserves_geometry_energy_pairs_and_atom_order():
     # Public tracked ORCA fixture; licensing/provenance: sample_outputs/NOTICE.
     # Manually transcribed, one-based source lines (not another parser's output):
     # cycle1: coordinates276-277, energy1383; cycle4: coordinates2467-2468, energy2804.
-    source = Path(__file__).parent / "sample_outputs" / "o2-opt_orb.out"
+    source = Path(__file__).parent / "sample_outputs" / "basic" / "o2-opt_orb.out"
     parser = load_standalone_parser("external_geometry_energy").OrcaParser()
     parser.load_from_memory(source.read_text(encoding="utf-8"), str(source))
     cycles = {

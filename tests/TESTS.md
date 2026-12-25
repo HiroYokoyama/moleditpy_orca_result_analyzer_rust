@@ -8,7 +8,7 @@ at module level in tests that need them.  `parser.py` and `utils.py` are
 loaded directly via `importlib.util` with no stubs at all, since they have
 no Qt or third-party dependencies.
 
-All canonical Python 5.0.1 tests and sample fixtures are synchronized. Native-only
+All canonical Python tests and sample fixtures are synchronized. Native-only
 MO/parser regression tests remain alongside them. Python tests remain identical after the package-name substitution.
 
 Build both extensions first, then use `python run_tests.py` so installed pytest

@@ -1,0 +1,6942 @@
+{
+ "bs_tddft_orca6.out": {
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 6,
+   "sum": 0.0,
+   "text": 2051400698
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 6,
+   "sum": 0.0,
+   "text": 1760586501
+  },
+  "charge": 0,
+  "charges": {
+   "abs_sum": 74.403952,
+   "entries": 3,
+   "sum": 68.664598,
+   "text": 1610012902
+  },
+  "converged": true,
+  "coords": {
+   "abs_sum": 10.39,
+   "entries": 6,
+   "sum": -0.0,
+   "text": 0
+  },
+  "dipole": {
+   "abs_sum": 0.0,
+   "entries": 6,
+   "sum": 0.0,
+   "text": 982611087
+  },
+  "dipoles": {
+   "abs_sum": 0.0,
+   "entries": 6,
+   "sum": 0.0,
+   "text": 982611087
+  },
+  "exchange_coupling": {
+   "abs_sum": 730.57,
+   "entries": 4,
+   "sum": -730.57,
+   "text": 2147142358
+  },
+  "jobs": {
+   "abs_sum": 86.286208,
+   "entries": 1,
+   "sum": -70.264796,
+   "text": 947837642
+  },
+  "mayer_bond_orders": {
+   "abs_sum": 21.9536,
+   "entries": 5,
+   "sum": 21.9536,
+   "text": 2839946891
+  },
+  "mo_geometry_outdated": false,
+  "mos": {
+   "abs_sum": 2259.158396,
+   "entries": 38,
+   "sum": -449.776372,
+   "text": 1768599352
+  },
+  "mult": 1,
+  "nuclear_charges": {
+   "abs_sum": 16.0,
+   "entries": 6,
+   "sum": 16.0,
+   "text": 0
+  },
+  "orbital_energies": {
+   "abs_sum": 2259.158396,
+   "entries": 38,
+   "sum": -449.776372,
+   "text": 1768599352
+  },
+  "rotational_constants": {
+   "abs_sum": 191862.816893,
+   "entries": 2,
+   "sum": 191862.816893,
+   "text": 1816571441
+  },
+  "scf_energy": -78.27550218104,
+  "scf_traces": {
+   "abs_sum": 1326.838169,
+   "entries": 2,
+   "sum": -1180.838169,
+   "text": 390280317
+  },
+  "spin_s2": {
+   "abs_sum": 2.021412,
+   "entries": 3,
+   "sum": 2.021412,
+   "text": 3954006329
+  },
+  "tddft": {
+   "abs_sum": 275562.880946,
+   "entries": 6,
+   "sum": 275557.189506,
+   "text": 3696226408
+  },
+  "termination_status": "Terminated normally",
+  "version": "6.1.1",
+  "virtual_orbitals_cut": true
+ },
+ "bs_tddft_orca7.out": {
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 6,
+   "sum": 0.0,
+   "text": 2051400698
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 6,
+   "sum": 0.0,
+   "text": 1760586501
+  },
+  "charge": 0,
+  "charges": {
+   "abs_sum": 74.403952,
+   "entries": 3,
+   "sum": 68.664598,
+   "text": 1610012902
+  },
+  "converged": true,
+  "coords": {
+   "abs_sum": 10.39,
+   "entries": 6,
+   "sum": -0.0,
+   "text": 0
+  },
+  "dipole": {
+   "abs_sum": 0.0,
+   "entries": 6,
+   "sum": 0.0,
+   "text": 982611087
+  },
+  "dipoles": {
+   "abs_sum": 0.0,
+   "entries": 6,
+   "sum": 0.0,
+   "text": 982611087
+  },
+  "exchange_coupling": {
+   "abs_sum": 730.57,
+   "entries": 4,
+   "sum": -730.57,
+   "text": 2147142358
+  },
+  "jobs": {
+   "abs_sum": 86.286208,
+   "entries": 1,
+   "sum": -70.264796,
+   "text": 947837642
+  },
+  "mayer_bond_orders": {
+   "abs_sum": 21.9536,
+   "entries": 5,
+   "sum": 21.9536,
+   "text": 2839946891
+  },
+  "mo_geometry_outdated": false,
+  "mos": {
+   "abs_sum": 2259.158396,
+   "entries": 38,
+   "sum": -449.776372,
+   "text": 1768599352
+  },
+  "mult": 1,
+  "nuclear_charges": {
+   "abs_sum": 16.0,
+   "entries": 6,
+   "sum": 16.0,
+   "text": 0
+  },
+  "orbital_energies": {
+   "abs_sum": 2259.158396,
+   "entries": 38,
+   "sum": -449.776372,
+   "text": 1768599352
+  },
+  "rotational_constants": {
+   "abs_sum": 191862.816893,
+   "entries": 2,
+   "sum": 191862.816893,
+   "text": 1816571441
+  },
+  "scf_energy": -78.275502182863,
+  "scf_traces": {
+   "abs_sum": 1326.838169,
+   "entries": 2,
+   "sum": -1180.838169,
+   "text": 390280317
+  },
+  "spin_s2": {
+   "abs_sum": 2.021412,
+   "entries": 3,
+   "sum": 2.021412,
+   "text": 3954006329
+  },
+  "tddft": {
+   "abs_sum": 275565.724166,
+   "entries": 6,
+   "sum": 275557.189506,
+   "text": 1650438417
+  },
+  "termination_status": "Terminated normally",
+  "version": "7.0.0",
+  "virtual_orbitals_cut": true
+ },
+ "calchess_freq_orca6.out": {
+  "all_gradients": {
+   "abs_sum": 6738.275667,
+   "entries": 4,
+   "sum": 6738.0,
+   "text": 3582881160
+  },
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 3,
+   "sum": 0.0,
+   "text": 15822030
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 3,
+   "sum": 0.0,
+   "text": 2405246385
+  },
+  "charge": 0,
+  "charges": {
+   "abs_sum": 18.561686,
+   "entries": 3,
+   "sum": 17.086998,
+   "text": 3433333861
+  },
+  "converged": true,
+  "coords": {
+   "abs_sum": 2.589835,
+   "entries": 3,
+   "sum": -0.821101,
+   "text": 0
+  },
+  "dipole": {
+   "abs_sum": 9.593111,
+   "entries": 6,
+   "sum": 0.0,
+   "text": 982611087
+  },
+  "dipoles": {
+   "abs_sum": 9.593111,
+   "entries": 6,
+   "sum": 0.0,
+   "text": 982611087
+  },
+  "frequencies": {
+   "abs_sum": 9399.501275,
+   "entries": 9,
+   "sum": 9396.215321,
+   "text": 840973424
+  },
+  "frequency_sets": {
+   "abs_sum": 26516.533072,
+   "entries": 3,
+   "sum": 26492.016042,
+   "text": 3919789887
+  },
+  "gradients": {
+   "abs_sum": 3.000226,
+   "entries": 3,
+   "sum": 3.0,
+   "text": 4226503717
+  },
+  "jobs": {
+   "abs_sum": 683.848264,
+   "entries": 1,
+   "sum": -79.259332,
+   "text": 277405967
+  },
+  "mayer_bond_orders": {
+   "abs_sum": 5.0162,
+   "entries": 2,
+   "sum": 5.0162,
+   "text": 1539606016
+  },
+  "mo_geometry_outdated": false,
+  "mos": {
+   "abs_sum": 1161.400072,
+   "entries": 16,
+   "sum": -80.2486,
+   "text": 2008045999
+  },
+  "mult": 1,
+  "nuclear_charges": {
+   "abs_sum": 10.0,
+   "entries": 3,
+   "sum": 10.0,
+   "text": 0
+  },
+  "orbital_energies": {
+   "abs_sum": 1161.400072,
+   "entries": 16,
+   "sum": -80.2486,
+   "text": 2008045999
+  },
+  "rotational_constants": {
+   "abs_sum": 1498073.750942,
+   "entries": 2,
+   "sum": 1498073.750942,
+   "text": 1816571441
+  },
+  "scan_steps": {
+   "abs_sum": 421.955495,
+   "entries": 5,
+   "sum": -358.701966,
+   "text": 3239662605
+  },
+  "scf_energy": -76.321271206093,
+  "scf_traces": {
+   "abs_sum": 3000.576164,
+   "entries": 5,
+   "sum": -2646.576164,
+   "text": 239498699
+  },
+  "termination_status": "Terminated normally",
+  "thermal": {
+   "abs_sum": 603.526993,
+   "entries": 23,
+   "sum": -6.938061,
+   "text": 3674896307
+  },
+  "version": "6.1.1",
+  "virtual_orbitals_cut": true
+ },
+ "calchess_freq_orca7.out": {
+  "all_gradients": {
+   "abs_sum": 6580.275675,
+   "entries": 4,
+   "sum": 6580.0,
+   "text": 3582881160
+  },
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 3,
+   "sum": 0.0,
+   "text": 15822030
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 3,
+   "sum": 0.0,
+   "text": 2405246385
+  },
+  "charge": 0,
+  "charges": {
+   "abs_sum": 18.561686,
+   "entries": 3,
+   "sum": 17.086998,
+   "text": 3433333861
+  },
+  "converged": true,
+  "coords": {
+   "abs_sum": 2.589835,
+   "entries": 3,
+   "sum": -0.821101,
+   "text": 0
+  },
+  "dipole": {
+   "abs_sum": 9.593111,
+   "entries": 6,
+   "sum": -0.0,
+   "text": 982611087
+  },
+  "dipoles": {
+   "abs_sum": 9.593111,
+   "entries": 6,
+   "sum": -0.0,
+   "text": 982611087
+  },
+  "frequencies": {
+   "abs_sum": 9399.49128,
+   "entries": 9,
+   "sum": 9394.094038,
+   "text": 840973424
+  },
+  "frequency_sets": {
+   "abs_sum": 26516.443094,
+   "entries": 3,
+   "sum": 26492.041712,
+   "text": 3919789887
+  },
+  "gradients": {
+   "abs_sum": 3.000226,
+   "entries": 3,
+   "sum": 3.0,
+   "text": 4226503717
+  },
+  "jobs": {
+   "abs_sum": 683.848264,
+   "entries": 1,
+   "sum": -79.259333,
+   "text": 277405967
+  },
+  "mayer_bond_orders": {
+   "abs_sum": 5.0162,
+   "entries": 2,
+   "sum": 5.0162,
+   "text": 1539606016
+  },
+  "mo_geometry_outdated": false,
+  "mos": {
+   "abs_sum": 1161.400072,
+   "entries": 16,
+   "sum": -80.2486,
+   "text": 2008045999
+  },
+  "mult": 1,
+  "nuclear_charges": {
+   "abs_sum": 10.0,
+   "entries": 3,
+   "sum": 10.0,
+   "text": 0
+  },
+  "orbital_energies": {
+   "abs_sum": 1161.400072,
+   "entries": 16,
+   "sum": -80.2486,
+   "text": 2008045999
+  },
+  "rotational_constants": {
+   "abs_sum": 1498073.714418,
+   "entries": 2,
+   "sum": 1498073.714418,
+   "text": 1816571441
+  },
+  "scan_steps": {
+   "abs_sum": 421.955498,
+   "entries": 5,
+   "sum": -358.701965,
+   "text": 2176280510
+  },
+  "scf_energy": -76.321271206423,
+  "scf_traces": {
+   "abs_sum": 3000.576163,
+   "entries": 5,
+   "sum": -2646.576163,
+   "text": 239498699
+  },
+  "termination_status": "Terminated normally",
+  "thermal": {
+   "abs_sum": 603.526993,
+   "entries": 23,
+   "sum": -6.938062,
+   "text": 3674896307
+  },
+  "version": "7.0.0",
+  "virtual_orbitals_cut": true
+ },
+ "casscf_nevpt2_orca6.out": {
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 1972217510
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 7029072
+  },
+  "charge": 0,
+  "charges": {
+   "abs_sum": 35.317941,
+   "entries": 3,
+   "sum": 34.675899,
+   "text": 1934760883
+  },
+  "converged": true,
+  "coords": {
+   "abs_sum": 5.3052,
+   "entries": 4,
+   "sum": -2.0826,
+   "text": 0
+  },
+  "dipole": {
+   "abs_sum": 6.957637,
+   "entries": 6,
+   "sum": 0.0,
+   "text": 982611087
+  },
+  "dipoles": {
+   "abs_sum": 6.957637,
+   "entries": 6,
+   "sum": 0.0,
+   "text": 982611087
+  },
+  "jobs": {
+   "abs_sum": 117.956524,
+   "entries": 1,
+   "sum": -109.956524,
+   "text": 134884363
+  },
+  "mayer_bond_orders": {
+   "abs_sum": 9.0982,
+   "entries": 3,
+   "sum": 9.0982,
+   "text": 3855933080
+  },
+  "mo_geometry_outdated": false,
+  "mos": {
+   "abs_sum": 4042.397918,
+   "entries": 38,
+   "sum": 1917.604214,
+   "text": 1944880417
+  },
+  "mult": 1,
+  "nuclear_charges": {
+   "abs_sum": 16.0,
+   "entries": 4,
+   "sum": 16.0,
+   "text": 0
+  },
+  "orbital_energies": {
+   "abs_sum": 4042.397918,
+   "entries": 38,
+   "sum": 1917.604214,
+   "text": 1944880417
+  },
+  "rotational_constants": {
+   "abs_sum": 358508.862096,
+   "entries": 2,
+   "sum": 358508.862096,
+   "text": 1816571441
+  },
+  "scf_energy": -113.956523665943,
+  "tddft": {
+   "abs_sum": 117956.107149,
+   "entries": 3,
+   "sum": 117956.107149,
+   "text": 4136743303
+  },
+  "termination_status": "Terminated normally",
+  "version": "6.1.1",
+  "virtual_orbitals_cut": false
+ },
+ "casscf_orca6.out": {
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 1972217510
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 7029072
+  },
+  "charge": 0,
+  "charges": {
+   "abs_sum": 35.321134,
+   "entries": 3,
+   "sum": 34.526998,
+   "text": 1934760883
+  },
+  "converged": true,
+  "coords": {
+   "abs_sum": 5.3052,
+   "entries": 4,
+   "sum": -2.0826,
+   "text": 0
+  },
+  "dipole": {
+   "abs_sum": 7.335487,
+   "entries": 6,
+   "sum": -0.0,
+   "text": 982611087
+  },
+  "dipoles": {
+   "abs_sum": 7.335487,
+   "entries": 6,
+   "sum": -0.0,
+   "text": 982611087
+  },
+  "jobs": {
+   "abs_sum": 116.70179,
+   "entries": 1,
+   "sum": -110.70179,
+   "text": 1714130146
+  },
+  "mayer_bond_orders": {
+   "abs_sum": 9.1999,
+   "entries": 3,
+   "sum": 9.1999,
+   "text": 3855933080
+  },
+  "mo_geometry_outdated": false,
+  "mos": {
+   "abs_sum": 4042.259998,
+   "entries": 38,
+   "sum": 1917.80467,
+   "text": 1944880417
+  },
+  "mult": 1,
+  "nuclear_charges": {
+   "abs_sum": 16.0,
+   "entries": 4,
+   "sum": 16.0,
+   "text": 0
+  },
+  "orbital_energies": {
+   "abs_sum": 4042.259998,
+   "entries": 38,
+   "sum": 1917.80467,
+   "text": 1944880417
+  },
+  "rotational_constants": {
+   "abs_sum": 358508.862096,
+   "entries": 2,
+   "sum": 358508.862096,
+   "text": 1816571441
+  },
+  "scf_energy": -113.701789509378,
+  "tddft": {
+   "abs_sum": 61173.570941,
+   "entries": 2,
+   "sum": 61173.570941,
+   "text": 799585794
+  },
+  "termination_status": "Terminated normally",
+  "version": "6.1.1",
+  "virtual_orbitals_cut": false
+ },
+ "casscf_orca7.out": {
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 1972217510
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 7029072
+  },
+  "charge": 0,
+  "charges": {
+   "abs_sum": 35.321134,
+   "entries": 3,
+   "sum": 34.526998,
+   "text": 1934760883
+  },
+  "converged": true,
+  "coords": {
+   "abs_sum": 5.3052,
+   "entries": 4,
+   "sum": -2.0826,
+   "text": 0
+  },
+  "dipole": {
+   "abs_sum": 7.335487,
+   "entries": 6,
+   "sum": -0.0,
+   "text": 982611087
+  },
+  "dipoles": {
+   "abs_sum": 7.335487,
+   "entries": 6,
+   "sum": -0.0,
+   "text": 982611087
+  },
+  "jobs": {
+   "abs_sum": 116.70179,
+   "entries": 1,
+   "sum": -110.70179,
+   "text": 1714130146
+  },
+  "mayer_bond_orders": {
+   "abs_sum": 9.1999,
+   "entries": 3,
+   "sum": 9.1999,
+   "text": 3855933080
+  },
+  "mo_geometry_outdated": false,
+  "mos": {
+   "abs_sum": 4042.259998,
+   "entries": 38,
+   "sum": 1917.80467,
+   "text": 1944880417
+  },
+  "mult": 1,
+  "nuclear_charges": {
+   "abs_sum": 16.0,
+   "entries": 4,
+   "sum": 16.0,
+   "text": 0
+  },
+  "orbital_energies": {
+   "abs_sum": 4042.259998,
+   "entries": 38,
+   "sum": 1917.80467,
+   "text": 1944880417
+  },
+  "rotational_constants": {
+   "abs_sum": 358508.862096,
+   "entries": 2,
+   "sum": 358508.862096,
+   "text": 1816571441
+  },
+  "scf_energy": -113.701789509378,
+  "tddft": {
+   "abs_sum": 61173.570941,
+   "entries": 2,
+   "sum": 61173.570941,
+   "text": 799585794
+  },
+  "termination_status": "Terminated normally",
+  "version": "7.0.0",
+  "virtual_orbitals_cut": false
+ },
+ "casscf_qdnevpt2_orca6.out": {
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 1972217510
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 7029072
+  },
+  "charge": 0,
+  "charges": {
+   "abs_sum": 36.027662,
+   "entries": 3,
+   "sum": 34.6037,
+   "text": 1934760883
+  },
+  "converged": true,
+  "coords": {
+   "abs_sum": 5.3052,
+   "entries": 4,
+   "sum": -2.0826,
+   "text": 0
+  },
+  "dipole": {
+   "abs_sum": 1.117838,
+   "entries": 6,
+   "sum": 0.0,
+   "text": 982611087
+  },
+  "dipoles": {
+   "abs_sum": 1.117838,
+   "entries": 6,
+   "sum": 0.0,
+   "text": 982611087
+  },
+  "jobs": {
+   "abs_sum": 119.895246,
+   "entries": 1,
+   "sum": -107.895246,
+   "text": 134884363
+  },
+  "mayer_bond_orders": {
+   "abs_sum": 8.8074,
+   "entries": 3,
+   "sum": 8.8074,
+   "text": 3855933080
+  },
+  "mo_geometry_outdated": false,
+  "mos": {
+   "abs_sum": 4027.731106,
+   "entries": 38,
+   "sum": 1886.190382,
+   "text": 4049527000
+  },
+  "mult": 1,
+  "nuclear_charges": {
+   "abs_sum": 16.0,
+   "entries": 4,
+   "sum": 16.0,
+   "text": 0
+  },
+  "orbital_energies": {
+   "abs_sum": 4027.731106,
+   "entries": 38,
+   "sum": 1886.190382,
+   "text": 4049527000
+  },
+  "rotational_constants": {
+   "abs_sum": 358508.862096,
+   "entries": 2,
+   "sum": 358508.862096,
+   "text": 1816571441
+  },
+  "scf_energy": -113.895245503634,
+  "tddft": {
+   "abs_sum": 257754.663388,
+   "entries": 5,
+   "sum": 257754.663388,
+   "text": 1939500259
+  },
+  "termination_status": "Terminated normally",
+  "version": "6.1.1",
+  "virtual_orbitals_cut": false
+ },
+ "casscf_soc_orca6.out": {
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 1972217510
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 7029072
+  },
+  "charge": 0,
+  "charges": {
+   "abs_sum": 36.027662,
+   "entries": 3,
+   "sum": 34.6037,
+   "text": 1934760883
+  },
+  "converged": true,
+  "coords": {
+   "abs_sum": 5.3052,
+   "entries": 4,
+   "sum": -2.0826,
+   "text": 0
+  },
+  "dipole": {
+   "abs_sum": 1.117838,
+   "entries": 6,
+   "sum": 0.0,
+   "text": 982611087
+  },
+  "dipoles": {
+   "abs_sum": 1.117838,
+   "entries": 6,
+   "sum": 0.0,
+   "text": 982611087
+  },
+  "jobs": {
+   "abs_sum": 119.804905,
+   "entries": 1,
+   "sum": -107.804905,
+   "text": 134884363
+  },
+  "mayer_bond_orders": {
+   "abs_sum": 8.8074,
+   "entries": 3,
+   "sum": 8.8074,
+   "text": 3855933080
+  },
+  "mo_geometry_outdated": false,
+  "mos": {
+   "abs_sum": 4027.731106,
+   "entries": 38,
+   "sum": 1886.190382,
+   "text": 4049527000
+  },
+  "mult": 1,
+  "nuclear_charges": {
+   "abs_sum": 16.0,
+   "entries": 4,
+   "sum": 16.0,
+   "text": 0
+  },
+  "orbital_energies": {
+   "abs_sum": 4027.731106,
+   "entries": 38,
+   "sum": 1886.190382,
+   "text": 4049527000
+  },
+  "rotational_constants": {
+   "abs_sum": 358508.862096,
+   "entries": 2,
+   "sum": 358508.862096,
+   "text": 1816571441
+  },
+  "scf_energy": -113.804904701247,
+  "soc_states": {
+   "abs_sum": 529888.66996,
+   "entries": 11,
+   "sum": 529888.66996,
+   "text": 2876077486
+  },
+  "tddft": {
+   "abs_sum": 246150.964562,
+   "entries": 5,
+   "sum": 246150.964562,
+   "text": 1939500259
+  },
+  "termination_status": "Terminated normally",
+  "version": "6.1.1",
+  "virtual_orbitals_cut": false
+ },
+ "casscf_soc_orca7.out": {
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 1972217510
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 7029072
+  },
+  "charge": 0,
+  "charges": {
+   "abs_sum": 36.027662,
+   "entries": 3,
+   "sum": 34.6037,
+   "text": 1934760883
+  },
+  "converged": true,
+  "coords": {
+   "abs_sum": 5.3052,
+   "entries": 4,
+   "sum": -2.0826,
+   "text": 0
+  },
+  "dipole": {
+   "abs_sum": 1.117838,
+   "entries": 6,
+   "sum": -0.0,
+   "text": 982611087
+  },
+  "dipoles": {
+   "abs_sum": 1.117838,
+   "entries": 6,
+   "sum": -0.0,
+   "text": 982611087
+  },
+  "jobs": {
+   "abs_sum": 119.804905,
+   "entries": 1,
+   "sum": -107.804905,
+   "text": 134884363
+  },
+  "mayer_bond_orders": {
+   "abs_sum": 8.8074,
+   "entries": 3,
+   "sum": 8.8074,
+   "text": 3855933080
+  },
+  "mo_geometry_outdated": false,
+  "mos": {
+   "abs_sum": 4027.731106,
+   "entries": 38,
+   "sum": 1886.190382,
+   "text": 4049527000
+  },
+  "mult": 1,
+  "nuclear_charges": {
+   "abs_sum": 16.0,
+   "entries": 4,
+   "sum": 16.0,
+   "text": 0
+  },
+  "orbital_energies": {
+   "abs_sum": 4027.731106,
+   "entries": 38,
+   "sum": 1886.190382,
+   "text": 4049527000
+  },
+  "rotational_constants": {
+   "abs_sum": 358508.862096,
+   "entries": 2,
+   "sum": 358508.862096,
+   "text": 1816571441
+  },
+  "scf_energy": -113.804904701247,
+  "soc_states": {
+   "abs_sum": 529888.66996,
+   "entries": 11,
+   "sum": 529888.66996,
+   "text": 2876077486
+  },
+  "tddft": {
+   "abs_sum": 246150.964562,
+   "entries": 5,
+   "sum": 246150.964562,
+   "text": 1939500259
+  },
+  "termination_status": "Terminated normally",
+  "version": "7.0.0",
+  "virtual_orbitals_cut": false
+ },
+ "dhopt_orca6.out": {
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 3,
+   "sum": 0.0,
+   "text": 15822030
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 3,
+   "sum": 0.0,
+   "text": 2405246385
+  },
+  "charge": 0,
+  "charges": {
+   "abs_sum": 18.766096,
+   "entries": 3,
+   "sum": 17.2469,
+   "text": 3433333861
+  },
+  "converged": true,
+  "coords": {
+   "abs_sum": 2.582083,
+   "entries": 3,
+   "sum": -0.821099,
+   "text": 0
+  },
+  "dipole": {
+   "abs_sum": 9.735938,
+   "entries": 6,
+   "sum": 0.0,
+   "text": 982611087
+  },
+  "dipoles": {
+   "abs_sum": 9.735938,
+   "entries": 6,
+   "sum": 0.0,
+   "text": 982611087
+  },
+  "energy_components": {
+   "abs_sum": 76.354115,
+   "entries": 2,
+   "sum": -76.354115,
+   "text": 234504589
+  },
+  "jobs": {
+   "abs_sum": 77.289381,
+   "entries": 1,
+   "sum": -75.289381,
+   "text": 705435554
+  },
+  "mayer_bond_orders": {
+   "abs_sum": 4.9772,
+   "entries": 2,
+   "sum": 4.9772,
+   "text": 1539606016
+  },
+  "mo_geometry_outdated": false,
+  "mos": {
+   "abs_sum": 1220.309276,
+   "entries": 16,
+   "sum": -79.975212,
+   "text": 2008045999
+  },
+  "mult": 1,
+  "nuclear_charges": {
+   "abs_sum": 10.0,
+   "entries": 3,
+   "sum": 10.0,
+   "text": 0
+  },
+  "orbital_energies": {
+   "abs_sum": 1220.309276,
+   "entries": 16,
+   "sum": -79.975212,
+   "text": 2008045999
+  },
+  "rotational_constants": {
+   "abs_sum": 1506188.467443,
+   "entries": 2,
+   "sum": 1506188.467443,
+   "text": 1816571441
+  },
+  "scan_steps": {
+   "abs_sum": 409.34657,
+   "entries": 5,
+   "sum": -370.55229,
+   "text": 887087961
+  },
+  "scf_energy": -76.28938092147,
+  "scf_traces": {
+   "abs_sum": 2323.329042,
+   "entries": 5,
+   "sum": -2097.329042,
+   "text": 3886594613
+  },
+  "termination_status": "Terminated normally",
+  "version": "6.1.1",
+  "virtual_orbitals_cut": true
+ },
+ "dhopt_orca7.out": {
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 3,
+   "sum": 0.0,
+   "text": 15822030
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 3,
+   "sum": 0.0,
+   "text": 2405246385
+  },
+  "charge": 0,
+  "charges": {
+   "abs_sum": 18.766096,
+   "entries": 3,
+   "sum": 17.2469,
+   "text": 3433333861
+  },
+  "converged": true,
+  "coords": {
+   "abs_sum": 2.582084,
+   "entries": 3,
+   "sum": -0.8211,
+   "text": 0
+  },
+  "dipole": {
+   "abs_sum": 9.735938,
+   "entries": 6,
+   "sum": 0.0,
+   "text": 982611087
+  },
+  "dipoles": {
+   "abs_sum": 9.735938,
+   "entries": 6,
+   "sum": 0.0,
+   "text": 982611087
+  },
+  "energy_components": {
+   "abs_sum": 76.354115,
+   "entries": 2,
+   "sum": -76.354115,
+   "text": 234504589
+  },
+  "jobs": {
+   "abs_sum": 77.289381,
+   "entries": 1,
+   "sum": -75.289381,
+   "text": 705435554
+  },
+  "mayer_bond_orders": {
+   "abs_sum": 4.9772,
+   "entries": 2,
+   "sum": 4.9772,
+   "text": 1539606016
+  },
+  "mo_geometry_outdated": false,
+  "mos": {
+   "abs_sum": 1220.309276,
+   "entries": 16,
+   "sum": -79.975212,
+   "text": 2008045999
+  },
+  "mult": 1,
+  "nuclear_charges": {
+   "abs_sum": 10.0,
+   "entries": 3,
+   "sum": 10.0,
+   "text": 0
+  },
+  "orbital_energies": {
+   "abs_sum": 1220.309276,
+   "entries": 16,
+   "sum": -79.975212,
+   "text": 2008045999
+  },
+  "rotational_constants": {
+   "abs_sum": 1506188.378672,
+   "entries": 2,
+   "sum": 1506188.378672,
+   "text": 1816571441
+  },
+  "scan_steps": {
+   "abs_sum": 409.346569,
+   "entries": 5,
+   "sum": -370.552291,
+   "text": 3040408781
+  },
+  "scf_energy": -76.289380924183,
+  "scf_traces": {
+   "abs_sum": 2323.312095,
+   "entries": 5,
+   "sum": -2097.312095,
+   "text": 3886594613
+  },
+  "termination_status": "Terminated normally",
+  "version": "7.0.0",
+  "virtual_orbitals_cut": true
+ },
+ "dlpno_orca6.out": {
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 1972217510
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 7029072
+  },
+  "charge": 0,
+  "charges": {
+   "abs_sum": 35.591645,
+   "entries": 3,
+   "sum": 33.803399,
+   "text": 1934760883
+  },
+  "converged": true,
+  "coords": {
+   "abs_sum": 5.3052,
+   "entries": 4,
+   "sum": -2.0826,
+   "text": 0
+  },
+  "dipole": {
+   "abs_sum": 13.18239,
+   "entries": 6,
+   "sum": -0.0,
+   "text": 982611087
+  },
+  "dipoles": {
+   "abs_sum": 13.18239,
+   "entries": 6,
+   "sum": -0.0,
+   "text": 982611087
+  },
+  "energy_components": {
+   "abs_sum": 342.705661,
+   "entries": 7,
+   "sum": -342.673707,
+   "text": 3132359178
+  },
+  "jobs": {
+   "abs_sum": 115.119411,
+   "entries": 1,
+   "sum": -113.119411,
+   "text": 3932258523
+  },
+  "mayer_bond_orders": {
+   "abs_sum": 9.9205,
+   "entries": 3,
+   "sum": 9.9205,
+   "text": 3855933080
+  },
+  "mo_geometry_outdated": false,
+  "mos": {
+   "abs_sum": 1635.31958,
+   "entries": 19,
+   "sum": -496.276028,
+   "text": 2388287661
+  },
+  "mult": 1,
+  "nuclear_charges": {
+   "abs_sum": 16.0,
+   "entries": 4,
+   "sum": 16.0,
+   "text": 0
+  },
+  "orbital_energies": {
+   "abs_sum": 1635.31958,
+   "entries": 19,
+   "sum": -496.276028,
+   "text": 2388287661
+  },
+  "rotational_constants": {
+   "abs_sum": 358508.862096,
+   "entries": 2,
+   "sum": 358508.862096,
+   "text": 1816571441
+  },
+  "scf_energy": -114.119410700385,
+  "scf_traces": {
+   "abs_sum": 1192.622181,
+   "entries": 1,
+   "sum": -1082.622181,
+   "text": 708706881
+  },
+  "termination_status": "Terminated normally",
+  "version": "6.1.1",
+  "virtual_orbitals_cut": true
+ },
+ "dlpno_orca7.out": {
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 1972217510
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 7029072
+  },
+  "charge": 0,
+  "charges": {
+   "abs_sum": 35.591645,
+   "entries": 3,
+   "sum": 33.803399,
+   "text": 1934760883
+  },
+  "converged": true,
+  "coords": {
+   "abs_sum": 5.3052,
+   "entries": 4,
+   "sum": -2.0826,
+   "text": 0
+  },
+  "dipole": {
+   "abs_sum": 13.18239,
+   "entries": 6,
+   "sum": -0.0,
+   "text": 982611087
+  },
+  "dipoles": {
+   "abs_sum": 13.18239,
+   "entries": 6,
+   "sum": -0.0,
+   "text": 982611087
+  },
+  "energy_components": {
+   "abs_sum": 342.705661,
+   "entries": 7,
+   "sum": -342.673707,
+   "text": 3132359178
+  },
+  "jobs": {
+   "abs_sum": 115.119411,
+   "entries": 1,
+   "sum": -113.119411,
+   "text": 3932258523
+  },
+  "mayer_bond_orders": {
+   "abs_sum": 9.9205,
+   "entries": 3,
+   "sum": 9.9205,
+   "text": 3855933080
+  },
+  "mo_geometry_outdated": false,
+  "mos": {
+   "abs_sum": 1635.31958,
+   "entries": 19,
+   "sum": -496.276028,
+   "text": 2388287661
+  },
+  "mult": 1,
+  "nuclear_charges": {
+   "abs_sum": 16.0,
+   "entries": 4,
+   "sum": 16.0,
+   "text": 0
+  },
+  "orbital_energies": {
+   "abs_sum": 1635.31958,
+   "entries": 19,
+   "sum": -496.276028,
+   "text": 2388287661
+  },
+  "rotational_constants": {
+   "abs_sum": 358508.862096,
+   "entries": 2,
+   "sum": 358508.862096,
+   "text": 1816571441
+  },
+  "scf_energy": -114.119410700385,
+  "scf_traces": {
+   "abs_sum": 1192.622181,
+   "entries": 1,
+   "sum": -1082.622181,
+   "text": 708706881
+  },
+  "termination_status": "Terminated normally",
+  "version": "7.0.0",
+  "virtual_orbitals_cut": true
+ },
+ "ecp_opt_orca6.out": {
+  "all_gradients": {
+   "abs_sum": 3231.004641,
+   "entries": 3,
+   "sum": 3231.0,
+   "text": 871110220
+  },
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 2,
+   "sum": 0.0,
+   "text": 2817268160
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 2,
+   "sum": 0.0,
+   "text": 48385653
+  },
+  "charge": 0,
+  "charges": {
+   "abs_sum": 7.245314,
+   "entries": 3,
+   "sum": 6.9636,
+   "text": 4034928475
+  },
+  "converged": true,
+  "coords": {
+   "abs_sum": 1.62528,
+   "entries": 2,
+   "sum": 1.62,
+   "text": 0
+  },
+  "dipole": {
+   "abs_sum": 2.821728,
+   "entries": 6,
+   "sum": 2.821728,
+   "text": 982611087
+  },
+  "dipoles": {
+   "abs_sum": 2.821728,
+   "entries": 6,
+   "sum": 2.821728,
+   "text": 982611087
+  },
+  "frequencies": {
+   "abs_sum": 2289.866038,
+   "entries": 6,
+   "sum": 2289.833898,
+   "text": 3013735358
+  },
+  "frequency_sets": {
+   "abs_sum": 2294.491318,
+   "entries": 1,
+   "sum": 2294.453898,
+   "text": 402921560
+  },
+  "gradients": {
+   "abs_sum": 1.000011,
+   "entries": 2,
+   "sum": 1.0,
+   "text": 3344289363
+  },
+  "jobs": {
+   "abs_sum": 1791.718077,
+   "entries": 1,
+   "sum": -1191.259943,
+   "text": 277405967
+  },
+  "mayer_bond_orders": {
+   "abs_sum": 1.9909,
+   "entries": 1,
+   "sum": 1.9909,
+   "text": 2970120056
+  },
+  "mo_geometry_outdated": false,
+  "mos": {
+   "abs_sum": 1682.459614,
+   "entries": 24,
+   "sum": -229.393394,
+   "text": 2599168544
+  },
+  "mult": 1,
+  "nuclear_charges": {
+   "abs_sum": 26.0,
+   "entries": 2,
+   "sum": 26.0,
+   "text": 0
+  },
+  "orbital_energies": {
+   "abs_sum": 1682.459614,
+   "entries": 24,
+   "sum": -229.393394,
+   "text": 2599168544
+  },
+  "rotational_constants": {
+   "abs_sum": 382632.011018,
+   "entries": 2,
+   "sum": 382632.011018,
+   "text": 1816571441
+  },
+  "scan_steps": {
+   "abs_sum": 1212.681494,
+   "entries": 4,
+   "sum": -1173.70015,
+   "text": 4150851056
+  },
+  "scf_energy": -298.295043885864,
+  "scf_traces": {
+   "abs_sum": 5736.497408,
+   "entries": 4,
+   "sum": -5598.497408,
+   "text": 2410571380
+  },
+  "termination_status": "Terminated normally",
+  "thermal": {
+   "abs_sum": 1491.423033,
+   "entries": 23,
+   "sum": -894.964899,
+   "text": 3674896307
+  },
+  "version": "6.1.1",
+  "virtual_orbitals_cut": true
+ },
+ "ecp_opt_orca7.out": {
+  "all_gradients": {
+   "abs_sum": 3198.004642,
+   "entries": 3,
+   "sum": 3198.0,
+   "text": 871110220
+  },
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 2,
+   "sum": 0.0,
+   "text": 2817268160
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 2,
+   "sum": 0.0,
+   "text": 48385653
+  },
+  "charge": 0,
+  "charges": {
+   "abs_sum": 7.245314,
+   "entries": 3,
+   "sum": 6.9636,
+   "text": 4034928475
+  },
+  "converged": true,
+  "coords": {
+   "abs_sum": 1.62528,
+   "entries": 2,
+   "sum": 1.62,
+   "text": 0
+  },
+  "dipole": {
+   "abs_sum": 2.821728,
+   "entries": 6,
+   "sum": 2.821728,
+   "text": 982611087
+  },
+  "dipoles": {
+   "abs_sum": 2.821728,
+   "entries": 6,
+   "sum": 2.821728,
+   "text": 982611087
+  },
+  "frequencies": {
+   "abs_sum": 2289.866038,
+   "entries": 6,
+   "sum": 2289.833898,
+   "text": 3013735358
+  },
+  "frequency_sets": {
+   "abs_sum": 2294.491318,
+   "entries": 1,
+   "sum": 2294.453898,
+   "text": 402921560
+  },
+  "gradients": {
+   "abs_sum": 1.000011,
+   "entries": 2,
+   "sum": 1.0,
+   "text": 3344289363
+  },
+  "jobs": {
+   "abs_sum": 1791.718077,
+   "entries": 1,
+   "sum": -1191.259943,
+   "text": 277405967
+  },
+  "mayer_bond_orders": {
+   "abs_sum": 1.9909,
+   "entries": 1,
+   "sum": 1.9909,
+   "text": 2970120056
+  },
+  "mo_geometry_outdated": false,
+  "mos": {
+   "abs_sum": 1682.459614,
+   "entries": 24,
+   "sum": -229.393394,
+   "text": 2599168544
+  },
+  "mult": 1,
+  "nuclear_charges": {
+   "abs_sum": 26.0,
+   "entries": 2,
+   "sum": 26.0,
+   "text": 0
+  },
+  "orbital_energies": {
+   "abs_sum": 1682.459614,
+   "entries": 24,
+   "sum": -229.393394,
+   "text": 2599168544
+  },
+  "rotational_constants": {
+   "abs_sum": 382632.021684,
+   "entries": 2,
+   "sum": 382632.021684,
+   "text": 1816571441
+  },
+  "scan_steps": {
+   "abs_sum": 1212.681494,
+   "entries": 4,
+   "sum": -1173.70015,
+   "text": 754826461
+  },
+  "scf_energy": -298.295043886162,
+  "scf_traces": {
+   "abs_sum": 5736.497408,
+   "entries": 4,
+   "sum": -5598.497408,
+   "text": 2410571380
+  },
+  "termination_status": "Terminated normally",
+  "thermal": {
+   "abs_sum": 1491.423033,
+   "entries": 23,
+   "sum": -894.964899,
+   "text": 3674896307
+  },
+  "version": "7.0.0",
+  "virtual_orbitals_cut": true
+ },
+ "eom_orca6.out": {
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 1972217510
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 7029072
+  },
+  "charge": 0,
+  "charges": {
+   "abs_sum": 35.885986,
+   "entries": 3,
+   "sum": 34.8292,
+   "text": 1934760883
+  },
+  "converged": true,
+  "coords": {
+   "abs_sum": 5.3052,
+   "entries": 4,
+   "sum": -2.0826,
+   "text": 0
+  },
+  "dipole": {
+   "abs_sum": 9.718083,
+   "entries": 6,
+   "sum": 0.0,
+   "text": 982611087
+  },
+  "dipoles": {
+   "abs_sum": 9.718083,
+   "entries": 6,
+   "sum": 0.0,
+   "text": 982611087
+  },
+  "energy_components": {
+   "abs_sum": 113.794798,
+   "entries": 2,
+   "sum": -113.762892,
+   "text": 1119831281
+  },
+  "jobs": {
+   "abs_sum": 117.956902,
+   "entries": 1,
+   "sum": -109.956902,
+   "text": 2565024058
+  },
+  "mayer_bond_orders": {
+   "abs_sum": 9.7117,
+   "entries": 3,
+   "sum": 9.7117,
+   "text": 3855933080
+  },
+  "mo_geometry_outdated": false,
+  "mos": {
+   "abs_sum": 1635.31958,
+   "entries": 19,
+   "sum": -496.276028,
+   "text": 2388287661
+  },
+  "mult": 1,
+  "nuclear_charges": {
+   "abs_sum": 16.0,
+   "entries": 4,
+   "sum": 16.0,
+   "text": 0
+  },
+  "orbital_energies": {
+   "abs_sum": 1635.31958,
+   "entries": 19,
+   "sum": -496.276028,
+   "text": 2388287661
+  },
+  "rotational_constants": {
+   "abs_sum": 358508.862096,
+   "entries": 2,
+   "sum": 358508.862096,
+   "text": 1816571441
+  },
+  "scf_energy": -113.956902283567,
+  "scf_traces": {
+   "abs_sum": 1192.622181,
+   "entries": 1,
+   "sum": -1082.622181,
+   "text": 708706881
+  },
+  "tddft": {
+   "abs_sum": 193590.036966,
+   "entries": 3,
+   "sum": 193590.036959,
+   "text": 4282417874
+  },
+  "termination_status": "Terminated normally",
+  "version": "6.1.1",
+  "virtual_orbitals_cut": true
+ },
+ "eom_orca7.out": {
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 1972217510
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 7029072
+  },
+  "charge": 0,
+  "charges": {
+   "abs_sum": 35.885986,
+   "entries": 3,
+   "sum": 34.8292,
+   "text": 1934760883
+  },
+  "converged": true,
+  "coords": {
+   "abs_sum": 5.3052,
+   "entries": 4,
+   "sum": -2.0826,
+   "text": 0
+  },
+  "dipole": {
+   "abs_sum": 9.718083,
+   "entries": 6,
+   "sum": 0.0,
+   "text": 982611087
+  },
+  "dipoles": {
+   "abs_sum": 9.718083,
+   "entries": 6,
+   "sum": 0.0,
+   "text": 982611087
+  },
+  "energy_components": {
+   "abs_sum": 113.794798,
+   "entries": 2,
+   "sum": -113.762892,
+   "text": 1119831281
+  },
+  "jobs": {
+   "abs_sum": 117.956902,
+   "entries": 1,
+   "sum": -109.956902,
+   "text": 2565024058
+  },
+  "mayer_bond_orders": {
+   "abs_sum": 9.7117,
+   "entries": 3,
+   "sum": 9.7117,
+   "text": 3855933080
+  },
+  "mo_geometry_outdated": false,
+  "mos": {
+   "abs_sum": 1635.31958,
+   "entries": 19,
+   "sum": -496.276028,
+   "text": 2388287661
+  },
+  "mult": 1,
+  "nuclear_charges": {
+   "abs_sum": 16.0,
+   "entries": 4,
+   "sum": 16.0,
+   "text": 0
+  },
+  "orbital_energies": {
+   "abs_sum": 1635.31958,
+   "entries": 19,
+   "sum": -496.276028,
+   "text": 2388287661
+  },
+  "rotational_constants": {
+   "abs_sum": 358508.862096,
+   "entries": 2,
+   "sum": 358508.862096,
+   "text": 1816571441
+  },
+  "scf_energy": -113.956902283567,
+  "scf_traces": {
+   "abs_sum": 1192.622181,
+   "entries": 1,
+   "sum": -1082.622181,
+   "text": 708706881
+  },
+  "tddft": {
+   "abs_sum": 193590.055467,
+   "entries": 3,
+   "sum": 193590.05546,
+   "text": 3082606167
+  },
+  "termination_status": "Terminated normally",
+  "version": "7.0.0",
+  "virtual_orbitals_cut": true
+ },
+ "freq_smd_orca6.out": {
+  "all_gradients": {
+   "abs_sum": 3362.015679,
+   "entries": 3,
+   "sum": 3362.0,
+   "text": 67753328
+  },
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 2,
+   "sum": 0.0,
+   "text": 2817268160
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 2,
+   "sum": 0.0,
+   "text": 107950791
+  },
+  "charge": -1,
+  "charges": {
+   "abs_sum": 10.259616,
+   "entries": 3,
+   "sum": 4.1824,
+   "text": 972788312
+  },
+  "converged": true,
+  "coords": {
+   "abs_sum": 0.978316,
+   "entries": 2,
+   "sum": 0.97,
+   "text": 0
+  },
+  "dipole": {
+   "abs_sum": 6.086076,
+   "entries": 6,
+   "sum": 6.086076,
+   "text": 982611087
+  },
+  "dipoles": {
+   "abs_sum": 6.086076,
+   "entries": 6,
+   "sum": 6.086076,
+   "text": 982611087
+  },
+  "frequencies": {
+   "abs_sum": 3780.414325,
+   "entries": 6,
+   "sum": 3780.161717,
+   "text": 3013735358
+  },
+  "frequency_sets": {
+   "abs_sum": 3784.392641,
+   "entries": 1,
+   "sum": 3784.131717,
+   "text": 402921560
+  },
+  "gradients": {
+   "abs_sum": 1.000047,
+   "entries": 2,
+   "sum": 1.0,
+   "text": 193115168
+  },
+  "jobs": {
+   "abs_sum": 679.068952,
+   "entries": 1,
+   "sum": -78.60329,
+   "text": 362706620
+  },
+  "mayer_bond_orders": {
+   "abs_sum": 2.0456,
+   "entries": 1,
+   "sum": 2.0456,
+   "text": 752116843
+  },
+  "mo_geometry_outdated": false,
+  "mos": {
+   "abs_sum": 1324.80555,
+   "entries": 16,
+   "sum": 150.28617,
+   "text": 2008045999
+  },
+  "mult": 1,
+  "nuclear_charges": {
+   "abs_sum": 9.0,
+   "entries": 2,
+   "sum": 9.0,
+   "text": 0
+  },
+  "orbital_energies": {
+   "abs_sum": 1324.80555,
+   "entries": 16,
+   "sum": 150.28617,
+   "text": 2008045999
+  },
+  "rotational_constants": {
+   "abs_sum": 1113722.286674,
+   "entries": 2,
+   "sum": 1113722.286674,
+   "text": 1816571441
+  },
+  "scan_steps": {
+   "abs_sum": 319.993209,
+   "entries": 4,
+   "sum": -286.193205,
+   "text": 3497792205
+  },
+  "scf_energy": -75.768312179439,
+  "scf_traces": {
+   "abs_sum": 1841.231867,
+   "entries": 4,
+   "sum": -1643.231867,
+   "text": 166676464
+  },
+  "solvation": {
+   "abs_sum": 0.144777,
+   "entries": 4,
+   "sum": -0.144762,
+   "text": 3324145975
+  },
+  "termination_status": "Terminated normally",
+  "thermal": {
+   "abs_sum": 601.30064,
+   "entries": 23,
+   "sum": -4.834978,
+   "text": 3674896307
+  },
+  "version": "6.1.1",
+  "virtual_orbitals_cut": true
+ },
+ "freq_smd_orca7.out": {
+  "all_gradients": {
+   "abs_sum": 3329.015679,
+   "entries": 3,
+   "sum": 3329.0,
+   "text": 67753328
+  },
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 2,
+   "sum": 0.0,
+   "text": 2817268160
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 2,
+   "sum": 0.0,
+   "text": 107950791
+  },
+  "charge": -1,
+  "charges": {
+   "abs_sum": 10.259616,
+   "entries": 3,
+   "sum": 4.1824,
+   "text": 972788312
+  },
+  "converged": true,
+  "coords": {
+   "abs_sum": 0.978316,
+   "entries": 2,
+   "sum": 0.97,
+   "text": 0
+  },
+  "dipole": {
+   "abs_sum": 6.086076,
+   "entries": 6,
+   "sum": 6.086076,
+   "text": 982611087
+  },
+  "dipoles": {
+   "abs_sum": 6.086076,
+   "entries": 6,
+   "sum": 6.086076,
+   "text": 982611087
+  },
+  "frequencies": {
+   "abs_sum": 3780.414325,
+   "entries": 6,
+   "sum": 3780.161717,
+   "text": 3013735358
+  },
+  "frequency_sets": {
+   "abs_sum": 3784.392641,
+   "entries": 1,
+   "sum": 3784.131717,
+   "text": 402921560
+  },
+  "gradients": {
+   "abs_sum": 1.000047,
+   "entries": 2,
+   "sum": 1.0,
+   "text": 193115168
+  },
+  "jobs": {
+   "abs_sum": 679.068952,
+   "entries": 1,
+   "sum": -78.60329,
+   "text": 362706620
+  },
+  "mayer_bond_orders": {
+   "abs_sum": 2.0456,
+   "entries": 1,
+   "sum": 2.0456,
+   "text": 752116843
+  },
+  "mo_geometry_outdated": false,
+  "mos": {
+   "abs_sum": 1324.80555,
+   "entries": 16,
+   "sum": 150.28617,
+   "text": 2008045999
+  },
+  "mult": 1,
+  "nuclear_charges": {
+   "abs_sum": 9.0,
+   "entries": 2,
+   "sum": 9.0,
+   "text": 0
+  },
+  "orbital_energies": {
+   "abs_sum": 1324.80555,
+   "entries": 16,
+   "sum": 150.28617,
+   "text": 2008045999
+  },
+  "rotational_constants": {
+   "abs_sum": 1113722.314326,
+   "entries": 2,
+   "sum": 1113722.314326,
+   "text": 1816571441
+  },
+  "scan_steps": {
+   "abs_sum": 319.993209,
+   "entries": 4,
+   "sum": -286.193205,
+   "text": 1404860227
+  },
+  "scf_energy": -75.768312179001,
+  "scf_traces": {
+   "abs_sum": 1841.231867,
+   "entries": 4,
+   "sum": -1643.231867,
+   "text": 166676464
+  },
+  "solvation": {
+   "abs_sum": 0.144777,
+   "entries": 4,
+   "sum": -0.144762,
+   "text": 3324145975
+  },
+  "termination_status": "Terminated normally",
+  "thermal": {
+   "abs_sum": 601.30064,
+   "entries": 23,
+   "sum": -4.834978,
+   "text": 3674896307
+  },
+  "version": "7.0.0",
+  "virtual_orbitals_cut": true
+ },
+ "ghost_nmr_orca6.out": {
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 5,
+   "sum": 0.0,
+   "text": 181429045
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 5,
+   "sum": 0.0,
+   "text": 1539494516
+  },
+  "charge": 0,
+  "charges": {
+   "abs_sum": 39.857609,
+   "entries": 3,
+   "sum": 38.375799,
+   "text": 3350852965
+  },
+  "converged": true,
+  "coords": {
+   "abs_sum": 6.5701,
+   "entries": 5,
+   "sum": 3.1789,
+   "text": 0
+  },
+  "dipole": {
+   "abs_sum": 10.172451,
+   "entries": 6,
+   "sum": -0.100709,
+   "text": 982611087
+  },
+  "dipoles": {
+   "abs_sum": 10.172451,
+   "entries": 6,
+   "sum": -0.100709,
+   "text": 982611087
+  },
+  "jobs": {
+   "abs_sum": 82.325093,
+   "entries": 1,
+   "sum": -70.325093,
+   "text": 2264018024
+  },
+  "mayer_bond_orders": {
+   "abs_sum": 5.0018,
+   "entries": 2,
+   "sum": 5.0018,
+   "text": 1539606016
+  },
+  "mo_geometry_outdated": false,
+  "mos": {
+   "abs_sum": 1087.92446,
+   "entries": 16,
+   "sum": -155.949164,
+   "text": 2008045999
+  },
+  "mult": 1,
+  "nics": {
+   "abs_sum": 11.42,
+   "entries": 2,
+   "sum": 10.58,
+   "text": 2498303508
+  },
+  "nmr_shielding": {
+   "abs_sum": 422.703,
+   "entries": 5,
+   "sum": 422.703,
+   "text": 2389324681
+  },
+  "nuclear_charges": {
+   "abs_sum": 10.0,
+   "entries": 5,
+   "sum": 10.0,
+   "text": 0
+  },
+  "orbital_energies": {
+   "abs_sum": 1087.92446,
+   "entries": 16,
+   "sum": -155.949164,
+   "text": 2008045999
+  },
+  "rotational_constants": {
+   "abs_sum": 1543122.262493,
+   "entries": 2,
+   "sum": 1543122.262493,
+   "text": 1816571441
+  },
+  "scf_energy": -76.32509343189,
+  "scf_traces": {
+   "abs_sum": 646.404679,
+   "entries": 1,
+   "sum": -574.404679,
+   "text": 2135995385
+  },
+  "termination_status": "Terminated normally",
+  "version": "6.1.1",
+  "virtual_orbitals_cut": true
+ },
+ "ghost_nmr_orca7.out": {
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 5,
+   "sum": 0.0,
+   "text": 181429045
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 5,
+   "sum": 0.0,
+   "text": 1539494516
+  },
+  "charge": 0,
+  "charges": {
+   "abs_sum": 39.857609,
+   "entries": 3,
+   "sum": 38.375799,
+   "text": 3350852965
+  },
+  "converged": true,
+  "coords": {
+   "abs_sum": 6.5701,
+   "entries": 5,
+   "sum": 3.1789,
+   "text": 0
+  },
+  "dipole": {
+   "abs_sum": 10.172451,
+   "entries": 6,
+   "sum": -0.100709,
+   "text": 982611087
+  },
+  "dipoles": {
+   "abs_sum": 10.172451,
+   "entries": 6,
+   "sum": -0.100709,
+   "text": 982611087
+  },
+  "jobs": {
+   "abs_sum": 82.325093,
+   "entries": 1,
+   "sum": -70.325093,
+   "text": 2264018024
+  },
+  "mayer_bond_orders": {
+   "abs_sum": 5.0018,
+   "entries": 2,
+   "sum": 5.0018,
+   "text": 1539606016
+  },
+  "mo_geometry_outdated": false,
+  "mos": {
+   "abs_sum": 1087.92446,
+   "entries": 16,
+   "sum": -155.949164,
+   "text": 2008045999
+  },
+  "mult": 1,
+  "nics": {
+   "abs_sum": 11.419,
+   "entries": 2,
+   "sum": 10.581,
+   "text": 2498303508
+  },
+  "nmr_shielding": {
+   "abs_sum": 422.738,
+   "entries": 5,
+   "sum": 422.738,
+   "text": 2389324681
+  },
+  "nuclear_charges": {
+   "abs_sum": 10.0,
+   "entries": 5,
+   "sum": 10.0,
+   "text": 0
+  },
+  "orbital_energies": {
+   "abs_sum": 1087.92446,
+   "entries": 16,
+   "sum": -155.949164,
+   "text": 2008045999
+  },
+  "rotational_constants": {
+   "abs_sum": 1543122.262493,
+   "entries": 2,
+   "sum": 1543122.262493,
+   "text": 1816571441
+  },
+  "scf_energy": -76.325093431733,
+  "scf_traces": {
+   "abs_sum": 646.404679,
+   "entries": 1,
+   "sum": -574.404679,
+   "text": 2135995385
+  },
+  "termination_status": "Terminated normally",
+  "version": "7.0.0",
+  "virtual_orbitals_cut": true
+ },
+ "mp2opt_orca6.out": {
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 3,
+   "sum": 0.0,
+   "text": 15822030
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 3,
+   "sum": 0.0,
+   "text": 2405246385
+  },
+  "charge": 0,
+  "charges": {
+   "abs_sum": 19.107316,
+   "entries": 3,
+   "sum": 17.5094,
+   "text": 3433333861
+  },
+  "converged": true,
+  "coords": {
+   "abs_sum": 2.578134,
+   "entries": 3,
+   "sum": -0.8211,
+   "text": 0
+  },
+  "dipole": {
+   "abs_sum": 9.93942,
+   "entries": 6,
+   "sum": -0.0,
+   "text": 982611087
+  },
+  "dipoles": {
+   "abs_sum": 9.93942,
+   "entries": 6,
+   "sum": -0.0,
+   "text": 982611087
+  },
+  "energy_components": {
+   "abs_sum": 76.363772,
+   "entries": 2,
+   "sum": -76.363772,
+   "text": 234504589
+  },
+  "frequencies": {
+   "abs_sum": 9677.43733,
+   "entries": 9,
+   "sum": 9670.486216,
+   "text": 840973424
+  },
+  "frequency_sets": {
+   "abs_sum": 9684.015464,
+   "entries": 1,
+   "sum": 9673.665116,
+   "text": 3743229837
+  },
+  "jobs": {
+   "abs_sum": 683.053877,
+   "entries": 1,
+   "sum": -78.459196,
+   "text": 3670928998
+  },
+  "mayer_bond_orders": {
+   "abs_sum": 4.9232,
+   "entries": 2,
+   "sum": 4.9232,
+   "text": 1539606016
+  },
+  "mo_geometry_outdated": false,
+  "mos": {
+   "abs_sum": 1304.52064,
+   "entries": 16,
+   "sum": -76.154512,
+   "text": 2008045999
+  },
+  "mult": 1,
+  "nuclear_charges": {
+   "abs_sum": 10.0,
+   "entries": 3,
+   "sum": 10.0,
+   "text": 0
+  },
+  "orbital_energies": {
+   "abs_sum": 1304.52064,
+   "entries": 16,
+   "sum": -76.154512,
+   "text": 2008045999
+  },
+  "rotational_constants": {
+   "abs_sum": 1504817.823271,
+   "entries": 2,
+   "sum": 1504817.823271,
+   "text": 1816571441
+  },
+  "scan_steps": {
+   "abs_sum": 408.6941,
+   "entries": 5,
+   "sum": -369.916176,
+   "text": 333846590
+  },
+  "scf_energy": -76.162167290934,
+  "scf_traces": {
+   "abs_sum": 2240.672317,
+   "entries": 5,
+   "sum": -2012.672317,
+   "text": 721859304
+  },
+  "termination_status": "Terminated normally",
+  "thermal": {
+   "abs_sum": 602.891709,
+   "entries": 23,
+   "sum": -6.297029,
+   "text": 3674896307
+  },
+  "version": "6.1.1",
+  "virtual_orbitals_cut": true
+ },
+ "mp2opt_orca7.out": {
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 3,
+   "sum": 0.0,
+   "text": 15822030
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 3,
+   "sum": 0.0,
+   "text": 2405246385
+  },
+  "charge": 0,
+  "charges": {
+   "abs_sum": 19.107316,
+   "entries": 3,
+   "sum": 17.5094,
+   "text": 3433333861
+  },
+  "converged": true,
+  "coords": {
+   "abs_sum": 2.578134,
+   "entries": 3,
+   "sum": -0.8211,
+   "text": 0
+  },
+  "dipole": {
+   "abs_sum": 9.93942,
+   "entries": 6,
+   "sum": -0.0,
+   "text": 982611087
+  },
+  "dipoles": {
+   "abs_sum": 9.93942,
+   "entries": 6,
+   "sum": -0.0,
+   "text": 982611087
+  },
+  "energy_components": {
+   "abs_sum": 76.363772,
+   "entries": 2,
+   "sum": -76.363772,
+   "text": 234504589
+  },
+  "frequencies": {
+   "abs_sum": 9677.43733,
+   "entries": 9,
+   "sum": 9670.486216,
+   "text": 840973424
+  },
+  "frequency_sets": {
+   "abs_sum": 9684.015464,
+   "entries": 1,
+   "sum": 9673.665116,
+   "text": 3743229837
+  },
+  "jobs": {
+   "abs_sum": 683.053877,
+   "entries": 1,
+   "sum": -78.459196,
+   "text": 3670928998
+  },
+  "mayer_bond_orders": {
+   "abs_sum": 4.9232,
+   "entries": 2,
+   "sum": 4.9232,
+   "text": 1539606016
+  },
+  "mo_geometry_outdated": false,
+  "mos": {
+   "abs_sum": 1304.52064,
+   "entries": 16,
+   "sum": -76.154512,
+   "text": 2008045999
+  },
+  "mult": 1,
+  "nuclear_charges": {
+   "abs_sum": 10.0,
+   "entries": 3,
+   "sum": 10.0,
+   "text": 0
+  },
+  "orbital_energies": {
+   "abs_sum": 1304.52064,
+   "entries": 16,
+   "sum": -76.154512,
+   "text": 2008045999
+  },
+  "rotational_constants": {
+   "abs_sum": 1504817.823271,
+   "entries": 2,
+   "sum": 1504817.823271,
+   "text": 1816571441
+  },
+  "scan_steps": {
+   "abs_sum": 408.6941,
+   "entries": 5,
+   "sum": -369.916176,
+   "text": 333846590
+  },
+  "scf_energy": -76.162167290934,
+  "scf_traces": {
+   "abs_sum": 2240.672317,
+   "entries": 5,
+   "sum": -2012.672317,
+   "text": 721859304
+  },
+  "termination_status": "Terminated normally",
+  "thermal": {
+   "abs_sum": 602.891709,
+   "entries": 23,
+   "sum": -6.297029,
+   "text": 3674896307
+  },
+  "version": "7.0.0",
+  "virtual_orbitals_cut": true
+ },
+ "multijob_orca6.out": {
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 3,
+   "sum": 0.0,
+   "text": 15822030
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 3,
+   "sum": 0.0,
+   "text": 2405246385
+  },
+  "basis_set_shells": {
+   "abs_sum": 2805.906629,
+   "entries": 12,
+   "sum": 2793.451188,
+   "text": 195371256
+  },
+  "charge": 1,
+  "charges": {
+   "abs_sum": 23.492567,
+   "entries": 3,
+   "sum": 23.396599,
+   "text": 3195189072
+  },
+  "converged": true,
+  "coords": {
+   "abs_sum": 2.5701,
+   "entries": 3,
+   "sum": -0.8211,
+   "text": 0
+  },
+  "dipole": {
+   "abs_sum": 11.795693,
+   "entries": 6,
+   "sum": -0.0,
+   "text": 982611087
+  },
+  "dipoles": {
+   "abs_sum": 11.795693,
+   "entries": 6,
+   "sum": -0.0,
+   "text": 982611087
+  },
+  "jobs": {
+   "abs_sum": 155.942033,
+   "entries": 2,
+   "sum": -148.437427,
+   "text": 874867619
+  },
+  "mayer_bond_orders": {
+   "abs_sum": 4.8486,
+   "entries": 2,
+   "sum": 4.8486,
+   "text": 1539606016
+  },
+  "mo_coeffs": {
+   "abs_sum": 1573.709749,
+   "entries": 48,
+   "sum": 1292.366461,
+   "text": 2191331774
+  },
+  "mo_geometry_outdated": false,
+  "mos": {
+   "abs_sum": 2185.74225,
+   "entries": 31,
+   "sum": -646.761902,
+   "text": 3453774312
+  },
+  "mult": 2,
+  "nuclear_charges": {
+   "abs_sum": 10.0,
+   "entries": 3,
+   "sum": 10.0,
+   "text": 0
+  },
+  "orbital_energies": {
+   "abs_sum": 2185.74225,
+   "entries": 31,
+   "sum": -646.761902,
+   "text": 3453774312
+  },
+  "rotational_constants": {
+   "abs_sum": 1543122.262493,
+   "entries": 2,
+   "sum": 1543122.262493,
+   "text": 1816571441
+  },
+  "scf_energy": -75.868610581603,
+  "scf_traces": {
+   "abs_sum": 727.606847,
+   "entries": 1,
+   "sum": -637.606847,
+   "text": 602747534
+  },
+  "spin_s2": {
+   "abs_sum": 1.504606,
+   "entries": 3,
+   "sum": 1.504606,
+   "text": 3954006329
+  },
+  "termination_status": "Terminated normally",
+  "version": "6.1.1",
+  "virtual_orbitals_cut": true
+ },
+ "multijob_orca7.out": {
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 3,
+   "sum": 0.0,
+   "text": 15822030
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 3,
+   "sum": 0.0,
+   "text": 2405246385
+  },
+  "basis_set_shells": {
+   "abs_sum": 2805.906629,
+   "entries": 12,
+   "sum": 2793.451188,
+   "text": 195371256
+  },
+  "charge": 1,
+  "charges": {
+   "abs_sum": 23.492567,
+   "entries": 3,
+   "sum": 23.396599,
+   "text": 3195189072
+  },
+  "converged": true,
+  "coords": {
+   "abs_sum": 2.5701,
+   "entries": 3,
+   "sum": -0.8211,
+   "text": 0
+  },
+  "dipole": {
+   "abs_sum": 11.795693,
+   "entries": 6,
+   "sum": -0.0,
+   "text": 982611087
+  },
+  "dipoles": {
+   "abs_sum": 11.795693,
+   "entries": 6,
+   "sum": -0.0,
+   "text": 982611087
+  },
+  "jobs": {
+   "abs_sum": 155.942033,
+   "entries": 2,
+   "sum": -148.437427,
+   "text": 874867619
+  },
+  "mayer_bond_orders": {
+   "abs_sum": 4.8486,
+   "entries": 2,
+   "sum": 4.8486,
+   "text": 1539606016
+  },
+  "mo_coeffs": {
+   "abs_sum": 1573.70975,
+   "entries": 48,
+   "sum": 1293.048786,
+   "text": 2191331774
+  },
+  "mo_geometry_outdated": false,
+  "mos": {
+   "abs_sum": 2185.74225,
+   "entries": 31,
+   "sum": -646.761902,
+   "text": 3453774312
+  },
+  "mult": 2,
+  "nuclear_charges": {
+   "abs_sum": 10.0,
+   "entries": 3,
+   "sum": 10.0,
+   "text": 0
+  },
+  "orbital_energies": {
+   "abs_sum": 2185.74225,
+   "entries": 31,
+   "sum": -646.761902,
+   "text": 3453774312
+  },
+  "rotational_constants": {
+   "abs_sum": 1543122.262493,
+   "entries": 2,
+   "sum": 1543122.262493,
+   "text": 1816571441
+  },
+  "scf_energy": -75.868610580271,
+  "scf_traces": {
+   "abs_sum": 727.606847,
+   "entries": 1,
+   "sum": -637.606847,
+   "text": 602747534
+  },
+  "spin_s2": {
+   "abs_sum": 1.504606,
+   "entries": 3,
+   "sum": 1.504606,
+   "text": 3954006329
+  },
+  "termination_status": "Terminated normally",
+  "version": "7.0.0",
+  "virtual_orbitals_cut": true
+ },
+ "nbo_multi_orca6.out": {
+  "all_gradients": {
+   "abs_sum": 4545.045881,
+   "entries": 3,
+   "sum": 4545.0,
+   "text": 2465159139
+  },
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 3,
+   "sum": 0.0,
+   "text": 15822030
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 3,
+   "sum": 0.0,
+   "text": 2405246385
+  },
+  "charge": 0,
+  "charges": {
+   "abs_sum": 43.324082,
+   "entries": 4,
+   "sum": 40.10769,
+   "text": 1723161187
+  },
+  "converged": false,
+  "coords": {
+   "abs_sum": 2.590656,
+   "entries": 3,
+   "sum": -0.8211,
+   "text": 0
+  },
+  "gradients": {
+   "abs_sum": 3.002427,
+   "entries": 3,
+   "sum": 3.0,
+   "text": 4226503717
+  },
+  "jobs": {
+   "abs_sum": 77.321266,
+   "entries": 1,
+   "sum": -75.321266,
+   "text": 2226565791
+  },
+  "mayer_bond_orders": {
+   "abs_sum": 5.021,
+   "entries": 2,
+   "sum": 5.021,
+   "text": 1539606016
+  },
+  "mo_geometry_outdated": false,
+  "mos": {
+   "abs_sum": 1162.614516,
+   "entries": 16,
+   "sum": -79.305756,
+   "text": 2008045999
+  },
+  "mult": 1,
+  "nbo_bending": {
+   "abs_sum": 277.8,
+   "entries": 2,
+   "sum": 277.8,
+   "text": 510698560
+  },
+  "nbo_configurations": {
+   "abs_sum": 14.0,
+   "entries": 3,
+   "sum": 14.0,
+   "text": 774155828
+  },
+  "nbo_nao": {
+   "abs_sum": 401.34001,
+   "entries": 24,
+   "sum": 360.05639,
+   "text": 924662489
+  },
+  "nbo_orbitals": {
+   "abs_sum": 3599.58399,
+   "entries": 24,
+   "sum": 3557.09637,
+   "text": 2156599550
+  },
+  "nbo_perturbation": {
+   "abs_sum": 20.028,
+   "entries": 6,
+   "sum": 20.028,
+   "text": 1616470776
+  },
+  "nbo_population": {
+   "abs_sum": 27.77885,
+   "entries": 3,
+   "sum": 25.99999,
+   "text": 3633340333
+  },
+  "nbo_totals": {
+   "abs_sum": 110.1056,
+   "entries": 8,
+   "sum": 110.1056,
+   "text": 3532491304
+  },
+  "nuclear_charges": {
+   "abs_sum": 10.0,
+   "entries": 3,
+   "sum": 10.0,
+   "text": 0
+  },
+  "orbital_energies": {
+   "abs_sum": 1162.614516,
+   "entries": 16,
+   "sum": -79.305756,
+   "text": 2008045999
+  },
+  "scan_steps": {
+   "abs_sum": 251.760312,
+   "entries": 3,
+   "sum": -216.426906,
+   "text": 1400020144
+  },
+  "scf_energy": -76.321266086016,
+  "scf_traces": {
+   "abs_sum": 1864.189128,
+   "entries": 3,
+   "sum": -1646.189128,
+   "text": 238249109
+  },
+  "termination_status": "Terminated normally",
+  "version": "6.1.1",
+  "virtual_orbitals_cut": true
+ },
+ "nbo_multi_orca7.out": {
+  "all_gradients": {
+   "abs_sum": 4506.045882,
+   "entries": 3,
+   "sum": 4506.0,
+   "text": 2465159139
+  },
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 3,
+   "sum": 0.0,
+   "text": 15822030
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 3,
+   "sum": 0.0,
+   "text": 2405246385
+  },
+  "charge": 0,
+  "charges": {
+   "abs_sum": 43.324082,
+   "entries": 4,
+   "sum": 40.10769,
+   "text": 1723161187
+  },
+  "converged": false,
+  "coords": {
+   "abs_sum": 2.590656,
+   "entries": 3,
+   "sum": -0.8211,
+   "text": 0
+  },
+  "gradients": {
+   "abs_sum": 3.002427,
+   "entries": 3,
+   "sum": 3.0,
+   "text": 4226503717
+  },
+  "jobs": {
+   "abs_sum": 77.321266,
+   "entries": 1,
+   "sum": -75.321266,
+   "text": 2226565791
+  },
+  "mayer_bond_orders": {
+   "abs_sum": 5.021,
+   "entries": 2,
+   "sum": 5.021,
+   "text": 1539606016
+  },
+  "mo_geometry_outdated": false,
+  "mos": {
+   "abs_sum": 1162.614516,
+   "entries": 16,
+   "sum": -79.305756,
+   "text": 2008045999
+  },
+  "mult": 1,
+  "nbo_bending": {
+   "abs_sum": 277.8,
+   "entries": 2,
+   "sum": 277.8,
+   "text": 510698560
+  },
+  "nbo_configurations": {
+   "abs_sum": 14.0,
+   "entries": 3,
+   "sum": 14.0,
+   "text": 774155828
+  },
+  "nbo_nao": {
+   "abs_sum": 401.34001,
+   "entries": 24,
+   "sum": 360.05639,
+   "text": 924662489
+  },
+  "nbo_orbitals": {
+   "abs_sum": 3599.58399,
+   "entries": 24,
+   "sum": 3557.09637,
+   "text": 3802783773
+  },
+  "nbo_perturbation": {
+   "abs_sum": 20.028,
+   "entries": 6,
+   "sum": 20.028,
+   "text": 1616470776
+  },
+  "nbo_population": {
+   "abs_sum": 27.77885,
+   "entries": 3,
+   "sum": 25.99999,
+   "text": 3633340333
+  },
+  "nbo_totals": {
+   "abs_sum": 110.1056,
+   "entries": 8,
+   "sum": 110.1056,
+   "text": 3532491304
+  },
+  "nuclear_charges": {
+   "abs_sum": 10.0,
+   "entries": 3,
+   "sum": 10.0,
+   "text": 0
+  },
+  "orbital_energies": {
+   "abs_sum": 1162.614516,
+   "entries": 16,
+   "sum": -79.305756,
+   "text": 2008045999
+  },
+  "scan_steps": {
+   "abs_sum": 251.760312,
+   "entries": 3,
+   "sum": -216.426906,
+   "text": 3330317744
+  },
+  "scf_energy": -76.321266086,
+  "scf_traces": {
+   "abs_sum": 1864.189128,
+   "entries": 3,
+   "sum": -1646.189128,
+   "text": 238249109
+  },
+  "termination_status": "Terminated normally",
+  "version": "7.0.0",
+  "virtual_orbitals_cut": true
+ },
+ "nbo_open_opt_orca6.out": {
+  "all_gradients": {
+   "abs_sum": 16559.060421,
+   "entries": 5,
+   "sum": 16559.0,
+   "text": 2661783725
+  },
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 1972217510
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 2991299904
+  },
+  "charge": 0,
+  "charges": {
+   "abs_sum": 59.919294,
+   "entries": 4,
+   "sum": 57.816602,
+   "text": 3883076848
+  },
+  "converged": true,
+  "coords": {
+   "abs_sum": 4.172021,
+   "entries": 4,
+   "sum": 0.120999,
+   "text": 0
+  },
+  "dipole": {
+   "abs_sum": 0.001858,
+   "entries": 6,
+   "sum": 0.001858,
+   "text": 982611087
+  },
+  "dipoles": {
+   "abs_sum": 0.001858,
+   "entries": 6,
+   "sum": 0.001858,
+   "text": 982611087
+  },
+  "gradients": {
+   "abs_sum": 6.000104,
+   "entries": 4,
+   "sum": 6.0,
+   "text": 1496757011
+  },
+  "jobs": {
+   "abs_sum": 41.530915,
+   "entries": 1,
+   "sum": -38.023519,
+   "text": 1956354694
+  },
+  "mayer_bond_orders": {
+   "abs_sum": 8.9737,
+   "entries": 3,
+   "sum": 8.9737,
+   "text": 3974819455
+  },
+  "mo_geometry_outdated": false,
+  "mos": {
+   "abs_sum": 1442.923902,
+   "entries": 31,
+   "sum": 64.040178,
+   "text": 3453774312
+  },
+  "mult": 2,
+  "nbo_bending": {
+   "abs_sum": 183.0,
+   "entries": 1,
+   "sum": 183.0,
+   "text": 3045623695
+  },
+  "nbo_configurations": {
+   "abs_sum": 16.99,
+   "entries": 4,
+   "sum": 16.99,
+   "text": 2156730264
+  },
+  "nbo_nao": {
+   "abs_sum": 502.99999,
+   "entries": 29,
+   "sum": 502.99999,
+   "text": 2719341528
+  },
+  "nbo_orbitals": {
+   "abs_sum": 9311.51506,
+   "entries": 58,
+   "sum": 9264.436,
+   "text": 869863351
+  },
+  "nbo_perturbation": {
+   "abs_sum": 6.603,
+   "entries": 3,
+   "sum": 6.603,
+   "text": 992718397
+  },
+  "nbo_population": {
+   "abs_sum": 28.99446,
+   "entries": 4,
+   "sum": 28.0,
+   "text": 114016241
+  },
+  "nbo_totals": {
+   "abs_sum": 105.05667,
+   "entries": 9,
+   "sum": 105.05667,
+   "text": 2762554104
+  },
+  "nbo_totals_beta": {
+   "abs_sum": 104.02599,
+   "entries": 9,
+   "sum": 104.02599,
+   "text": 267357941
+  },
+  "nuclear_charges": {
+   "abs_sum": 9.0,
+   "entries": 4,
+   "sum": 9.0,
+   "text": 0
+  },
+  "orbital_energies": {
+   "abs_sum": 1442.923902,
+   "entries": 31,
+   "sum": 64.040178,
+   "text": 3453774312
+  },
+  "rotational_constants": {
+   "abs_sum": 701885.982078,
+   "entries": 2,
+   "sum": 701885.982078,
+   "text": 1816571441
+  },
+  "scan_steps": {
+   "abs_sum": 314.727358,
+   "entries": 6,
+   "sum": -186.936551,
+   "text": 1080150834
+  },
+  "scf_energy": -39.777216566887,
+  "scf_traces": {
+   "abs_sum": 1669.453045,
+   "entries": 6,
+   "sum": -1353.453045,
+   "text": 2206790937
+  },
+  "spin_s2": {
+   "abs_sum": 1.507396,
+   "entries": 3,
+   "sum": 1.507396,
+   "text": 3954006329
+  },
+  "termination_status": "Terminated normally",
+  "version": "6.1.1",
+  "virtual_orbitals_cut": true
+ },
+ "nbo_open_orca6.out": {
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 1972217510
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 2991299904
+  },
+  "charge": 0,
+  "charges": {
+   "abs_sum": 59.846849,
+   "entries": 4,
+   "sum": 57.834393,
+   "text": 3883076848
+  },
+  "converged": true,
+  "coords": {
+   "abs_sum": 4.026882,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 0
+  },
+  "dipole": {
+   "abs_sum": 0.001344,
+   "entries": 6,
+   "sum": 0.001344,
+   "text": 982611087
+  },
+  "dipoles": {
+   "abs_sum": 0.001344,
+   "entries": 6,
+   "sum": 0.001344,
+   "text": 982611087
+  },
+  "jobs": {
+   "abs_sum": 41.530458,
+   "entries": 1,
+   "sum": -38.023336,
+   "text": 3847789791
+  },
+  "mayer_bond_orders": {
+   "abs_sum": 8.9808,
+   "entries": 3,
+   "sum": 8.9808,
+   "text": 3974819455
+  },
+  "mo_geometry_outdated": false,
+  "mos": {
+   "abs_sum": 1445.018608,
+   "entries": 31,
+   "sum": 65.512288,
+   "text": 3453774312
+  },
+  "mult": 2,
+  "nbo_bending": {
+   "abs_sum": 3.0,
+   "entries": 1,
+   "sum": 3.0,
+   "text": 3045623695
+  },
+  "nbo_configurations": {
+   "abs_sum": 17.0,
+   "entries": 4,
+   "sum": 17.0,
+   "text": 3599297490
+  },
+  "nbo_nao": {
+   "abs_sum": 503.00001,
+   "entries": 29,
+   "sum": 503.00001,
+   "text": 2719341528
+  },
+  "nbo_orbitals": {
+   "abs_sum": 9311.96294,
+   "entries": 58,
+   "sum": 9264.86244,
+   "text": 2878199190
+  },
+  "nbo_perturbation": {
+   "abs_sum": 6.603,
+   "entries": 3,
+   "sum": 6.603,
+   "text": 992718397
+  },
+  "nbo_population": {
+   "abs_sum": 28.97341,
+   "entries": 4,
+   "sum": 27.99999,
+   "text": 114016241
+  },
+  "nbo_totals": {
+   "abs_sum": 105.05038,
+   "entries": 9,
+   "sum": 105.05038,
+   "text": 2762554104
+  },
+  "nbo_totals_beta": {
+   "abs_sum": 104.02185,
+   "entries": 9,
+   "sum": 104.02185,
+   "text": 267357941
+  },
+  "nuclear_charges": {
+   "abs_sum": 9.0,
+   "entries": 4,
+   "sum": 9.0,
+   "text": 0
+  },
+  "orbital_energies": {
+   "abs_sum": 1445.018608,
+   "entries": 31,
+   "sum": 65.512288,
+   "text": 3453774312
+  },
+  "rotational_constants": {
+   "abs_sum": 717756.660673,
+   "entries": 2,
+   "sum": 717756.660673,
+   "text": 1816571441
+  },
+  "scf_energy": -39.776896610069,
+  "scf_traces": {
+   "abs_sum": 354.139175,
+   "entries": 1,
+   "sum": -282.139175,
+   "text": 2135995385
+  },
+  "spin_s2": {
+   "abs_sum": 1.507122,
+   "entries": 3,
+   "sum": 1.507122,
+   "text": 3954006329
+  },
+  "termination_status": "Terminated normally",
+  "version": "6.1.1",
+  "virtual_orbitals_cut": true
+ },
+ "nbo_open_orca7.out": {
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 1972217510
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 2991299904
+  },
+  "charge": 0,
+  "charges": {
+   "abs_sum": 59.846849,
+   "entries": 4,
+   "sum": 57.834393,
+   "text": 3883076848
+  },
+  "converged": true,
+  "coords": {
+   "abs_sum": 4.026882,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 0
+  },
+  "dipole": {
+   "abs_sum": 0.001344,
+   "entries": 6,
+   "sum": 0.001344,
+   "text": 982611087
+  },
+  "dipoles": {
+   "abs_sum": 0.001344,
+   "entries": 6,
+   "sum": 0.001344,
+   "text": 982611087
+  },
+  "jobs": {
+   "abs_sum": 41.530458,
+   "entries": 1,
+   "sum": -38.023336,
+   "text": 3847789791
+  },
+  "mayer_bond_orders": {
+   "abs_sum": 8.9808,
+   "entries": 3,
+   "sum": 8.9808,
+   "text": 3974819455
+  },
+  "mo_geometry_outdated": false,
+  "mos": {
+   "abs_sum": 1445.018608,
+   "entries": 31,
+   "sum": 65.512288,
+   "text": 3453774312
+  },
+  "mult": 2,
+  "nbo_bending": {
+   "abs_sum": 3.0,
+   "entries": 1,
+   "sum": 3.0,
+   "text": 3045623695
+  },
+  "nbo_configurations": {
+   "abs_sum": 17.0,
+   "entries": 4,
+   "sum": 17.0,
+   "text": 3599297490
+  },
+  "nbo_nao": {
+   "abs_sum": 503.00001,
+   "entries": 29,
+   "sum": 503.00001,
+   "text": 2719341528
+  },
+  "nbo_orbitals": {
+   "abs_sum": 9311.97292,
+   "entries": 58,
+   "sum": 9264.87242,
+   "text": 1304904977
+  },
+  "nbo_perturbation": {
+   "abs_sum": 6.603,
+   "entries": 3,
+   "sum": 6.603,
+   "text": 992718397
+  },
+  "nbo_population": {
+   "abs_sum": 28.97341,
+   "entries": 4,
+   "sum": 27.99999,
+   "text": 114016241
+  },
+  "nbo_totals": {
+   "abs_sum": 105.05038,
+   "entries": 9,
+   "sum": 105.05038,
+   "text": 2762554104
+  },
+  "nbo_totals_beta": {
+   "abs_sum": 104.02185,
+   "entries": 9,
+   "sum": 104.02185,
+   "text": 267357941
+  },
+  "nuclear_charges": {
+   "abs_sum": 9.0,
+   "entries": 4,
+   "sum": 9.0,
+   "text": 0
+  },
+  "orbital_energies": {
+   "abs_sum": 1445.018608,
+   "entries": 31,
+   "sum": 65.512288,
+   "text": 3453774312
+  },
+  "rotational_constants": {
+   "abs_sum": 717756.660673,
+   "entries": 2,
+   "sum": 717756.660673,
+   "text": 1816571441
+  },
+  "scf_energy": -39.77689661023,
+  "scf_traces": {
+   "abs_sum": 354.139175,
+   "entries": 1,
+   "sum": -282.139175,
+   "text": 2135995385
+  },
+  "spin_s2": {
+   "abs_sum": 1.507122,
+   "entries": 3,
+   "sum": 1.507122,
+   "text": 3954006329
+  },
+  "termination_status": "Terminated normally",
+  "version": "7.0.0",
+  "virtual_orbitals_cut": true
+ },
+ "nto_orca6.out": {
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 1972217510
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 7029072
+  },
+  "charge": 0,
+  "charges": {
+   "abs_sum": 35.308588,
+   "entries": 3,
+   "sum": 34.2177,
+   "text": 1934760883
+  },
+  "converged": true,
+  "coords": {
+   "abs_sum": 5.3052,
+   "entries": 4,
+   "sum": -2.0826,
+   "text": 0
+  },
+  "dipole": {
+   "abs_sum": 10.237389,
+   "entries": 6,
+   "sum": 0.0,
+   "text": 982611087
+  },
+  "dipoles": {
+   "abs_sum": 10.237389,
+   "entries": 6,
+   "sum": 0.0,
+   "text": 982611087
+  },
+  "jobs": {
+   "abs_sum": 118.206816,
+   "entries": 1,
+   "sum": -110.206816,
+   "text": 862861627
+  },
+  "mayer_bond_orders": {
+   "abs_sum": 9.9768,
+   "entries": 3,
+   "sum": 9.9768,
+   "text": 3855933080
+  },
+  "mo_geometry_outdated": false,
+  "mos": {
+   "abs_sum": 1465.899932,
+   "entries": 19,
+   "sum": -448.165348,
+   "text": 2388287661
+  },
+  "mult": 1,
+  "nto": {
+   "abs_sum": 30.543221,
+   "entries": 3,
+   "sum": 30.543221,
+   "text": 3929869622
+  },
+  "nuclear_charges": {
+   "abs_sum": 16.0,
+   "entries": 4,
+   "sum": 16.0,
+   "text": 0
+  },
+  "orbital_energies": {
+   "abs_sum": 1465.899932,
+   "entries": 19,
+   "sum": -448.165348,
+   "text": 2388287661
+  },
+  "rotational_constants": {
+   "abs_sum": 358508.862096,
+   "entries": 2,
+   "sum": 358508.862096,
+   "text": 1816571441
+  },
+  "scf_energy": -114.206815567594,
+  "scf_traces": {
+   "abs_sum": 950.69101,
+   "entries": 1,
+   "sum": -878.69101,
+   "text": 2135995385
+  },
+  "tddft": {
+   "abs_sum": 174398.253942,
+   "entries": 3,
+   "sum": 174398.253942,
+   "text": 71216109
+  },
+  "termination_status": "Terminated normally",
+  "version": "6.1.1",
+  "virtual_orbitals_cut": true
+ },
+ "nto_orca7.out": {
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 1972217510
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 7029072
+  },
+  "charge": 0,
+  "charges": {
+   "abs_sum": 35.308588,
+   "entries": 3,
+   "sum": 34.2177,
+   "text": 1934760883
+  },
+  "converged": true,
+  "coords": {
+   "abs_sum": 5.3052,
+   "entries": 4,
+   "sum": -2.0826,
+   "text": 0
+  },
+  "dipole": {
+   "abs_sum": 10.237389,
+   "entries": 6,
+   "sum": -0.0,
+   "text": 982611087
+  },
+  "dipoles": {
+   "abs_sum": 10.237389,
+   "entries": 6,
+   "sum": -0.0,
+   "text": 982611087
+  },
+  "jobs": {
+   "abs_sum": 118.206816,
+   "entries": 1,
+   "sum": -110.206816,
+   "text": 862861627
+  },
+  "mayer_bond_orders": {
+   "abs_sum": 9.9768,
+   "entries": 3,
+   "sum": 9.9768,
+   "text": 3855933080
+  },
+  "mo_geometry_outdated": false,
+  "mos": {
+   "abs_sum": 1465.899932,
+   "entries": 19,
+   "sum": -448.165348,
+   "text": 2388287661
+  },
+  "mult": 1,
+  "nto": {
+   "abs_sum": 30.543221,
+   "entries": 3,
+   "sum": 30.543221,
+   "text": 3929869622
+  },
+  "nuclear_charges": {
+   "abs_sum": 16.0,
+   "entries": 4,
+   "sum": 16.0,
+   "text": 0
+  },
+  "orbital_energies": {
+   "abs_sum": 1465.899932,
+   "entries": 19,
+   "sum": -448.165348,
+   "text": 2388287661
+  },
+  "rotational_constants": {
+   "abs_sum": 358508.862096,
+   "entries": 2,
+   "sum": 358508.862096,
+   "text": 1816571441
+  },
+  "scf_energy": -114.206815564515,
+  "scf_traces": {
+   "abs_sum": 950.69101,
+   "entries": 1,
+   "sum": -878.69101,
+   "text": 2135995385
+  },
+  "tddft": {
+   "abs_sum": 174398.253963,
+   "entries": 3,
+   "sum": 174398.253923,
+   "text": 2217796493
+  },
+  "termination_status": "Terminated normally",
+  "version": "7.0.0",
+  "virtual_orbitals_cut": true
+ },
+ "o2_nevpt2_orca6.out": {
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 2,
+   "sum": 0.0,
+   "text": 2817268160
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 2,
+   "sum": 0.0,
+   "text": 2550900580
+  },
+  "charge": 0,
+  "charges": {
+   "abs_sum": 12.3148,
+   "entries": 3,
+   "sum": 12.3148,
+   "text": 1227190526
+  },
+  "converged": true,
+  "coords": {
+   "abs_sum": 1.21,
+   "entries": 2,
+   "sum": 1.21,
+   "text": 0
+  },
+  "dipole": {
+   "abs_sum": 0.0,
+   "entries": 6,
+   "sum": 0.0,
+   "text": 982611087
+  },
+  "dipoles": {
+   "abs_sum": 0.0,
+   "entries": 6,
+   "sum": 0.0,
+   "text": 982611087
+  },
+  "jobs": {
+   "abs_sum": 154.735869,
+   "entries": 1,
+   "sum": -144.735869,
+   "text": 134884363
+  },
+  "mayer_bond_orders": {
+   "abs_sum": 2.0051,
+   "entries": 1,
+   "sum": 2.0051,
+   "text": 3916651237
+  },
+  "mo_geometry_outdated": false,
+  "mos": {
+   "abs_sum": 3347.912226,
+   "entries": 28,
+   "sum": 626.060046,
+   "text": 889203920
+  },
+  "mult": 3,
+  "nuclear_charges": {
+   "abs_sum": 16.0,
+   "entries": 2,
+   "sum": 16.0,
+   "text": 0
+  },
+  "orbital_energies": {
+   "abs_sum": 3347.912226,
+   "entries": 28,
+   "sum": 626.060046,
+   "text": 889203920
+  },
+  "rotational_constants": {
+   "abs_sum": 86303.443556,
+   "entries": 2,
+   "sum": 86303.443556,
+   "text": 1816571441
+  },
+  "scf_energy": -149.735868615933,
+  "tddft": {
+   "abs_sum": 84783.493218,
+   "entries": 4,
+   "sum": 84783.493218,
+   "text": 750781074
+  },
+  "termination_status": "Terminated normally",
+  "version": "6.1.1",
+  "virtual_orbitals_cut": false
+ },
+ "optscf_orca6.out": {
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 1972217510
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 7029072
+  },
+  "charge": 0,
+  "converged": false,
+  "coords": {
+   "abs_sum": 5.3052,
+   "entries": 4,
+   "sum": -2.0826,
+   "text": 0
+  },
+  "jobs": {
+   "abs_sum": 1.0,
+   "entries": 1,
+   "sum": 1.0,
+   "text": 2104561200
+  },
+  "mo_geometry_outdated": false,
+  "mult": 1,
+  "nuclear_charges": {
+   "abs_sum": 16.0,
+   "entries": 4,
+   "sum": 16.0,
+   "text": 0
+  },
+  "scan_steps": {
+   "abs_sum": 6.3052,
+   "entries": 1,
+   "sum": -1.0826,
+   "text": 2412691677
+  },
+  "scf_traces": {
+   "abs_sum": 828.334894,
+   "entries": 1,
+   "sum": -772.334894,
+   "text": 3030992427
+  },
+  "termination_status": "ERROR",
+  "version": "6.1.1",
+  "virtual_orbitals_cut": false
+ },
+ "optscf_orca7.out": {
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 1972217510
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 7029072
+  },
+  "charge": 0,
+  "converged": false,
+  "coords": {
+   "abs_sum": 5.3052,
+   "entries": 4,
+   "sum": -2.0826,
+   "text": 0
+  },
+  "jobs": {
+   "abs_sum": 1.0,
+   "entries": 1,
+   "sum": 1.0,
+   "text": 2104561200
+  },
+  "mo_geometry_outdated": false,
+  "mult": 1,
+  "nuclear_charges": {
+   "abs_sum": 16.0,
+   "entries": 4,
+   "sum": 16.0,
+   "text": 0
+  },
+  "scan_steps": {
+   "abs_sum": 6.3052,
+   "entries": 1,
+   "sum": -1.0826,
+   "text": 2412691677
+  },
+  "scf_traces": {
+   "abs_sum": 828.334894,
+   "entries": 1,
+   "sum": -772.334894,
+   "text": 3030992427
+  },
+  "termination_status": "ERROR",
+  "version": "7.0.0",
+  "virtual_orbitals_cut": false
+ },
+ "scan2d_orca6.out": {
+  "all_gradients": {
+   "abs_sum": 251060.539371,
+   "entries": 28,
+   "sum": 251056.0,
+   "text": 3360171037
+  },
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 1972217510
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 3351980836
+  },
+  "charge": 0,
+  "charges": {
+   "abs_sum": 32.664272,
+   "entries": 3,
+   "sum": 29.124,
+   "text": 3738304718
+  },
+  "converged": true,
+  "coords": {
+   "abs_sum": 5.996282,
+   "entries": 4,
+   "sum": 4.31,
+   "text": 0
+  },
+  "dipole": {
+   "abs_sum": 9.106018,
+   "entries": 6,
+   "sum": 9.106018,
+   "text": 982611087
+  },
+  "dipoles": {
+   "abs_sum": 9.106018,
+   "entries": 6,
+   "sum": 9.106018,
+   "text": 982611087
+  },
+  "dispersion": -0.005333095,
+  "gradients": {
+   "abs_sum": 6.205815,
+   "entries": 4,
+   "sum": 6.0,
+   "text": 823578210
+  },
+  "is_scan": true,
+  "jobs": {
+   "abs_sum": 150.820122,
+   "entries": 1,
+   "sum": -148.820122,
+   "text": 3162992185
+  },
+  "mayer_bond_orders": {
+   "abs_sum": 9.7685,
+   "entries": 3,
+   "sum": 9.7685,
+   "text": 1794911907
+  },
+  "mo_geometry_outdated": false,
+  "mos": {
+   "abs_sum": 1556.16248,
+   "entries": 12,
+   "sum": -1137.838004,
+   "text": 1436582252
+  },
+  "mult": 1,
+  "nuclear_charges": {
+   "abs_sum": 18.0,
+   "entries": 4,
+   "sum": 18.0,
+   "text": 0
+  },
+  "orbital_energies": {
+   "abs_sum": 1556.16248,
+   "entries": 12,
+   "sum": -1137.838004,
+   "text": 1436582252
+  },
+  "rotational_constants": {
+   "abs_sum": 329623.231556,
+   "entries": 2,
+   "sum": 329623.231556,
+   "text": 1816571441
+  },
+  "scan_steps": {
+   "abs_sum": 12858.851572,
+   "entries": 46,
+   "sum": -999.292772,
+   "text": 3352352133
+  },
+  "scf_energy": -149.820122319408,
+  "scf_traces": {
+   "abs_sum": 18722.530438,
+   "entries": 18,
+   "sum": -17526.530438,
+   "text": 2782418376
+  },
+  "termination_status": "Terminated normally",
+  "version": "6.1.1",
+  "virtual_orbitals_cut": true
+ },
+ "scan2d_orca7.out": {
+  "all_gradients": {
+   "abs_sum": 248524.539372,
+   "entries": 28,
+   "sum": 248520.0,
+   "text": 3360171037
+  },
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 1972217510
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 3351980836
+  },
+  "charge": 0,
+  "charges": {
+   "abs_sum": 32.664272,
+   "entries": 3,
+   "sum": 29.124,
+   "text": 3738304718
+  },
+  "converged": true,
+  "coords": {
+   "abs_sum": 5.996282,
+   "entries": 4,
+   "sum": 4.31,
+   "text": 0
+  },
+  "dipole": {
+   "abs_sum": 9.106018,
+   "entries": 6,
+   "sum": 9.106018,
+   "text": 982611087
+  },
+  "dipoles": {
+   "abs_sum": 9.106018,
+   "entries": 6,
+   "sum": 9.106018,
+   "text": 982611087
+  },
+  "dispersion": -0.005333095,
+  "gradients": {
+   "abs_sum": 6.205815,
+   "entries": 4,
+   "sum": 6.0,
+   "text": 823578210
+  },
+  "is_scan": true,
+  "jobs": {
+   "abs_sum": 150.820122,
+   "entries": 1,
+   "sum": -148.820122,
+   "text": 3162992185
+  },
+  "mayer_bond_orders": {
+   "abs_sum": 9.7685,
+   "entries": 3,
+   "sum": 9.7685,
+   "text": 1794911907
+  },
+  "mo_geometry_outdated": false,
+  "mos": {
+   "abs_sum": 1556.16248,
+   "entries": 12,
+   "sum": -1137.838004,
+   "text": 1436582252
+  },
+  "mult": 1,
+  "nuclear_charges": {
+   "abs_sum": 18.0,
+   "entries": 4,
+   "sum": 18.0,
+   "text": 0
+  },
+  "orbital_energies": {
+   "abs_sum": 1556.16248,
+   "entries": 12,
+   "sum": -1137.838004,
+   "text": 1436582252
+  },
+  "rotational_constants": {
+   "abs_sum": 329623.231556,
+   "entries": 2,
+   "sum": 329623.231556,
+   "text": 1816571441
+  },
+  "scan_steps": {
+   "abs_sum": 12858.851572,
+   "entries": 46,
+   "sum": -999.292772,
+   "text": 555612342
+  },
+  "scf_energy": -149.820122319409,
+  "scf_traces": {
+   "abs_sum": 18722.530438,
+   "entries": 18,
+   "sum": -17526.530438,
+   "text": 2782418376
+  },
+  "termination_status": "Terminated normally",
+  "version": "7.0.0",
+  "virtual_orbitals_cut": true
+ },
+ "scan3d_orca6.out": {
+  "all_gradients": {
+   "abs_sum": 189749.240059,
+   "entries": 24,
+   "sum": 189746.0,
+   "text": 64890252
+  },
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 1972217510
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 3351980836
+  },
+  "charge": 0,
+  "charges": {
+   "abs_sum": 32.649084,
+   "entries": 3,
+   "sum": 29.1091,
+   "text": 3738304718
+  },
+  "converged": true,
+  "coords": {
+   "abs_sum": 5.788834,
+   "entries": 4,
+   "sum": 4.309998,
+   "text": 0
+  },
+  "dipole": {
+   "abs_sum": 10.889783,
+   "entries": 6,
+   "sum": 10.630688,
+   "text": 982611087
+  },
+  "dipoles": {
+   "abs_sum": 10.889783,
+   "entries": 6,
+   "sum": 10.630688,
+   "text": 982611087
+  },
+  "dispersion": -0.005330224,
+  "gradients": {
+   "abs_sum": 6.183829,
+   "entries": 4,
+   "sum": 6.0,
+   "text": 823578210
+  },
+  "is_scan": true,
+  "jobs": {
+   "abs_sum": 150.82775,
+   "entries": 1,
+   "sum": -148.82775,
+   "text": 3162992185
+  },
+  "mayer_bond_orders": {
+   "abs_sum": 9.7581,
+   "entries": 3,
+   "sum": 9.7581,
+   "text": 1794911907
+  },
+  "mo_geometry_outdated": false,
+  "mos": {
+   "abs_sum": 1558.342636,
+   "entries": 12,
+   "sum": -1137.72388,
+   "text": 1436582252
+  },
+  "mult": 1,
+  "nuclear_charges": {
+   "abs_sum": 18.0,
+   "entries": 4,
+   "sum": 18.0,
+   "text": 0
+  },
+  "orbital_energies": {
+   "abs_sum": 1558.342636,
+   "entries": 12,
+   "sum": -1137.72388,
+   "text": 1436582252
+  },
+  "rotational_constants": {
+   "abs_sum": 340071.273414,
+   "entries": 2,
+   "sum": 340071.273414,
+   "text": 1816571441
+  },
+  "scan_steps": {
+   "abs_sum": 15211.222704,
+   "entries": 40,
+   "sum": 3165.136329,
+   "text": 3885140659
+  },
+  "scf_energy": -149.827749703114,
+  "scf_traces": {
+   "abs_sum": 16078.63051,
+   "entries": 16,
+   "sum": -15078.63051,
+   "text": 3853500313
+  },
+  "termination_status": "Terminated normally",
+  "version": "6.1.1",
+  "virtual_orbitals_cut": true
+ },
+ "scan_then_opt_orca6.out": {
+  "all_gradients": {
+   "abs_sum": 6533.384885,
+   "entries": 5,
+   "sum": 6533.0,
+   "text": 864777764
+  },
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 1972217510
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 3351980836
+  },
+  "charge": 0,
+  "charges": {
+   "abs_sum": 32.670276,
+   "entries": 3,
+   "sum": 29.076,
+   "text": 3738304718
+  },
+  "converged": true,
+  "coords": {
+   "abs_sum": 5.802094,
+   "entries": 4,
+   "sum": 4.31,
+   "text": 0
+  },
+  "dipole": {
+   "abs_sum": 9.531647,
+   "entries": 6,
+   "sum": 9.531647,
+   "text": 982611087
+  },
+  "dipoles": {
+   "abs_sum": 9.531647,
+   "entries": 6,
+   "sum": 9.531647,
+   "text": 982611087
+  },
+  "dispersion": -0.005418608,
+  "gradients": {
+   "abs_sum": 6.000272,
+   "entries": 4,
+   "sum": 6.0,
+   "text": 823578210
+  },
+  "jobs": {
+   "abs_sum": 302.666633,
+   "entries": 2,
+   "sum": -296.666633,
+   "text": 1996630494
+  },
+  "mayer_bond_orders": {
+   "abs_sum": 9.7423,
+   "entries": 3,
+   "sum": 9.7423,
+   "text": 1794911907
+  },
+  "mo_geometry_outdated": false,
+  "mos": {
+   "abs_sum": 1564.666512,
+   "entries": 12,
+   "sum": -1137.457776,
+   "text": 1436582252
+  },
+  "mult": 1,
+  "nuclear_charges": {
+   "abs_sum": 18.0,
+   "entries": 4,
+   "sum": 18.0,
+   "text": 0
+  },
+  "orbital_energies": {
+   "abs_sum": 1564.666512,
+   "entries": 12,
+   "sum": -1137.457776,
+   "text": 1436582252
+  },
+  "rotational_constants": {
+   "abs_sum": 355430.031473,
+   "entries": 2,
+   "sum": 355430.031473,
+   "text": 1816571441
+  },
+  "scan_steps": {
+   "abs_sum": 984.74546,
+   "entries": 6,
+   "sum": -822.158967,
+   "text": 2969108550
+  },
+  "scf_energy": -149.837543148595,
+  "scf_traces": {
+   "abs_sum": 2330.692441,
+   "entries": 2,
+   "sum": -2162.692441,
+   "text": 3214232109
+  },
+  "termination_status": "Terminated normally",
+  "version": "6.1.1",
+  "virtual_orbitals_cut": true
+ },
+ "scan_then_opt_orca7.out": {
+  "all_gradients": {
+   "abs_sum": 6438.384885,
+   "entries": 5,
+   "sum": 6438.0,
+   "text": 864777764
+  },
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 1972217510
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 3351980836
+  },
+  "charge": 0,
+  "charges": {
+   "abs_sum": 32.670276,
+   "entries": 3,
+   "sum": 29.076,
+   "text": 3738304718
+  },
+  "converged": true,
+  "coords": {
+   "abs_sum": 5.802094,
+   "entries": 4,
+   "sum": 4.31,
+   "text": 0
+  },
+  "dipole": {
+   "abs_sum": 9.531647,
+   "entries": 6,
+   "sum": 9.531647,
+   "text": 982611087
+  },
+  "dipoles": {
+   "abs_sum": 9.531647,
+   "entries": 6,
+   "sum": 9.531647,
+   "text": 982611087
+  },
+  "dispersion": -0.005418608,
+  "gradients": {
+   "abs_sum": 6.000272,
+   "entries": 4,
+   "sum": 6.0,
+   "text": 823578210
+  },
+  "jobs": {
+   "abs_sum": 302.666633,
+   "entries": 2,
+   "sum": -296.666633,
+   "text": 1996630494
+  },
+  "mayer_bond_orders": {
+   "abs_sum": 9.7423,
+   "entries": 3,
+   "sum": 9.7423,
+   "text": 1794911907
+  },
+  "mo_geometry_outdated": false,
+  "mos": {
+   "abs_sum": 1564.666512,
+   "entries": 12,
+   "sum": -1137.457776,
+   "text": 1436582252
+  },
+  "mult": 1,
+  "nuclear_charges": {
+   "abs_sum": 18.0,
+   "entries": 4,
+   "sum": 18.0,
+   "text": 0
+  },
+  "orbital_energies": {
+   "abs_sum": 1564.666512,
+   "entries": 12,
+   "sum": -1137.457776,
+   "text": 1436582252
+  },
+  "rotational_constants": {
+   "abs_sum": 355430.031473,
+   "entries": 2,
+   "sum": 355430.031473,
+   "text": 1816571441
+  },
+  "scan_steps": {
+   "abs_sum": 984.74546,
+   "entries": 6,
+   "sum": -822.158967,
+   "text": 2969108550
+  },
+  "scf_energy": -149.837543148595,
+  "scf_traces": {
+   "abs_sum": 2330.692441,
+   "entries": 2,
+   "sum": -2162.692441,
+   "text": 3214232109
+  },
+  "termination_status": "Terminated normally",
+  "version": "7.0.0",
+  "virtual_orbitals_cut": true
+ },
+ "scfmax5_orca6.out": {
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 1972217510
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 7029072
+  },
+  "charge": 0,
+  "converged": false,
+  "coords": {
+   "abs_sum": 5.3052,
+   "entries": 4,
+   "sum": -2.0826,
+   "text": 0
+  },
+  "jobs": {
+   "abs_sum": 1.0,
+   "entries": 1,
+   "sum": 1.0,
+   "text": 1518455720
+  },
+  "mo_geometry_outdated": false,
+  "mult": 1,
+  "nuclear_charges": {
+   "abs_sum": 16.0,
+   "entries": 4,
+   "sum": 16.0,
+   "text": 0
+  },
+  "scf_traces": {
+   "abs_sum": 586.622688,
+   "entries": 1,
+   "sum": -556.622688,
+   "text": 1324983086
+  },
+  "termination_status": "ERROR",
+  "version": "6.1.1",
+  "virtual_orbitals_cut": false
+ },
+ "scfmax5_orca7.out": {
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 1972217510
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 7029072
+  },
+  "charge": 0,
+  "converged": false,
+  "coords": {
+   "abs_sum": 5.3052,
+   "entries": 4,
+   "sum": -2.0826,
+   "text": 0
+  },
+  "jobs": {
+   "abs_sum": 1.0,
+   "entries": 1,
+   "sum": 1.0,
+   "text": 1518455720
+  },
+  "mo_geometry_outdated": false,
+  "mult": 1,
+  "nuclear_charges": {
+   "abs_sum": 16.0,
+   "entries": 4,
+   "sum": 16.0,
+   "text": 0
+  },
+  "scf_traces": {
+   "abs_sum": 586.622688,
+   "entries": 1,
+   "sum": -556.622688,
+   "text": 1324983086
+  },
+  "termination_status": "ERROR",
+  "version": "7.0.0",
+  "virtual_orbitals_cut": false
+ },
+ "scfmax6_orca6.out": {
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 1972217510
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 7029072
+  },
+  "charge": 0,
+  "converged": false,
+  "coords": {
+   "abs_sum": 5.3052,
+   "entries": 4,
+   "sum": -2.0826,
+   "text": 0
+  },
+  "jobs": {
+   "abs_sum": 1.0,
+   "entries": 1,
+   "sum": 1.0,
+   "text": 1518455720
+  },
+  "mo_geometry_outdated": false,
+  "mult": 1,
+  "nuclear_charges": {
+   "abs_sum": 16.0,
+   "entries": 4,
+   "sum": 16.0,
+   "text": 0
+  },
+  "scf_traces": {
+   "abs_sum": 706.978777,
+   "entries": 1,
+   "sum": -664.978777,
+   "text": 3375947692
+  },
+  "termination_status": "ERROR",
+  "version": "6.1.1",
+  "virtual_orbitals_cut": false
+ },
+ "scfmax6_orca7.out": {
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 1972217510
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 7029072
+  },
+  "charge": 0,
+  "converged": false,
+  "coords": {
+   "abs_sum": 5.3052,
+   "entries": 4,
+   "sum": -2.0826,
+   "text": 0
+  },
+  "jobs": {
+   "abs_sum": 1.0,
+   "entries": 1,
+   "sum": 1.0,
+   "text": 1518455720
+  },
+  "mo_geometry_outdated": false,
+  "mult": 1,
+  "nuclear_charges": {
+   "abs_sum": 16.0,
+   "entries": 4,
+   "sum": 16.0,
+   "text": 0
+  },
+  "scf_traces": {
+   "abs_sum": 706.978777,
+   "entries": 1,
+   "sum": -664.978777,
+   "text": 3375947692
+  },
+  "termination_status": "ERROR",
+  "version": "7.0.0",
+  "virtual_orbitals_cut": false
+ },
+ "scfmax7_orca6.out": {
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 1972217510
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 7029072
+  },
+  "charge": 0,
+  "converged": false,
+  "coords": {
+   "abs_sum": 5.3052,
+   "entries": 4,
+   "sum": -2.0826,
+   "text": 0
+  },
+  "jobs": {
+   "abs_sum": 1.0,
+   "entries": 1,
+   "sum": 1.0,
+   "text": 1518455720
+  },
+  "mo_geometry_outdated": false,
+  "mult": 1,
+  "nuclear_charges": {
+   "abs_sum": 16.0,
+   "entries": 4,
+   "sum": 16.0,
+   "text": 0
+  },
+  "scf_traces": {
+   "abs_sum": 828.334894,
+   "entries": 1,
+   "sum": -772.334894,
+   "text": 615900926
+  },
+  "termination_status": "ERROR",
+  "version": "6.1.1",
+  "virtual_orbitals_cut": false
+ },
+ "scfmax7_orca7.out": {
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 1972217510
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 7029072
+  },
+  "charge": 0,
+  "converged": false,
+  "coords": {
+   "abs_sum": 5.3052,
+   "entries": 4,
+   "sum": -2.0826,
+   "text": 0
+  },
+  "jobs": {
+   "abs_sum": 1.0,
+   "entries": 1,
+   "sum": 1.0,
+   "text": 1518455720
+  },
+  "mo_geometry_outdated": false,
+  "mult": 1,
+  "nuclear_charges": {
+   "abs_sum": 16.0,
+   "entries": 4,
+   "sum": 16.0,
+   "text": 0
+  },
+  "scf_traces": {
+   "abs_sum": 828.334894,
+   "entries": 1,
+   "sum": -772.334894,
+   "text": 615900926
+  },
+  "termination_status": "ERROR",
+  "version": "7.0.0",
+  "virtual_orbitals_cut": false
+ },
+ "scfmax8_orca6.out": {
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 1972217510
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 7029072
+  },
+  "charge": 0,
+  "converged": false,
+  "coords": {
+   "abs_sum": 5.3052,
+   "entries": 4,
+   "sum": -2.0826,
+   "text": 0
+  },
+  "jobs": {
+   "abs_sum": 1.0,
+   "entries": 1,
+   "sum": 1.0,
+   "text": 1518455720
+  },
+  "mo_geometry_outdated": false,
+  "mult": 1,
+  "nuclear_charges": {
+   "abs_sum": 16.0,
+   "entries": 4,
+   "sum": 16.0,
+   "text": 0
+  },
+  "scf_traces": {
+   "abs_sum": 950.69101,
+   "entries": 1,
+   "sum": -878.69101,
+   "text": 2135995385
+  },
+  "termination_status": "ERROR",
+  "version": "6.1.1",
+  "virtual_orbitals_cut": false
+ },
+ "scfmax8_orca7.out": {
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 1972217510
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 7029072
+  },
+  "charge": 0,
+  "converged": false,
+  "coords": {
+   "abs_sum": 5.3052,
+   "entries": 4,
+   "sum": -2.0826,
+   "text": 0
+  },
+  "jobs": {
+   "abs_sum": 1.0,
+   "entries": 1,
+   "sum": 1.0,
+   "text": 1518455720
+  },
+  "mo_geometry_outdated": false,
+  "mult": 1,
+  "nuclear_charges": {
+   "abs_sum": 16.0,
+   "entries": 4,
+   "sum": 16.0,
+   "text": 0
+  },
+  "scf_traces": {
+   "abs_sum": 950.69101,
+   "entries": 1,
+   "sum": -878.69101,
+   "text": 2135995385
+  },
+  "termination_status": "ERROR",
+  "version": "7.0.0",
+  "virtual_orbitals_cut": false
+ },
+ "sf_opt_orca6.out": {
+  "all_gradients": {
+   "abs_sum": 18048.042193,
+   "entries": 6,
+   "sum": 18047.999996,
+   "text": 2318610691
+  },
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 3,
+   "sum": 0.0,
+   "text": 15822030
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 3,
+   "sum": 0.0,
+   "text": 1252903088
+  },
+  "charge": 0,
+  "charges": {
+   "abs_sum": 21.6069,
+   "entries": 3,
+   "sum": 20.382,
+   "text": 3894939284
+  },
+  "converged": true,
+  "coords": {
+   "abs_sum": 2.895408,
+   "entries": 3,
+   "sum": 0.86,
+   "text": 0
+  },
+  "dipole": {
+   "abs_sum": 4.056743,
+   "entries": 6,
+   "sum": 4.056743,
+   "text": 982611087
+  },
+  "dipoles": {
+   "abs_sum": 4.056743,
+   "entries": 6,
+   "sum": 4.056743,
+   "text": 982611087
+  },
+  "gradients": {
+   "abs_sum": 3.000028,
+   "entries": 3,
+   "sum": 3.000006,
+   "text": 4271886177
+  },
+  "jobs": {
+   "abs_sum": 44.987085,
+   "entries": 1,
+   "sum": -32.972329,
+   "text": 814992076
+  },
+  "mayer_bond_orders": {
+   "abs_sum": 4.8512,
+   "entries": 2,
+   "sum": 4.8512,
+   "text": 1197774768
+  },
+  "mo_geometry_outdated": false,
+  "mos": {
+   "abs_sum": 1483.330046,
+   "entries": 30,
+   "sum": 119.437126,
+   "text": 359643523
+  },
+  "mult": 3,
+  "nuclear_charges": {
+   "abs_sum": 8.0,
+   "entries": 3,
+   "sum": 8.0,
+   "text": 0
+  },
+  "orbital_energies": {
+   "abs_sum": 1483.330046,
+   "entries": 30,
+   "sum": 119.437126,
+   "text": 359643523
+  },
+  "rotational_constants": {
+   "abs_sum": 2388027.377322,
+   "entries": 2,
+   "sum": 2388027.377322,
+   "text": 1816571441
+  },
+  "scan_steps": {
+   "abs_sum": 287.205287,
+   "entries": 6,
+   "sum": -192.717492,
+   "text": 895743637
+  },
+  "scf_energy": -38.979707017357,
+  "scf_traces": {
+   "abs_sum": 1455.398957,
+   "entries": 6,
+   "sum": -1201.398957,
+   "text": 3823959783
+  },
+  "spin_s2": {
+   "abs_sum": 4.014756,
+   "entries": 3,
+   "sum": 4.014756,
+   "text": 3954006329
+  },
+  "tddft": {
+   "abs_sum": 32605.588378,
+   "entries": 3,
+   "sum": 32605.588378,
+   "text": 47059178
+  },
+  "termination_status": "Terminated normally",
+  "version": "6.1.1",
+  "virtual_orbitals_cut": true
+ },
+ "sf_quartet_orca6.out": {
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 2,
+   "sum": 0.0,
+   "text": 2817268160
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 2,
+   "sum": 0.0,
+   "text": 2580139347
+  },
+  "charge": 0,
+  "charges": {
+   "abs_sum": 20.921112,
+   "entries": 3,
+   "sum": 20.2231,
+   "text": 2355650923
+  },
+  "converged": true,
+  "coords": {
+   "abs_sum": 1.15,
+   "entries": 2,
+   "sum": 1.15,
+   "text": 0
+  },
+  "dipole": {
+   "abs_sum": 5.563359,
+   "entries": 6,
+   "sum": -0.0,
+   "text": 982611087
+  },
+  "dipoles": {
+   "abs_sum": 5.563359,
+   "entries": 6,
+   "sum": -0.0,
+   "text": 982611087
+  },
+  "jobs": {
+   "abs_sum": 138.474165,
+   "entries": 1,
+   "sum": -120.950963,
+   "text": 1056780266
+  },
+  "mayer_bond_orders": {
+   "abs_sum": 2.8715,
+   "entries": 1,
+   "sum": 2.8715,
+   "text": 1049746109
+  },
+  "mo_geometry_outdated": false,
+  "mos": {
+   "abs_sum": 3470.740302,
+   "entries": 37,
+   "sum": -1046.565678,
+   "text": 2087540066
+  },
+  "mult": 4,
+  "nuclear_charges": {
+   "abs_sum": 15.0,
+   "entries": 2,
+   "sum": 15.0,
+   "text": 0
+  },
+  "orbital_energies": {
+   "abs_sum": 3470.740302,
+   "entries": 37,
+   "sum": -1046.565678,
+   "text": 2087540066
+  },
+  "rotational_constants": {
+   "abs_sum": 102337.820896,
+   "entries": 2,
+   "sum": 102337.820896,
+   "text": 1816571441
+  },
+  "scf_energy": -129.712564363649,
+  "scf_traces": {
+   "abs_sum": 1631.971843,
+   "entries": 1,
+   "sum": -1475.971843,
+   "text": 469896462
+  },
+  "spin_s2": {
+   "abs_sum": 7.523202,
+   "entries": 3,
+   "sum": 7.523202,
+   "text": 3954006329
+  },
+  "tddft": {
+   "abs_sum": 260576.052583,
+   "entries": 4,
+   "sum": 260576.052583,
+   "text": 741044239
+  },
+  "termination_status": "Terminated normally",
+  "version": "6.1.1",
+  "virtual_orbitals_cut": true
+ },
+ "sf_tddft_orca6.out": {
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 6,
+   "sum": 0.0,
+   "text": 2051400698
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 6,
+   "sum": 0.0,
+   "text": 1760586501
+  },
+  "charge": 0,
+  "charges": {
+   "abs_sum": 73.868814,
+   "entries": 3,
+   "sum": 72.605794,
+   "text": 1610012902
+  },
+  "converged": true,
+  "coords": {
+   "abs_sum": 10.39,
+   "entries": 6,
+   "sum": -0.0,
+   "text": 0
+  },
+  "dipole": {
+   "abs_sum": 0.0,
+   "entries": 6,
+   "sum": 0.0,
+   "text": 982611087
+  },
+  "dipoles": {
+   "abs_sum": 0.0,
+   "entries": 6,
+   "sum": 0.0,
+   "text": 982611087
+  },
+  "jobs": {
+   "abs_sum": 84.354844,
+   "entries": 1,
+   "sum": -72.343824,
+   "text": 1056780266
+  },
+  "mayer_bond_orders": {
+   "abs_sum": 21.9644,
+   "entries": 5,
+   "sum": 21.9644,
+   "text": 2839946891
+  },
+  "mo_geometry_outdated": false,
+  "mos": {
+   "abs_sum": 2364.443572,
+   "entries": 38,
+   "sum": -487.725104,
+   "text": 3372301699
+  },
+  "mult": 3,
+  "nuclear_charges": {
+   "abs_sum": 16.0,
+   "entries": 6,
+   "sum": 16.0,
+   "text": 0
+  },
+  "orbital_energies": {
+   "abs_sum": 2364.443572,
+   "entries": 38,
+   "sum": -487.725104,
+   "text": 3372301699
+  },
+  "rotational_constants": {
+   "abs_sum": 191862.816893,
+   "entries": 2,
+   "sum": 191862.816893,
+   "text": 1816571441
+  },
+  "scf_energy": -78.349334444442,
+  "scf_traces": {
+   "abs_sum": 750.283528,
+   "entries": 1,
+   "sum": -660.283528,
+   "text": 602747534
+  },
+  "spin_s2": {
+   "abs_sum": 4.01102,
+   "entries": 3,
+   "sum": 4.01102,
+   "text": 3954006329
+  },
+  "tddft": {
+   "abs_sum": 177941.802764,
+   "entries": 3,
+   "sum": 177941.802704,
+   "text": 740507121
+  },
+  "termination_status": "Terminated normally",
+  "version": "6.1.1",
+  "virtual_orbitals_cut": true
+ },
+ "sf_tddft_orca7.out": {
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 6,
+   "sum": 0.0,
+   "text": 2051400698
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 6,
+   "sum": 0.0,
+   "text": 1760586501
+  },
+  "charge": 0,
+  "charges": {
+   "abs_sum": 73.868814,
+   "entries": 3,
+   "sum": 72.605794,
+   "text": 1610012902
+  },
+  "converged": true,
+  "coords": {
+   "abs_sum": 10.39,
+   "entries": 6,
+   "sum": -0.0,
+   "text": 0
+  },
+  "dipole": {
+   "abs_sum": 1e-06,
+   "entries": 6,
+   "sum": 1e-06,
+   "text": 982611087
+  },
+  "dipoles": {
+   "abs_sum": 1e-06,
+   "entries": 6,
+   "sum": 1e-06,
+   "text": 982611087
+  },
+  "jobs": {
+   "abs_sum": 84.354844,
+   "entries": 1,
+   "sum": -72.343824,
+   "text": 1056780266
+  },
+  "mayer_bond_orders": {
+   "abs_sum": 21.9644,
+   "entries": 5,
+   "sum": 21.9644,
+   "text": 2839946891
+  },
+  "mo_geometry_outdated": false,
+  "mos": {
+   "abs_sum": 2364.443572,
+   "entries": 38,
+   "sum": -487.725104,
+   "text": 3372301699
+  },
+  "mult": 3,
+  "nuclear_charges": {
+   "abs_sum": 16.0,
+   "entries": 6,
+   "sum": 16.0,
+   "text": 0
+  },
+  "orbital_energies": {
+   "abs_sum": 2364.443572,
+   "entries": 38,
+   "sum": -487.725104,
+   "text": 3372301699
+  },
+  "rotational_constants": {
+   "abs_sum": 191862.816893,
+   "entries": 2,
+   "sum": 191862.816893,
+   "text": 1816571441
+  },
+  "scf_energy": -78.349334441392,
+  "scf_traces": {
+   "abs_sum": 750.283528,
+   "entries": 1,
+   "sum": -660.283528,
+   "text": 602747534
+  },
+  "spin_s2": {
+   "abs_sum": 4.01102,
+   "entries": 3,
+   "sum": 4.01102,
+   "text": 3954006329
+  },
+  "tddft": {
+   "abs_sum": 177948.203133,
+   "entries": 3,
+   "sum": 177948.202833,
+   "text": 601540727
+  },
+  "termination_status": "Terminated normally",
+  "version": "7.0.0",
+  "virtual_orbitals_cut": true
+ },
+ "simul_scan_orca6.out": {
+  "all_gradients": {
+   "abs_sum": 42217.809948,
+   "entries": 12,
+   "sum": 42216.0,
+   "text": 1948522159
+  },
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 1972217510
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 3351980836
+  },
+  "charge": 0,
+  "charges": {
+   "abs_sum": 32.664272,
+   "entries": 3,
+   "sum": 29.124,
+   "text": 3738304718
+  },
+  "converged": true,
+  "coords": {
+   "abs_sum": 5.991781,
+   "entries": 4,
+   "sum": 4.310001,
+   "text": 0
+  },
+  "dipole": {
+   "abs_sum": 9.10597,
+   "entries": 6,
+   "sum": 9.10597,
+   "text": 982611087
+  },
+  "dipoles": {
+   "abs_sum": 9.10597,
+   "entries": 6,
+   "sum": 9.10597,
+   "text": 982611087
+  },
+  "dispersion": -0.005333107,
+  "gradients": {
+   "abs_sum": 6.206222,
+   "entries": 4,
+   "sum": 6.0,
+   "text": 823578210
+  },
+  "is_scan": true,
+  "jobs": {
+   "abs_sum": 150.820122,
+   "entries": 1,
+   "sum": -148.820122,
+   "text": 3162992185
+  },
+  "mayer_bond_orders": {
+   "abs_sum": 9.7685,
+   "entries": 3,
+   "sum": 9.7685,
+   "text": 1794911907
+  },
+  "mo_geometry_outdated": false,
+  "mos": {
+   "abs_sum": 1556.163018,
+   "entries": 12,
+   "sum": -1137.838118,
+   "text": 1436582252
+  },
+  "mult": 1,
+  "nuclear_charges": {
+   "abs_sum": 18.0,
+   "entries": 4,
+   "sum": 18.0,
+   "text": 0
+  },
+  "orbital_energies": {
+   "abs_sum": 1556.163018,
+   "entries": 12,
+   "sum": -1137.838118,
+   "text": 1436582252
+  },
+  "rotational_constants": {
+   "abs_sum": 329624.431597,
+   "entries": 2,
+   "sum": 329624.431597,
+   "text": 1816571441
+  },
+  "scan_steps": {
+   "abs_sum": 4986.434911,
+   "entries": 18,
+   "sum": -436.248729,
+   "text": 245787545
+  },
+  "scf_energy": -149.820122319371,
+  "scf_traces": {
+   "abs_sum": 5879.809924,
+   "entries": 6,
+   "sum": -5503.809924,
+   "text": 2994855775
+  },
+  "termination_status": "Terminated normally",
+  "version": "6.1.1",
+  "virtual_orbitals_cut": true
+ },
+ "soc_orca6.out": {
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 1972217510
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 7029072
+  },
+  "charge": 0,
+  "charges": {
+   "abs_sum": 35.308588,
+   "entries": 3,
+   "sum": 34.2177,
+   "text": 1934760883
+  },
+  "converged": true,
+  "coords": {
+   "abs_sum": 5.3052,
+   "entries": 4,
+   "sum": -2.0826,
+   "text": 0
+  },
+  "dipole": {
+   "abs_sum": 10.237389,
+   "entries": 6,
+   "sum": 0.0,
+   "text": 982611087
+  },
+  "dipoles": {
+   "abs_sum": 10.237389,
+   "entries": 6,
+   "sum": 0.0,
+   "text": 982611087
+  },
+  "jobs": {
+   "abs_sum": 121.233653,
+   "entries": 1,
+   "sum": -107.233653,
+   "text": 862861627
+  },
+  "mayer_bond_orders": {
+   "abs_sum": 9.9768,
+   "entries": 3,
+   "sum": 9.9768,
+   "text": 3855933080
+  },
+  "mo_geometry_outdated": false,
+  "mos": {
+   "abs_sum": 1465.899932,
+   "entries": 19,
+   "sum": -448.165348,
+   "text": 2388287661
+  },
+  "mult": 1,
+  "nuclear_charges": {
+   "abs_sum": 16.0,
+   "entries": 4,
+   "sum": 16.0,
+   "text": 0
+  },
+  "orbital_energies": {
+   "abs_sum": 1465.899932,
+   "entries": 19,
+   "sum": -448.165348,
+   "text": 2388287661
+  },
+  "rotational_constants": {
+   "abs_sum": 358508.862096,
+   "entries": 2,
+   "sum": 358508.862096,
+   "text": 1816571441
+  },
+  "scf_energy": -114.233652884112,
+  "scf_traces": {
+   "abs_sum": 950.69101,
+   "entries": 1,
+   "sum": -878.69101,
+   "text": 2135995385
+  },
+  "soc_states": {
+   "abs_sum": 584501.405006,
+   "entries": 12,
+   "sum": 584501.405006,
+   "text": 2024079452
+  },
+  "socme": {
+   "abs_sum": 466.98,
+   "entries": 12,
+   "sum": 247.24,
+   "text": 299461199
+  },
+  "tddft": {
+   "abs_sum": 311089.722799,
+   "entries": 6,
+   "sum": 311089.722799,
+   "text": 3835066387
+  },
+  "termination_status": "Terminated normally",
+  "version": "6.1.1",
+  "virtual_orbitals_cut": true
+ },
+ "soc_orca7.out": {
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 1972217510
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 7029072
+  },
+  "charge": 0,
+  "charges": {
+   "abs_sum": 35.308588,
+   "entries": 3,
+   "sum": 34.2177,
+   "text": 1934760883
+  },
+  "converged": true,
+  "coords": {
+   "abs_sum": 5.3052,
+   "entries": 4,
+   "sum": -2.0826,
+   "text": 0
+  },
+  "dipole": {
+   "abs_sum": 10.237389,
+   "entries": 6,
+   "sum": -0.0,
+   "text": 982611087
+  },
+  "dipoles": {
+   "abs_sum": 10.237389,
+   "entries": 6,
+   "sum": -0.0,
+   "text": 982611087
+  },
+  "jobs": {
+   "abs_sum": 121.233653,
+   "entries": 1,
+   "sum": -107.233653,
+   "text": 862861627
+  },
+  "mayer_bond_orders": {
+   "abs_sum": 9.9768,
+   "entries": 3,
+   "sum": 9.9768,
+   "text": 3855933080
+  },
+  "mo_geometry_outdated": false,
+  "mos": {
+   "abs_sum": 1465.899932,
+   "entries": 19,
+   "sum": -448.165348,
+   "text": 2388287661
+  },
+  "mult": 1,
+  "nuclear_charges": {
+   "abs_sum": 16.0,
+   "entries": 4,
+   "sum": 16.0,
+   "text": 0
+  },
+  "orbital_energies": {
+   "abs_sum": 1465.899932,
+   "entries": 19,
+   "sum": -448.165348,
+   "text": 2388287661
+  },
+  "rotational_constants": {
+   "abs_sum": 358508.862096,
+   "entries": 2,
+   "sum": 358508.862096,
+   "text": 1816571441
+  },
+  "scf_energy": -114.233652878507,
+  "scf_traces": {
+   "abs_sum": 950.69101,
+   "entries": 1,
+   "sum": -878.69101,
+   "text": 2135995385
+  },
+  "soc_states": {
+   "abs_sum": 584501.405027,
+   "entries": 12,
+   "sum": 584501.404987,
+   "text": 2024079452
+  },
+  "socme": {
+   "abs_sum": 469.18,
+   "entries": 12,
+   "sum": 267.72,
+   "text": 299461199
+  },
+  "tddft": {
+   "abs_sum": 311089.72282,
+   "entries": 6,
+   "sum": 311089.72278,
+   "text": 577954133
+  },
+  "termination_status": "Terminated normally",
+  "version": "7.0.0",
+  "virtual_orbitals_cut": true
+ },
+ "steom_orca6.out": {
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 1972217510
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 7029072
+  },
+  "charge": 0,
+  "charges": {
+   "abs_sum": 35.886113,
+   "entries": 3,
+   "sum": 34.829199,
+   "text": 1934760883
+  },
+  "converged": true,
+  "coords": {
+   "abs_sum": 5.3052,
+   "entries": 4,
+   "sum": -2.0826,
+   "text": 0
+  },
+  "dipole": {
+   "abs_sum": 9.720791,
+   "entries": 6,
+   "sum": -0.0,
+   "text": 982611087
+  },
+  "dipoles": {
+   "abs_sum": 9.720791,
+   "entries": 6,
+   "sum": -0.0,
+   "text": 982611087
+  },
+  "energy_components": {
+   "abs_sum": 113.794787,
+   "entries": 2,
+   "sum": -113.762903,
+   "text": 1119831281
+  },
+  "jobs": {
+   "abs_sum": 117.959056,
+   "entries": 1,
+   "sum": -109.959056,
+   "text": 240632397
+  },
+  "mayer_bond_orders": {
+   "abs_sum": 9.7117,
+   "entries": 3,
+   "sum": 9.7117,
+   "text": 3855933080
+  },
+  "mo_geometry_outdated": false,
+  "mos": {
+   "abs_sum": 1635.31958,
+   "entries": 19,
+   "sum": -496.276028,
+   "text": 2388287661
+  },
+  "mult": 1,
+  "nuclear_charges": {
+   "abs_sum": 16.0,
+   "entries": 4,
+   "sum": 16.0,
+   "text": 0
+  },
+  "orbital_energies": {
+   "abs_sum": 1635.31958,
+   "entries": 19,
+   "sum": -496.276028,
+   "text": 2388287661
+  },
+  "rotational_constants": {
+   "abs_sum": 358508.862096,
+   "entries": 2,
+   "sum": 358508.862096,
+   "text": 1816571441
+  },
+  "scf_energy": -113.959056002993,
+  "scf_traces": {
+   "abs_sum": 1192.622181,
+   "entries": 1,
+   "sum": -1082.622181,
+   "text": 708706881
+  },
+  "tddft": {
+   "abs_sum": 180078.030694,
+   "entries": 3,
+   "sum": 180078.030694,
+   "text": 1286057394
+  },
+  "termination_status": "Terminated normally",
+  "version": "6.1.1",
+  "virtual_orbitals_cut": true
+ },
+ "steom_orca7.out": {
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 1972217510
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 7029072
+  },
+  "charge": 0,
+  "charges": {
+   "abs_sum": 35.886113,
+   "entries": 3,
+   "sum": 34.829199,
+   "text": 1934760883
+  },
+  "converged": true,
+  "coords": {
+   "abs_sum": 5.3052,
+   "entries": 4,
+   "sum": -2.0826,
+   "text": 0
+  },
+  "dipole": {
+   "abs_sum": 9.720791,
+   "entries": 6,
+   "sum": -0.0,
+   "text": 982611087
+  },
+  "dipoles": {
+   "abs_sum": 9.720791,
+   "entries": 6,
+   "sum": -0.0,
+   "text": 982611087
+  },
+  "energy_components": {
+   "abs_sum": 113.794787,
+   "entries": 2,
+   "sum": -113.762903,
+   "text": 1119831281
+  },
+  "jobs": {
+   "abs_sum": 117.959056,
+   "entries": 1,
+   "sum": -109.959056,
+   "text": 240632397
+  },
+  "mayer_bond_orders": {
+   "abs_sum": 9.7117,
+   "entries": 3,
+   "sum": 9.7117,
+   "text": 3855933080
+  },
+  "mo_geometry_outdated": false,
+  "mos": {
+   "abs_sum": 1635.31958,
+   "entries": 19,
+   "sum": -496.276028,
+   "text": 2388287661
+  },
+  "mult": 1,
+  "nuclear_charges": {
+   "abs_sum": 16.0,
+   "entries": 4,
+   "sum": 16.0,
+   "text": 0
+  },
+  "orbital_energies": {
+   "abs_sum": 1635.31958,
+   "entries": 19,
+   "sum": -496.276028,
+   "text": 2388287661
+  },
+  "rotational_constants": {
+   "abs_sum": 358508.862096,
+   "entries": 2,
+   "sum": 358508.862096,
+   "text": 1816571441
+  },
+  "scf_energy": -113.959056002993,
+  "scf_traces": {
+   "abs_sum": 1192.622181,
+   "entries": 1,
+   "sum": -1082.622181,
+   "text": 708706881
+  },
+  "tddft": {
+   "abs_sum": 180078.030694,
+   "entries": 3,
+   "sum": 180078.030694,
+   "text": 104534957
+  },
+  "termination_status": "Terminated normally",
+  "version": "7.0.0",
+  "virtual_orbitals_cut": true
+ },
+ "ts_freq_orca6.out": {
+  "all_gradients": {
+   "abs_sum": 2172.020815,
+   "entries": 2,
+   "sum": 2172.0,
+   "text": 2474848971
+  },
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 3,
+   "sum": 0.0,
+   "text": 15822030
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 3,
+   "sum": 0.0,
+   "text": 1310766082
+  },
+  "charge": 0,
+  "charges": {
+   "abs_sum": 23.274666,
+   "entries": 3,
+   "sum": 22.323,
+   "text": 591613315
+  },
+  "converged": true,
+  "coords": {
+   "abs_sum": 2.693968,
+   "entries": 3,
+   "sum": 2.67,
+   "text": 0
+  },
+  "dipole": {
+   "abs_sum": 6.220073,
+   "entries": 6,
+   "sum": 6.058247,
+   "text": 982611087
+  },
+  "dipoles": {
+   "abs_sum": 6.220073,
+   "entries": 6,
+   "sum": 6.058247,
+   "text": 982611087
+  },
+  "frequencies": {
+   "abs_sum": 6004.367618,
+   "entries": 9,
+   "sum": 3757.837988,
+   "text": 4133596227
+  },
+  "frequency_sets": {
+   "abs_sum": 12099.929636,
+   "entries": 2,
+   "sum": 7574.7045,
+   "text": 2519592
+  },
+  "gradients": {
+   "abs_sum": 3.000713,
+   "entries": 3,
+   "sum": 3.0,
+   "text": 843625746
+  },
+  "jobs": {
+   "abs_sum": 3013.929596,
+   "entries": 1,
+   "sum": -2405.418032,
+   "text": 749338764
+  },
+  "mayer_bond_orders": {
+   "abs_sum": 9.3307,
+   "entries": 3,
+   "sum": 9.3307,
+   "text": 2498118813
+  },
+  "mo_geometry_outdated": false,
+  "mos": {
+   "abs_sum": 1259.744658,
+   "entries": 18,
+   "sum": -340.205894,
+   "text": 1517161991
+  },
+  "mult": 1,
+  "nuclear_charges": {
+   "abs_sum": 14.0,
+   "entries": 3,
+   "sum": 14.0,
+   "text": 0
+  },
+  "orbital_energies": {
+   "abs_sum": 1259.744658,
+   "entries": 18,
+   "sum": -340.205894,
+   "text": 1517161991
+  },
+  "rotational_constants": {
+   "abs_sum": 509571.582779,
+   "entries": 2,
+   "sum": 509571.582779,
+   "text": 1816571441
+  },
+  "scan_steps": {
+   "abs_sum": 299.751907,
+   "entries": 3,
+   "sum": -259.662834,
+   "text": 953304712
+  },
+  "scf_energy": -93.224277559898,
+  "scf_traces": {
+   "abs_sum": 2566.752933,
+   "entries": 3,
+   "sum": -2280.752933,
+   "text": 3239834158
+  },
+  "termination_status": "Terminated normally",
+  "thermal": {
+   "abs_sum": 1793.925318,
+   "entries": 23,
+   "sum": -1195.413754,
+   "text": 3674896307
+  },
+  "version": "6.1.1",
+  "virtual_orbitals_cut": true
+ },
+ "ts_freq_orca7.out": {
+  "all_gradients": {
+   "abs_sum": 2132.020815,
+   "entries": 2,
+   "sum": 2132.0,
+   "text": 2474848971
+  },
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 3,
+   "sum": 0.0,
+   "text": 15822030
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 3,
+   "sum": 0.0,
+   "text": 1310766082
+  },
+  "charge": 0,
+  "charges": {
+   "abs_sum": 23.274666,
+   "entries": 3,
+   "sum": 22.323,
+   "text": 591613315
+  },
+  "converged": true,
+  "coords": {
+   "abs_sum": 2.693968,
+   "entries": 3,
+   "sum": 2.67,
+   "text": 0
+  },
+  "dipole": {
+   "abs_sum": 6.220072,
+   "entries": 6,
+   "sum": 6.058247,
+   "text": 982611087
+  },
+  "dipoles": {
+   "abs_sum": 6.220072,
+   "entries": 6,
+   "sum": 6.058247,
+   "text": 982611087
+  },
+  "frequencies": {
+   "abs_sum": 6004.357612,
+   "entries": 9,
+   "sum": 3758.676168,
+   "text": 4133596227
+  },
+  "frequency_sets": {
+   "abs_sum": 12099.929628,
+   "entries": 2,
+   "sum": 7573.424136,
+   "text": 2519592
+  },
+  "gradients": {
+   "abs_sum": 3.000713,
+   "entries": 3,
+   "sum": 3.0,
+   "text": 843625746
+  },
+  "jobs": {
+   "abs_sum": 3013.969596,
+   "entries": 1,
+   "sum": -2405.458033,
+   "text": 749338764
+  },
+  "mayer_bond_orders": {
+   "abs_sum": 9.3307,
+   "entries": 3,
+   "sum": 9.3307,
+   "text": 2498118813
+  },
+  "mo_geometry_outdated": false,
+  "mos": {
+   "abs_sum": 1259.744658,
+   "entries": 18,
+   "sum": -340.205894,
+   "text": 1517161991
+  },
+  "mult": 1,
+  "nuclear_charges": {
+   "abs_sum": 14.0,
+   "entries": 3,
+   "sum": 14.0,
+   "text": 0
+  },
+  "orbital_energies": {
+   "abs_sum": 1259.744658,
+   "entries": 18,
+   "sum": -340.205894,
+   "text": 1517161991
+  },
+  "rotational_constants": {
+   "abs_sum": 509571.567104,
+   "entries": 2,
+   "sum": 509571.567104,
+   "text": 1816571441
+  },
+  "scan_steps": {
+   "abs_sum": 299.751905,
+   "entries": 3,
+   "sum": -259.662834,
+   "text": 3338684058
+  },
+  "scf_energy": -93.224277565123,
+  "scf_traces": {
+   "abs_sum": 2566.752933,
+   "entries": 3,
+   "sum": -2280.752933,
+   "text": 3239834158
+  },
+  "termination_status": "Terminated normally",
+  "thermal": {
+   "abs_sum": 1793.945318,
+   "entries": 23,
+   "sum": -1195.433755,
+   "text": 3674896307
+  },
+  "version": "7.0.0",
+  "virtual_orbitals_cut": true
+ },
+ "ts_hcn_orca6.out": {
+  "all_gradients": {
+   "abs_sum": 2088.001306,
+   "entries": 2,
+   "sum": 2088.0,
+   "text": 2474848971
+  },
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 3,
+   "sum": 0.0,
+   "text": 15822030
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 3,
+   "sum": 0.0,
+   "text": 1310766082
+  },
+  "charge": 0,
+  "converged": true,
+  "coords": {
+   "abs_sum": 2.759771,
+   "entries": 3,
+   "sum": 1e-06,
+   "text": 0
+  },
+  "dipole": {
+   "abs_sum": 7.396935,
+   "entries": 6,
+   "sum": 3.425083,
+   "text": 982611087
+  },
+  "dipoles": {
+   "abs_sum": 7.396935,
+   "entries": 6,
+   "sum": 3.425083,
+   "text": 982611087
+  },
+  "frequencies": {
+   "abs_sum": 6005.137726,
+   "entries": 9,
+   "sum": 3757.326204,
+   "text": 4133596227
+  },
+  "frequency_sets": {
+   "abs_sum": 6009.897497,
+   "entries": 1,
+   "sum": 3759.326205,
+   "text": 2181288936
+  },
+  "gradients": {
+   "abs_sum": 3.000177,
+   "entries": 3,
+   "sum": 3.0,
+   "text": 843625746
+  },
+  "is_neb": true,
+  "is_neb_ts": true,
+  "jobs": {
+   "abs_sum": 3013.789594,
+   "entries": 1,
+   "sum": -2405.278036,
+   "text": 2244106686
+  },
+  "mo_geometry_outdated": false,
+  "mos": {
+   "abs_sum": 1259.739494,
+   "entries": 18,
+   "sum": -340.204814,
+   "text": 1517161991
+  },
+  "mult": 1,
+  "neb_trj_file": "ts-hcn_trj.xyz",
+  "nuclear_charges": {
+   "abs_sum": 14.0,
+   "entries": 3,
+   "sum": 14.0,
+   "text": 0
+  },
+  "orbital_energies": {
+   "abs_sum": 1259.739494,
+   "entries": 18,
+   "sum": -340.204814,
+   "text": 1517161991
+  },
+  "rotational_constants": {
+   "abs_sum": 509553.39266,
+   "entries": 2,
+   "sum": 509553.39266,
+   "text": 1816571441
+  },
+  "scan_steps": {
+   "abs_sum": 1974.534088,
+   "entries": 18,
+   "sum": -1385.194139,
+   "text": 2256373059
+  },
+  "scf_energy": -93.224277252248,
+  "scf_traces": {
+   "abs_sum": 956.242764,
+   "entries": 3,
+   "sum": -908.242764,
+   "text": 3473380509
+  },
+  "termination_status": "Terminated normally",
+  "thermal": {
+   "abs_sum": 1793.855317,
+   "entries": 23,
+   "sum": -1195.343759,
+   "text": 3674896307
+  },
+  "version": "6.1.1",
+  "virtual_orbitals_cut": true
+ },
+ "ts_hcn_orca7.out": {
+  "all_gradients": {
+   "abs_sum": 2077.001306,
+   "entries": 2,
+   "sum": 2077.0,
+   "text": 2474848971
+  },
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 3,
+   "sum": 0.0,
+   "text": 15822030
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 3,
+   "sum": 0.0,
+   "text": 1310766082
+  },
+  "charge": 0,
+  "converged": true,
+  "coords": {
+   "abs_sum": 2.75977,
+   "entries": 3,
+   "sum": 0.0,
+   "text": 0
+  },
+  "dipole": {
+   "abs_sum": 7.396939,
+   "entries": 6,
+   "sum": 3.425079,
+   "text": 982611087
+  },
+  "dipoles": {
+   "abs_sum": 7.396939,
+   "entries": 6,
+   "sum": 3.425079,
+   "text": 982611087
+  },
+  "frequencies": {
+   "abs_sum": 6005.137706,
+   "entries": 9,
+   "sum": 3758.208622,
+   "text": 4133596227
+  },
+  "frequency_sets": {
+   "abs_sum": 6009.897476,
+   "entries": 1,
+   "sum": 3760.208622,
+   "text": 2181288936
+  },
+  "gradients": {
+   "abs_sum": 3.000177,
+   "entries": 3,
+   "sum": 3.0,
+   "text": 843625746
+  },
+  "is_neb": true,
+  "is_neb_ts": true,
+  "jobs": {
+   "abs_sum": 3013.849594,
+   "entries": 1,
+   "sum": -2405.338036,
+   "text": 2244106686
+  },
+  "mo_geometry_outdated": false,
+  "mos": {
+   "abs_sum": 1259.739494,
+   "entries": 18,
+   "sum": -340.204814,
+   "text": 1517161991
+  },
+  "mult": 1,
+  "neb_trj_file": "ts-hcn_trj.xyz",
+  "nuclear_charges": {
+   "abs_sum": 14.0,
+   "entries": 3,
+   "sum": 14.0,
+   "text": 0
+  },
+  "orbital_energies": {
+   "abs_sum": 1259.739494,
+   "entries": 18,
+   "sum": -340.204814,
+   "text": 1517161991
+  },
+  "rotational_constants": {
+   "abs_sum": 509553.166826,
+   "entries": 2,
+   "sum": 509553.166826,
+   "text": 1816571441
+  },
+  "scan_steps": {
+   "abs_sum": 1974.534087,
+   "entries": 18,
+   "sum": -1385.19414,
+   "text": 321545336
+  },
+  "scf_energy": -93.224277233582,
+  "scf_traces": {
+   "abs_sum": 956.242764,
+   "entries": 3,
+   "sum": -908.242764,
+   "text": 3473380509
+  },
+  "termination_status": "Terminated normally",
+  "thermal": {
+   "abs_sum": 1793.885317,
+   "entries": 23,
+   "sum": -1195.373759,
+   "text": 3674896307
+  },
+  "version": "7.0.0",
+  "virtual_orbitals_cut": true
+ },
+ "uco_orca6.out": {
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 1972217510
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 2991299904
+  },
+  "charge": 0,
+  "charges": {
+   "abs_sum": 34.873439,
+   "entries": 3,
+   "sum": 33.834403,
+   "text": 3971762554
+  },
+  "converged": true,
+  "coords": {
+   "abs_sum": 4.026882,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 0
+  },
+  "dipole": {
+   "abs_sum": 0.001344,
+   "entries": 6,
+   "sum": 0.001344,
+   "text": 982611087
+  },
+  "dipoles": {
+   "abs_sum": 0.001344,
+   "entries": 6,
+   "sum": 0.001344,
+   "text": 982611087
+  },
+  "jobs": {
+   "abs_sum": 41.530458,
+   "entries": 1,
+   "sum": -38.023336,
+   "text": 3855080254
+  },
+  "mayer_bond_orders": {
+   "abs_sum": 8.9808,
+   "entries": 3,
+   "sum": 8.9808,
+   "text": 3974819455
+  },
+  "mo_geometry_outdated": false,
+  "mos": {
+   "abs_sum": 1445.018608,
+   "entries": 31,
+   "sum": 65.512288,
+   "text": 3453774312
+  },
+  "mult": 2,
+  "nuclear_charges": {
+   "abs_sum": 9.0,
+   "entries": 4,
+   "sum": 9.0,
+   "text": 0
+  },
+  "orbital_energies": {
+   "abs_sum": 1445.018608,
+   "entries": 31,
+   "sum": 65.512288,
+   "text": 3453774312
+  },
+  "rotational_constants": {
+   "abs_sum": 717756.660673,
+   "entries": 2,
+   "sum": 717756.660673,
+   "text": 1816571441
+  },
+  "scf_energy": -39.776896610069,
+  "scf_traces": {
+   "abs_sum": 354.139175,
+   "entries": 1,
+   "sum": -282.139175,
+   "text": 2135995385
+  },
+  "spin_s2": {
+   "abs_sum": 1.507122,
+   "entries": 3,
+   "sum": 1.507122,
+   "text": 3954006329
+  },
+  "termination_status": "Terminated normally",
+  "version": "6.1.1",
+  "virtual_orbitals_cut": true
+ },
+ "uco_orca7.out": {
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 1972217510
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 2991299904
+  },
+  "charge": 0,
+  "charges": {
+   "abs_sum": 34.873439,
+   "entries": 3,
+   "sum": 33.834403,
+   "text": 3971762554
+  },
+  "converged": true,
+  "coords": {
+   "abs_sum": 4.026882,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 0
+  },
+  "dipole": {
+   "abs_sum": 0.001344,
+   "entries": 6,
+   "sum": 0.001344,
+   "text": 982611087
+  },
+  "dipoles": {
+   "abs_sum": 0.001344,
+   "entries": 6,
+   "sum": 0.001344,
+   "text": 982611087
+  },
+  "jobs": {
+   "abs_sum": 41.530458,
+   "entries": 1,
+   "sum": -38.023336,
+   "text": 3855080254
+  },
+  "mayer_bond_orders": {
+   "abs_sum": 8.9808,
+   "entries": 3,
+   "sum": 8.9808,
+   "text": 3974819455
+  },
+  "mo_geometry_outdated": false,
+  "mos": {
+   "abs_sum": 1445.018608,
+   "entries": 31,
+   "sum": 65.512288,
+   "text": 3453774312
+  },
+  "mult": 2,
+  "nuclear_charges": {
+   "abs_sum": 9.0,
+   "entries": 4,
+   "sum": 9.0,
+   "text": 0
+  },
+  "orbital_energies": {
+   "abs_sum": 1445.018608,
+   "entries": 31,
+   "sum": 65.512288,
+   "text": 3453774312
+  },
+  "rotational_constants": {
+   "abs_sum": 717756.660673,
+   "entries": 2,
+   "sum": 717756.660673,
+   "text": 1816571441
+  },
+  "scf_energy": -39.77689661023,
+  "scf_traces": {
+   "abs_sum": 354.139175,
+   "entries": 1,
+   "sum": -282.139175,
+   "text": 2135995385
+  },
+  "spin_s2": {
+   "abs_sum": 1.507122,
+   "entries": 3,
+   "sum": 1.507122,
+   "text": 3954006329
+  },
+  "termination_status": "Terminated normally",
+  "version": "7.0.0",
+  "virtual_orbitals_cut": true
+ },
+ "uno_orca6.out": {
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 2,
+   "sum": 0.0,
+   "text": 2817268160
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 2,
+   "sum": 0.0,
+   "text": 2550900580
+  },
+  "basis_set_shells": {
+   "abs_sum": 5509.263165,
+   "entries": 12,
+   "sum": 5504.699482,
+   "text": 195371256
+  },
+  "charge": 0,
+  "charges": {
+   "abs_sum": 16.5074,
+   "entries": 3,
+   "sum": 16.5074,
+   "text": 886227867
+  },
+  "converged": true,
+  "coords": {
+   "abs_sum": 1.21,
+   "entries": 2,
+   "sum": 1.21,
+   "text": 0
+  },
+  "dipole": {
+   "abs_sum": 0.0,
+   "entries": 6,
+   "sum": 0.0,
+   "text": 982611087
+  },
+  "dipoles": {
+   "abs_sum": 0.0,
+   "entries": 6,
+   "sum": 0.0,
+   "text": 982611087
+  },
+  "jobs": {
+   "abs_sum": 153.151349,
+   "entries": 1,
+   "sum": -147.138221,
+   "text": 3634803159
+  },
+  "mayer_bond_orders": {
+   "abs_sum": 2.8477,
+   "entries": 1,
+   "sum": 2.8477,
+   "text": 3916651237
+  },
+  "mo_coeffs": {
+   "abs_sum": 1909.926176,
+   "entries": 56,
+   "sum": 1535.465392,
+   "text": 532971565
+  },
+  "mo_geometry_outdated": false,
+  "mos": {
+   "abs_sum": 3762.010062,
+   "entries": 38,
+   "sum": -1208.279014,
+   "text": 3372301699
+  },
+  "mult": 3,
+  "nuclear_charges": {
+   "abs_sum": 16.0,
+   "entries": 2,
+   "sum": 16.0,
+   "text": 0
+  },
+  "orbital_energies": {
+   "abs_sum": 3762.010062,
+   "entries": 38,
+   "sum": -1208.279014,
+   "text": 3372301699
+  },
+  "rotational_constants": {
+   "abs_sum": 86303.443556,
+   "entries": 2,
+   "sum": 86303.443556,
+   "text": 1816571441
+  },
+  "scf_energy": -150.144784758857,
+  "scf_traces": {
+   "abs_sum": 1237.132387,
+   "entries": 1,
+   "sum": -1165.132387,
+   "text": 2135995385
+  },
+  "spin_s2": {
+   "abs_sum": 4.013128,
+   "entries": 3,
+   "sum": 4.013128,
+   "text": 3954006329
+  },
+  "termination_status": "Terminated normally",
+  "version": "6.1.1",
+  "virtual_orbitals_cut": true
+ },
+ "uno_orca7.out": {
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 2,
+   "sum": 0.0,
+   "text": 2817268160
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 2,
+   "sum": 0.0,
+   "text": 2550900580
+  },
+  "basis_set_shells": {
+   "abs_sum": 5509.263165,
+   "entries": 12,
+   "sum": 5504.699482,
+   "text": 195371256
+  },
+  "charge": 0,
+  "charges": {
+   "abs_sum": 16.5074,
+   "entries": 3,
+   "sum": 16.5074,
+   "text": 886227867
+  },
+  "converged": true,
+  "coords": {
+   "abs_sum": 1.21,
+   "entries": 2,
+   "sum": 1.21,
+   "text": 0
+  },
+  "dipole": {
+   "abs_sum": 0.0,
+   "entries": 6,
+   "sum": 0.0,
+   "text": 982611087
+  },
+  "dipoles": {
+   "abs_sum": 0.0,
+   "entries": 6,
+   "sum": 0.0,
+   "text": 982611087
+  },
+  "jobs": {
+   "abs_sum": 153.151349,
+   "entries": 1,
+   "sum": -147.138221,
+   "text": 3634803159
+  },
+  "mayer_bond_orders": {
+   "abs_sum": 2.8477,
+   "entries": 1,
+   "sum": 2.8477,
+   "text": 3916651237
+  },
+  "mo_coeffs": {
+   "abs_sum": 1906.992518,
+   "entries": 56,
+   "sum": 1557.23324,
+   "text": 532971565
+  },
+  "mo_geometry_outdated": false,
+  "mos": {
+   "abs_sum": 3762.010062,
+   "entries": 38,
+   "sum": -1208.279014,
+   "text": 3372301699
+  },
+  "mult": 3,
+  "nuclear_charges": {
+   "abs_sum": 16.0,
+   "entries": 2,
+   "sum": 16.0,
+   "text": 0
+  },
+  "orbital_energies": {
+   "abs_sum": 3762.010062,
+   "entries": 38,
+   "sum": -1208.279014,
+   "text": 3372301699
+  },
+  "rotational_constants": {
+   "abs_sum": 86303.443556,
+   "entries": 2,
+   "sum": 86303.443556,
+   "text": 1816571441
+  },
+  "scf_energy": -150.144784758849,
+  "scf_traces": {
+   "abs_sum": 1237.132387,
+   "entries": 1,
+   "sum": -1165.132387,
+   "text": 2135995385
+  },
+  "spin_s2": {
+   "abs_sum": 4.013128,
+   "entries": 3,
+   "sum": 4.013128,
+   "text": 3954006329
+  },
+  "termination_status": "Terminated normally",
+  "version": "7.0.0",
+  "virtual_orbitals_cut": true
+ },
+ "utddft_orca6.out": {
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 1972217510
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 2991299904
+  },
+  "charge": 0,
+  "charges": {
+   "abs_sum": 34.873439,
+   "entries": 3,
+   "sum": 33.834403,
+   "text": 3971762554
+  },
+  "converged": true,
+  "coords": {
+   "abs_sum": 4.026882,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 0
+  },
+  "dipole": {
+   "abs_sum": 0.001344,
+   "entries": 6,
+   "sum": 0.001344,
+   "text": 982611087
+  },
+  "dipoles": {
+   "abs_sum": 0.001344,
+   "entries": 6,
+   "sum": 0.001344,
+   "text": 982611087
+  },
+  "jobs": {
+   "abs_sum": 46.276501,
+   "entries": 1,
+   "sum": -32.769379,
+   "text": 947837642
+  },
+  "mayer_bond_orders": {
+   "abs_sum": 8.9808,
+   "entries": 3,
+   "sum": 8.9808,
+   "text": 3974819455
+  },
+  "mo_geometry_outdated": false,
+  "mos": {
+   "abs_sum": 1445.018608,
+   "entries": 31,
+   "sum": 65.512288,
+   "text": 3453774312
+  },
+  "mult": 2,
+  "nuclear_charges": {
+   "abs_sum": 9.0,
+   "entries": 4,
+   "sum": 9.0,
+   "text": 0
+  },
+  "orbital_energies": {
+   "abs_sum": 1445.018608,
+   "entries": 31,
+   "sum": 65.512288,
+   "text": 3453774312
+  },
+  "rotational_constants": {
+   "abs_sum": 717756.660673,
+   "entries": 2,
+   "sum": 717756.660673,
+   "text": 1816571441
+  },
+  "scf_energy": -39.522940135707,
+  "scf_traces": {
+   "abs_sum": 354.139175,
+   "entries": 1,
+   "sum": -282.139175,
+   "text": 2135995385
+  },
+  "spin_s2": {
+   "abs_sum": 1.507122,
+   "entries": 3,
+   "sum": 1.507122,
+   "text": 3954006329
+  },
+  "tddft": {
+   "abs_sum": 306814.358621,
+   "entries": 5,
+   "sum": 306814.358621,
+   "text": 3822911463
+  },
+  "termination_status": "Terminated normally",
+  "version": "6.1.1",
+  "virtual_orbitals_cut": true
+ },
+ "utddft_orca7.out": {
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 1972217510
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 2991299904
+  },
+  "charge": 0,
+  "charges": {
+   "abs_sum": 34.873439,
+   "entries": 3,
+   "sum": 33.834403,
+   "text": 3971762554
+  },
+  "converged": true,
+  "coords": {
+   "abs_sum": 4.026882,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 0
+  },
+  "dipole": {
+   "abs_sum": 0.001344,
+   "entries": 6,
+   "sum": 0.001344,
+   "text": 982611087
+  },
+  "dipoles": {
+   "abs_sum": 0.001344,
+   "entries": 6,
+   "sum": 0.001344,
+   "text": 982611087
+  },
+  "jobs": {
+   "abs_sum": 46.276501,
+   "entries": 1,
+   "sum": -32.769379,
+   "text": 947837642
+  },
+  "mayer_bond_orders": {
+   "abs_sum": 8.9808,
+   "entries": 3,
+   "sum": 8.9808,
+   "text": 3974819455
+  },
+  "mo_geometry_outdated": false,
+  "mos": {
+   "abs_sum": 1445.018608,
+   "entries": 31,
+   "sum": 65.512288,
+   "text": 3453774312
+  },
+  "mult": 2,
+  "nuclear_charges": {
+   "abs_sum": 9.0,
+   "entries": 4,
+   "sum": 9.0,
+   "text": 0
+  },
+  "orbital_energies": {
+   "abs_sum": 1445.018608,
+   "entries": 31,
+   "sum": 65.512288,
+   "text": 3453774312
+  },
+  "rotational_constants": {
+   "abs_sum": 717756.660673,
+   "entries": 2,
+   "sum": 717756.660673,
+   "text": 1816571441
+  },
+  "scf_energy": -39.522940136528,
+  "scf_traces": {
+   "abs_sum": 354.139175,
+   "entries": 1,
+   "sum": -282.139175,
+   "text": 2135995385
+  },
+  "spin_s2": {
+   "abs_sum": 1.507122,
+   "entries": 3,
+   "sum": 1.507122,
+   "text": 3954006329
+  },
+  "tddft": {
+   "abs_sum": 306814.358621,
+   "entries": 5,
+   "sum": 306814.358621,
+   "text": 3159386057
+  },
+  "termination_status": "Terminated normally",
+  "version": "7.0.0",
+  "virtual_orbitals_cut": true
+ },
+ "xtb_orca6.out": {
+  "all_gradients": {
+   "abs_sum": 5208.047992,
+   "entries": 5,
+   "sum": 5208.0,
+   "text": 3764519773
+  },
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 1972217510
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 7029072
+  },
+  "charge": 0,
+  "converged": true,
+  "coords": {
+   "abs_sum": 5.281452,
+   "entries": 4,
+   "sum": -2.0826,
+   "text": 0
+  },
+  "dipole": {
+   "abs_sum": 11.18164,
+   "entries": 6,
+   "sum": 0.0,
+   "text": 982611087
+  },
+  "dipoles": {
+   "abs_sum": 11.18164,
+   "entries": 6,
+   "sum": 0.0,
+   "text": 982611087
+  },
+  "frequencies": {
+   "abs_sum": 11733.425734,
+   "entries": 12,
+   "sum": 11721.39267,
+   "text": 1271723325
+  },
+  "frequency_sets": {
+   "abs_sum": 11743.707186,
+   "entries": 1,
+   "sum": 11724.31007,
+   "text": 2796041414
+  },
+  "gradients": {
+   "abs_sum": 6.00048,
+   "entries": 4,
+   "sum": 6.0,
+   "text": 3986104001
+  },
+  "jobs": {
+   "abs_sum": 341.136322,
+   "entries": 1,
+   "sum": 269.506609,
+   "text": 1691043451
+  },
+  "mo_geometry_outdated": false,
+  "mult": 1,
+  "nuclear_charges": {
+   "abs_sum": 16.0,
+   "entries": 4,
+   "sum": 16.0,
+   "text": 0
+  },
+  "rotational_constants": {
+   "abs_sum": 12.20009,
+   "entries": 1,
+   "sum": 12.20009,
+   "text": 1007302526
+  },
+  "scan_steps": {
+   "abs_sum": 125.815263,
+   "entries": 6,
+   "sum": -4.549291,
+   "text": 3018438541
+  },
+  "scf_energy": -7.17564809142,
+  "termination_status": "Terminated normally",
+  "thermal": {
+   "abs_sum": 326.960674,
+   "entries": 23,
+   "sum": 269.682257,
+   "text": 3674896307
+  },
+  "version": "6.1.1",
+  "virtual_orbitals_cut": false
+ },
+ "xtb_orca7.out": {
+  "all_gradients": {
+   "abs_sum": 5839.047992,
+   "entries": 5,
+   "sum": 5839.0,
+   "text": 3764519773
+  },
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 1972217510
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 7029072
+  },
+  "charge": 0,
+  "converged": true,
+  "coords": {
+   "abs_sum": 5.281452,
+   "entries": 4,
+   "sum": -2.0826,
+   "text": 0
+  },
+  "dipole": {
+   "abs_sum": 11.18164,
+   "entries": 6,
+   "sum": 0.0,
+   "text": 982611087
+  },
+  "dipoles": {
+   "abs_sum": 11.18164,
+   "entries": 6,
+   "sum": 0.0,
+   "text": 982611087
+  },
+  "frequencies": {
+   "abs_sum": 11582.411268,
+   "entries": 12,
+   "sum": 11571.79559,
+   "text": 1271723325
+  },
+  "frequency_sets": {
+   "abs_sum": 11592.69272,
+   "entries": 1,
+   "sum": 11574.71299,
+   "text": 2796041414
+  },
+  "gradients": {
+   "abs_sum": 6.00048,
+   "entries": 4,
+   "sum": 6.0,
+   "text": 3986104001
+  },
+  "jobs": {
+   "abs_sum": 341.13566,
+   "entries": 1,
+   "sum": 269.503905,
+   "text": 1691043451
+  },
+  "mo_geometry_outdated": false,
+  "mult": 1,
+  "nuclear_charges": {
+   "abs_sum": 16.0,
+   "entries": 4,
+   "sum": 16.0,
+   "text": 0
+  },
+  "rotational_constants": {
+   "abs_sum": 12.200091,
+   "entries": 1,
+   "sum": 12.200091,
+   "text": 1007302526
+  },
+  "scan_steps": {
+   "abs_sum": 125.815262,
+   "entries": 6,
+   "sum": -4.549292,
+   "text": 2289308012
+  },
+  "scf_energy": -7.17564809518,
+  "termination_status": "Terminated normally",
+  "thermal": {
+   "abs_sum": 326.960012,
+   "entries": 23,
+   "sum": 269.679553,
+   "text": 3674896307
+  },
+  "version": "7.0.0",
+  "virtual_orbitals_cut": false
+ }
+}

@@ -15,14 +15,21 @@ import os
 import sys
 import csv
 import json
+import math
 import tempfile
 import unittest
 from unittest.mock import MagicMock, patch
+
+import numpy as np
 
 sys.path.insert(0, os.path.dirname(__file__))
 import gui_harness
 
 T = gui_harness.load_isolated("tddft_analysis")
+
+# CODATA 2018, cgs units: electron mass, light speed, Avogadro, charge, Planck.
+M_E, C, N_A = 9.1093837015e-28, 2.99792458e10, 6.02214076e23
+E_ESU, H = 4.803204713e-10, 6.62607015e-27
 
 ABS_FACTOR = 2.315e8
 CD_FACTOR = 0.04355
@@ -70,9 +77,13 @@ class _TDDFTCase(unittest.TestCase):
         self.host.context = self.context
         self.host.file_path = os.path.join(self.tmp, "job.out")
 
-        self.dlg = T.TDDFTDialog(self.host, _excitations())
-        self.dlg.parent = lambda: self.host
-        self.dlg.settings_file = self.settings_path
+        self.dlg = self._dialog(_excitations())
+
+    def _dialog(self, states):
+        dlg = T.TDDFTDialog(self.host, states)
+        dlg.parent = lambda: self.host
+        dlg.settings_file = self.settings_path
+        return dlg
 
     def tearDown(self):
         self._tmp.cleanup()
@@ -165,6 +176,49 @@ class TestSwitchSpectrumType(_TDDFTCase):
     def test_arbitrary_units_pass_the_raw_value_through(self):
         spec = self._configure(cd=False, physical=False)
         self.assertAlmostEqual(spec.data_list[0]["processed_y"], 0.05)
+
+    def _expected(self, key, factor, wavelengths, fwhm):
+        """Sum of the bands of area factor(state) x strength, at each wavelength."""
+        width = fwhm / (2.0 * math.sqrt(math.log(2.0)))
+        total = np.zeros(len(wavelengths))
+        for state in _excitations():
+            shape = np.exp(-(((1e7 / wavelengths - state["energy_cm"]) / width) ** 2))
+            area = factor(state) * state[key]
+            total += area * shape / (math.sqrt(math.pi) * width)
+        return total
+
+    def _compare_curves(self, cd, gauge, key, factor):
+        self.dlg.spin_sigma.setValue(3000.0)
+        self.dlg.combo_sigma_unit.setCurrentIndex(0)
+        self.dlg.update_spectrum_sigma()
+        spec = self._configure(cd=cd, physical=True, gauge=gauge)
+        path = self._out("curve.csv")
+        self.assertTrue(spec.save_csv(path))
+        with open(path, encoding="utf-8") as fh:
+            rows = np.array([[float(v) for v in r] for r in list(csv.reader(fh))[1:]])
+        line = spec.canvas.axes.lines[0]
+        drawn = np.array([line.get_xdata(), line.get_ydata()], dtype=float).T
+        for name, curve in (("drawn", drawn), ("csv", rows)):
+            curve = curve[(curve[:, 0] > 250.0) & (curve[:, 0] < 500.0)]
+            expected = self._expected(key, factor, curve[:, 0], 3000.0)
+            with self.subTest(curve=name, gauge=gauge):
+                self.assertGreater(len(curve), 500)
+                error = np.abs(curve[:, 1] - expected).max() / np.abs(expected).max()
+                self.assertLess(error, 3e-4)
+
+    def test_the_absorption_curve_follows_from_the_physical_constants(self):
+        """f = 1000 ln(10) m c^2 / (pi N e^2) x area of epsilon over wavenumber."""
+        per_area = 1000 * math.log(10) * M_E * C**2 / (math.pi * N_A * E_ESU**2)
+        for gauge, key in ((0, "osc_len"), (1, "osc_vel")):
+            self._compare_curves(False, gauge, key, lambda _state: 1.0 / per_area)
+
+    def test_the_cd_curve_follows_from_the_physical_constants(self):
+        """R = 3000 ln(10) h c / (32 pi^3 N) x area of delta epsilon / wavenumber."""
+        per_area = 3000 * math.log(10) * H * C / (32 * math.pi**3 * N_A)
+        for gauge, key in ((0, "rot_len"), (1, "rot_vel")):
+            self._compare_curves(
+                True, gauge, key, lambda state: 1e-40 * state["energy_cm"] / per_area
+            )
 
     def test_physical_absorption_applies_the_epsilon_factor(self):
         spec = self._configure(cd=False, physical=True)
@@ -699,6 +753,92 @@ class TestInfoPanel(_TDDFTCase):
 
     def test_clearing_the_panel_does_not_raise(self):
         self.dlg._clear_info_panel()
+
+
+class TestStrengthsWithoutATable(_TDDFTCase):
+    def _without_velocity(self):
+        states = _excitations()
+        for state in states:
+            state["osc_vel"] = None
+        return states
+
+    def test_the_plot_says_so_instead_of_drawing_zeros(self):
+        dlg = self._dialog(self._without_velocity())
+        self.assertEqual(dlg.spectrum.empty_note, "")
+        dlg.combo_gauge.setCurrentIndex(1)
+        dlg.switch_spectrum_type()
+        self.assertIn("no table", dlg.spectrum.empty_note)
+
+    def test_the_report_says_not_available(self):
+        dlg = self._dialog(self._without_velocity())
+        path = os.path.join(self.tmp, "report.txt")
+        with patch.object(T.QFileDialog, "getSaveFileName", return_value=(path, "")):
+            dlg.save_orca_report()
+        with open(path, encoding="utf-8") as handle:
+            self.assertIn("V=      N/A", handle.read())
+
+
+class TestStatesOfSeveralMultiplicities(_TDDFTCase):
+    def _states(self):
+        singlet, triplet = _excitations()
+        singlet.update(mult=1, state=2, root=1)
+        triplet.update(mult=3, state=1, root=0, osc_len=0.0)
+        return [triplet, singlet]
+
+    def test_the_selector_narrows_the_list(self):
+        states = self._states()
+        dlg = self._dialog(states)
+        names = [name for name, _states in dlg._state_choices]
+        self.assertEqual(names, ["Singlets", "Triplets", "All states"])
+        self.assertEqual(dlg.combo_states.currentIndex(), 2)
+        dlg.combo_states.setCurrentIndex(1)
+        dlg.on_states_changed()
+        self.assertEqual(dlg.excitations, [states[0]])
+
+    def test_the_title_names_multiplicity_and_root(self):
+        titles = [T.state_title(s) for s in self._states()]
+        self.assertEqual(
+            titles,
+            ["Excited State 1 (Triplet, root 0)", "Excited State 2 (Singlet, root 1)"],
+        )
+
+    def test_states_sharing_a_number_are_told_apart(self):
+        states = self._states()
+        states[1]["state"] = 1
+        dlg = self._dialog(states)
+        dlg._sync_state_combo(dict(states[1]))
+        self.assertEqual(dlg.combo_state.currentIndex(), 2)
+
+    def test_the_stick_list_keeps_states_without_a_strength(self):
+        dlg = self._dialog(self._states())
+        dlg.combo_states.setCurrentIndex(1)
+        dlg.on_states_changed()
+        path = os.path.join(self.tmp, "sticks.csv")
+        self.assertTrue(dlg.spectrum.save_sticks_csv(path))
+        with open(path, encoding="utf-8") as handle:
+            rows = list(csv.reader(handle))
+        self.assertEqual(rows[0][2:], ["State", "Multiplicity", "Root"])
+        self.assertEqual(rows[1][1:], ["0.0", "1", "3", "0"])
+
+    def test_spin_orbit_states_name_the_state_they_start_from(self):
+        """A triplet ground state gives each state three times."""
+        soc = []
+        for initial in (0, 1, 2):
+            item = dict(self._states()[1], state=5, initial=initial, soc=True)
+            item.update(mult=None, root=None)
+            soc.append(item)
+        dlg = T.TDDFTDialog(self.host, [], [], soc)
+        dlg._sync_state_combo(dict(soc[1]))
+        self.assertEqual(dlg.combo_state.currentIndex(), 2)
+        self.assertEqual(T.state_report_line(soc[2]), "spin-orbit state, from state 2")
+        path = os.path.join(self.tmp, "soc.csv")
+        self.assertTrue(dlg.spectrum.save_sticks_csv(path))
+        with open(path, encoding="utf-8") as handle:
+            rows = list(csv.reader(handle))
+        self.assertEqual(rows[0][2:4], ["Initial state", "State"])
+        self.assertEqual(
+            [r[2:4] for r in rows[1:]], [["0", "5"], ["1", "5"], ["2", "5"]]
+        )
 
 
 if __name__ == "__main__":

@@ -11,7 +11,7 @@
 
 use pyo3::exceptions::{PyKeyError, PyValueError};
 use pyo3::prelude::*;
-use pyo3::types::{PyDict, PyList};
+use pyo3::types::{PyBytes, PyDict, PyList};
 use rayon::prelude::*;
 
 // ---------------------------------------------------------------------------
@@ -358,7 +358,14 @@ fn build_i_shell_defs() -> Vec<Vec<BasisCompDef>> {
 /// normalization in the evaluation, so every component is unit-norm.
 fn get_cartesian_definitions(l_type: u32) -> Vec<Vec<BasisCompDef>> {
     let monomials: &[(u32, u32, u32)] = match l_type {
-        2 => &[(2, 0, 0), (0, 2, 0), (0, 0, 2), (1, 1, 0), (1, 0, 1), (0, 1, 1)],
+        2 => &[
+            (2, 0, 0),
+            (0, 2, 0),
+            (0, 0, 2),
+            (1, 1, 0),
+            (1, 0, 1),
+            (0, 1, 1),
+        ],
         3 => &[
             (3, 0, 0),
             (0, 3, 0),
@@ -717,6 +724,99 @@ impl BasisSetEngineRust {
                 },
             )
             .collect())
+    }
+
+    /// Evaluate several MOs at once, computing each basis function only once
+    /// per point. `grid` holds N x 3 and `coeffs` n_basis x K native f64
+    /// values, row by row; the result is N x K in the same layout.
+    fn evaluate_mos_on_grid<'py>(
+        &self,
+        py: Python<'py>,
+        grid: &[u8],
+        coeffs: &[u8],
+        n_mos: usize,
+    ) -> PyResult<Bound<'py, PyBytes>> {
+        let floats = |raw: &[u8]| -> Vec<f64> {
+            raw.chunks_exact(8)
+                .map(|b| f64::from_ne_bytes(b.try_into().unwrap()))
+                .collect()
+        };
+        if grid.len() % 24 != 0 {
+            return Err(PyValueError::new_err(
+                "Grid coordinates must contain three values per point.",
+            ));
+        }
+        if coeffs.len() != self.n_basis_val * n_mos * 8 {
+            return Err(PyValueError::new_err(format!(
+                "Expected {} x {} MO coefficients.",
+                self.n_basis_val, n_mos
+            )));
+        }
+        if grid.is_empty() || n_mos == 0 {
+            return Ok(PyBytes::new_bound(py, &[]));
+        }
+        let points = floats(grid);
+        let mut matrix = floats(coeffs);
+        for c in matrix.iter_mut() {
+            if c.abs() < 1e-9 {
+                *c = 0.0;
+            }
+        }
+        let used: Vec<bool> = matrix
+            .chunks_exact(n_mos)
+            .map(|row| row.iter().any(|&c| c != 0.0))
+            .collect();
+        let shells = &self.shells;
+        let mut out = vec![0.0_f64; points.len() / 3 * n_mos];
+
+        py.allow_threads(|| {
+            out.par_chunks_mut(n_mos)
+                .zip(points.par_chunks_exact(3))
+                .with_min_len(256)
+                .for_each_init(
+                    || Vec::<f64>::with_capacity(32),
+                    |exp_buf, (phi, point)| {
+                        for sh in shells.iter() {
+                            let rx = point[0] - sh.cx;
+                            let ry = point[1] - sh.cy;
+                            let rz = point[2] - sh.cz;
+                            let r2 = rx * rx + ry * ry + rz * rz;
+                            if r2 > sh.r2_cut {
+                                continue;
+                            }
+                            exp_buf.clear();
+                            exp_buf.extend(sh.exps.iter().map(|&a| (-a * r2).exp()));
+
+                            for (b_i, bf) in sh.basis_funcs.iter().enumerate() {
+                                let row = sh.start_idx + b_i;
+                                if !used[row] {
+                                    continue;
+                                }
+                                let mut ao = 0.0_f64;
+                                for comp in &bf.components {
+                                    let contracted: f64 = comp
+                                        .coeffs
+                                        .iter()
+                                        .zip(exp_buf.iter())
+                                        .map(|(c, e)| c * e)
+                                        .sum();
+                                    ao += ang_pow(rx, comp.l)
+                                        * ang_pow(ry, comp.m)
+                                        * ang_pow(rz, comp.n)
+                                        * contracted;
+                                }
+                                let row_coeffs = &matrix[row * n_mos..(row + 1) * n_mos];
+                                for (value, c) in phi.iter_mut().zip(row_coeffs) {
+                                    *value += c * ao;
+                                }
+                            }
+                        }
+                    },
+                );
+        });
+
+        let raw: Vec<u8> = out.iter().flat_map(|v| v.to_ne_bytes()).collect();
+        Ok(PyBytes::new_bound(py, &raw))
     }
 }
 

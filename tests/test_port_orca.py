@@ -25,7 +25,7 @@ NP = sys.modules[N.__package__ + ".nmr_plot"]
 S = gui_harness.load_isolated("spectrum_widget")
 OrcaParser = load_standalone_parser("orca_parser_port").OrcaParser
 
-_SAMPLES = os.path.join(os.path.dirname(__file__), "sample_outputs")
+_SAMPLES = os.path.join(os.path.dirname(__file__), "sample_outputs", "basic")
 
 #: FWHM-to-width factor of the widget's exp(-((x-x0)/sigma)^2) lineshape
 FWHM_TO_SIGMA = 1.6651092223153954

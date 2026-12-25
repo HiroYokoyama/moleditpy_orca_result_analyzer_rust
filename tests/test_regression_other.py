@@ -17,7 +17,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 import gui_harness
 from _parser_loader import load_standalone_parser
 
-_SAMPLES = os.path.join(os.path.dirname(__file__), "sample_outputs")
+_SAMPLES = os.path.join(os.path.dirname(__file__), "sample_outputs", "basic")
 OrcaParser = load_standalone_parser("orca_parser_bugfix_other").OrcaParser
 
 

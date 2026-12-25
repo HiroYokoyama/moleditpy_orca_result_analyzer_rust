@@ -1,0 +1,2183 @@
+                         Program Version 7.0.0  -  RELEASE   -
+
+  * Starting time: REMOVED
+  * Host name:     REMOVED
+  * Process ID:    REMOVED
+  * Working dir.:  REMOVED
+================================================================================
+                                       INPUT FILE
+================================================================================
+NAME = cas.inp
+|  1> ! def2-SVP
+|  2> %casscf
+|  3>  nel 8
+|  4>  norb 6
+|  5>  mult 3,1
+|  6>  nroots 1,2
+|  7>  rel
+|  8>   dosoc true
+|  9>   dossc true
+| 10>   gtensor true
+| 11>  end
+| 12> end
+| 13> * xyz 0 3
+| 14> O 0 0 0
+| 15> O 0 0 1.21
+| 16> *
+| 17>                          ****END OF INPUT****
+================================================================================
+
+                       ****************************
+                       * Single Point Calculation *
+                       ****************************
+
+---------------------------------
+CARTESIAN COORDINATES (ANGSTROEM)
+---------------------------------
+  O      0.000000    0.000000    0.000000
+  O      0.000000    0.000000    1.210000
+
+----------------------------
+CARTESIAN COORDINATES (A.U.)
+----------------------------
+  NO LB      ZA    FRAG     MASS         X           Y           Z
+   0 O     8.0000    0    15.999    0.000000    0.000000    0.000000
+   1 O     8.0000    0    15.999    0.000000    0.000000    2.286569
+
+--------------------------------
+INTERNAL COORDINATES (ANGSTROEM)
+--------------------------------
+ O      0   0   0     0.000000000000     0.00000000     0.00000000
+ O      1   0   0     1.210000000000     0.00000000     0.00000000
+
+---------------------------
+INTERNAL COORDINATES (A.U.)
+---------------------------
+ O      0   0   0     0.000000000000     0.00000000     0.00000000
+ O      1   0   0     2.286568622045     0.00000000     0.00000000
+
+---------------------
+BASIS SET INFORMATION
+---------------------
+There are 1 groups of distinct atoms
+
+ Group   1 Type O   : 7s4p1d contracted to 3s2p1d pattern {511/31/1}
+
+Atom   0O    basis set group =>   1
+Atom   1O    basis set group =>   1
+------------------------------------------------------------------------------
+                             ORCA STARTUP CALCULATIONS
+------------------------------------------------------------------------------
+------------------------------------------------------------------------------
+                   ___
+                  /   \      - P O W E R E D   B Y -
+                 /     \
+                 |  |  |   _    _      __       _____    __    __
+                 |  |  |  | |  | |    /  \     |  _  \  |  |  /  |
+                  \  \/   | |  | |   /    \    | | | |  |  | /  /
+                 / \  \   | |__| |  /  /\  \   | |_| |  |  |/  /
+                |  |  |   |  __  | /  /__\  \  |    /   |      \
+                |  |  |   | |  | | |   __   |  |    \   |  |\   \
+                \     /   | |  | | |  |  |  |  | |\  \  |  | \   \
+    T U R B O    \___/    |_|  |_| |__|  |__|  |_| \__\ |__|  \__/
+
+                      - O R C A' S   B I G   F R I E N D -
+                                      &
+                       - I N T E G R A L  F E E D E R -
+
+ v1 FN, 2020, v2 2021, v3 2022-2024, v4 2026
+------------------------------------------------------------------------------
+
+----------------------
+SHARK INTEGRAL PACKAGE
+----------------------
+
+Number of atoms                             ...      2
+Number of basis functions                   ...     28
+Number of shells                            ...     12
+Maximum angular momentum                    ...      2
+Integral batch strategy                     ... SHARK/LIBINT Hybrid
+RI-J (if used) integral strategy            ... SPLIT-RIJ (Revised 2003 algorithm where possible)
+Printlevel                                  ...      1
+Contraction scheme used                     ... SEGMENTED contraction
+Prescreening option                         ... SCHWARTZ
+   Thresh                                   ... 1.000e-10
+   Tcut                                     ... 1.000e-11
+   Tpresel                                  ... 1.000e-11
+Coulomb Range Separation                    ... NOT USED
+Exchange Range Separation                   ... NOT USED
+Multipole approximations                    ... NOT USED
+Finite Nucleus Model                        ... NOT USED
+CABS basis                                  ... NOT available
+Auxiliary Coulomb fitting basis             ... NOT available
+Auxiliary J/K fitting basis                 ... NOT available
+Auxiliary Correlation fitting basis         ... NOT available
+Auxiliary 'external' fitting basis          ... NOT available
+
+   => SHARK Basis and OBASIS are compatible. Storing Pre-screening
+Shell pair information
+Shell pair cut-off parameter TPreSel        ...   1.0e-11
+Total number of shell pairs                 ...        78
+Shell pairs after pre-screening             ...        78
+Total number of primitive shell pairs       ...       326
+Primitive shell pairs kept                  ...       295
+          la=0 lb=0:     21 shell pairs
+          la=1 lb=0:     24 shell pairs
+          la=1 lb=1:     10 shell pairs
+          la=2 lb=0:     12 shell pairs
+          la=2 lb=1:      8 shell pairs
+          la=2 lb=2:      3 shell pairs
+
+Diagonalization of the overlap matrix:
+Smallest eigenvalue                        ... 1.519e-02
+Threshold for overlap eigenvalues          ... 1.000e-07
+Number of eigenvalues below threshold      ... 0
+
+-------------------
+DFT GRID GENERATION
+-------------------
+
+General Integration Accuracy     IntAcc      ... 4.388
+Radial Grid Type                 RadialGrid  ... OptM3 with GC (2021)
+Angular Grid (max. ang.)         AngularGrid ... 4 (Lebedev-302)
+Angular grid pruning method      GridPruning ... 4 (adaptive)
+Weight generation scheme         WeightScheme... mBecke (2022)
+Basis function cutoff            BFCut       ... 1.0000e-10
+Integration weight cutoff        WCut        ... 1.0000e-14
+Partially contracted basis set               ... off
+Rotationally invariant grid construction     ... off
+Angular grids for H and He will be reduced by one unit
+
+Total number of grid points                  ...    12260
+Total number of batches                      ...      192
+Average number of points per batch           ...       63
+Average number of grid points per atom       ...     6130
+
+SHARK setup successfully completed in   0.0 seconds
+
+Maximum memory used throughout the entire STARTUP-calculation: 6.8 MB
+-------------------------------------------------------------------------------
+                                 ORCA GUESS
+                   Start orbitals & Density for SCF / CASSCF
+-------------------------------------------------------------------------------
+
+------------
+SCF SETTINGS
+------------
+Hamiltonian:
+ Ab initio Hamiltonian  Method          .... Hartree-Fock(GTOs)
+
+General Settings:
+ Integral files         IntName         .... cas
+ Hartree-Fock type      HFTyp           .... CASSCF
+ Total Charge           Charge          ....    0
+ Multiplicity           Mult            ....    3
+ Number of Electrons    NEL             ....   16
+ Basis Dimension        Dim             ....   28
+ Nuclear Repulsion      ENuc            ....     27.9895382902 Eh
+
+------------------------------
+INITIAL GUESS: MODEL POTENTIAL
+------------------------------
+Loading Hartree-Fock densities                     ... done
+Calculating cut-offs                               ... done
+Initializing the effective Hamiltonian             ... done
+Setting up the integral package (SHARK)            ... done
+Mapping shells                                     ... done
+                      ------------------
+                      ------------------
+             **** ENERGY FILE WAS UPDATED (cas.en.tmp) ****
+Maximum memory used throughout the entire GUESS-calculation: 3.3 MB
+-------------------------------------------------------------------------------
+                              ORCA-CASSCF
+-------------------------------------------------------------------------------
+
+Building the CAS space              ... done (75 configurations for Mult=3)
+Building the CAS space              ... done (90 configurations for Mult=1)
+
+SYSTEM-SPECIFIC SETTINGS:
+Number of active electrons          ...    8
+Number of active orbitals           ...    6
+Total number of electrons           ...   16
+Total number of orbitals            ...   28
+
+Determined orbital ranges:
+   Internal       0 -    3 (   4 orbitals)
+   Active         4 -    9 (   6 orbitals)
+   External      10 -   27 (  18 orbitals)
+Number of rotation parameters      ...    204
+
+CI-STEP:
+CI strategy                         ... CFGCI
+Number of multiplicity blocks       ...    2
+BLOCK  0 WEIGHT=   0.5000
+  Multiplicity                      ...    3
+  #(Configurations)                 ...   75
+  #(CSFs)                           ...  105
+  #(Roots)                          ...    1
+    ROOT=0 WEIGHT=    0.500000
+
+BLOCK  1 WEIGHT=   0.5000
+  Multiplicity                      ...    1
+  #(Configurations)                 ...   90
+  #(CSFs)                           ...  105
+  #(Roots)                          ...    2
+    ROOT=0 WEIGHT=    0.250000
+    ROOT=1 WEIGHT=    0.250000
+
+INTEGRAL-TRANSFORMATION-STEP:
+  Algorithm                         ... EXACT
+
+ORBITAL-IMPROVEMENT-STEP:
+  Algorithm                         ... SuperCI(PT)
+  Default Parametrization           ... CAYLEY
+  Act-Act rotations                 ... SFitting
+
+  Note: SuperCI(PT) will ignore FreezeIE, FreezeAct and FreezeGrad. In general Default settings are encouraged.
+        In conjunction with ShiftUp, ShiftDn or GradScaling the performance of SuperCI(PT) is less optimal.
+
+  MaxRot                            ... 2.00e-01
+  Max. no of vectors (DIIS)         ... 15
+  DThresh (cut-off) metric          ... 1.00e-06
+  Switch step at gradient           ...  3.00e-02
+  Switch step at iteration          ...        50
+  Switch step to                    ... SuperCI(PT)
+
+SCF-SETTINGS:
+  Incremental                       ... on
+  RIJCOSX approximation             ... off
+  RI-JK approximation               ... off
+  AO integral handling              ... DIRECT
+  Integral Neglect Thresh           ...  1.00e-10
+  Primitive cutoff TCut             ...  1.00e-11
+  Energy convergence tolerance      ...  1.00e-07
+  Orbital gradient convergence      ...  1.00e-03
+  Max. number of iterations         ...        75
+
+FINAL ORBITALS:
+  Active   Orbitals                 ... natural
+  Internal Orbitals                 ... canonical
+  External Orbitals                 ... canonical
+
+------------------
+CAS-SCF ITERATIONS
+------------------
+
+MACRO-ITERATION   1:
+   --- Inactive Energy E0 = -128.85140036 Eh
+
+---------------------------------------------
+Solving the CI problem (CFGCI) for Mult = 3
+
+ --------------------------------------------------------------------------------------------
+
+             EIGSOL Davidson-type eigenvalue equation solver
+
+   Iter.                ||Error||_2   Conv.             (TolR = 1.000e-04)
+ --------------------------------------------------------------------------------------------
+    0  (root    0)      -1.495315e+02     4.251021e-13 Yes
+   CI-PROBLEM SOLVED
+   DENSITIES MADE
+
+---------------------------------------------
+Solving the CI problem (CFGCI) for Mult = 1
+
+ --------------------------------------------------------------------------------------------
+
+             EIGSOL Davidson-type eigenvalue equation solver
+
+   Iter.                ||Error||_2   Conv.             (TolR = 1.000e-04)
+ --------------------------------------------------------------------------------------------
+    0  (root    0)      -1.494995e+02     4.941357e-13 Yes
+       (root    1)      -1.494995e+02     1.092048e-13 Yes
+   CI-PROBLEM SOLVED
+   DENSITIES MADE
+
+                 <<<<<<<<<<<<<<<<<<INITIAL CI STATE CHECK>>>>>>>>>>>>>>>>>>
+
+BLOCK  0 MULT= 3 NROOTS= 1
+STATE   0 MULT   3: E=    -149.53148003089535 [Eh]
+      0.94265  : 222110
+      0.03366  : 211220
+      0.00943  : 121211
+      0.00943  : 112121
+      0.00302  : 022112
+
+BLOCK  1 MULT= 1 NROOTS= 2
+STATE   0 MULT   1: E=    -149.49951692373153 [Eh]
+      0.91014  : 222110
+      0.05555  : 211220
+      0.00746  : 112121
+      0.00746  : 121211
+      0.00712  : 222200
+      0.00712  : 222020
+      0.00320  : 022112
+STATE   1 MULT   1: E=    -149.49951692373151 [Eh]  0.000 [eV] 0.0     [cm**-1]
+      0.45507  : 222200
+      0.45507  : 222020
+      0.02778  : 202220
+      0.02778  : 220220
+      0.01424  : 222110
+      0.00746  : 121121
+      0.00746  : 112211
+
+                 <<<<<<<<<<<<<<<<<<INITIAL CI STATE CHECK>>>>>>>>>>>>>>>>>>
+
+   E(CAS)=  -149.515498477 Eh DE=    0.000000e+00
+   --- Energy gap subspaces: Ext-Act = 0.488   Act-Int = 0.343
+   N(occ)=  1.97486 1.94512 1.94512 1.05404 1.05404 0.02681
+   ||g|| =     8.003360e-01 Max(G)=   -4.368053e-01 Rot=10,1
+   --- Orbital Update [SuperCI(PT)]
+   --- Canonicalize Internal Space
+   --- Canonicalize External Space
+   --- SX_PT (Skipped TA=0 IT=0): ||X|| =      0.505949827 Max(X)(4,2) =      0.384134203
+   --- SFit(Active Orbitals)
+
+MACRO-ITERATION   2:
+   --- Inactive Energy E0 = -128.53837969 Eh
+
+---------------------------------------------
+Solving the CI problem (CFGCI) for Mult = 3
+
+ --------------------------------------------------------------------------------------------
+
+             EIGSOL Davidson-type eigenvalue equation solver
+
+   Iter.                ||Error||_2   Conv.             (TolR = 1.000e-04)
+ --------------------------------------------------------------------------------------------
+    0  (root    0)      -1.495615e+02     1.646750e-13 Yes
+   CI-PROBLEM SOLVED
+   DENSITIES MADE
+
+---------------------------------------------
+Solving the CI problem (CFGCI) for Mult = 1
+
+ --------------------------------------------------------------------------------------------
+
+             EIGSOL Davidson-type eigenvalue equation solver
+
+   Iter.                ||Error||_2   Conv.             (TolR = 1.000e-04)
+ --------------------------------------------------------------------------------------------
+    0  (root    0)      -1.495278e+02     1.160871e-13 Yes
+       (root    1)      -1.495278e+02     1.212518e-13 Yes
+   CI-PROBLEM SOLVED
+   DENSITIES MADE
+   E(CAS)=  -149.544638470 Eh DE=   -2.913999e-02
+   --- Energy gap subspaces: Ext-Act = 0.419   Act-Int = 0.327
+   N(occ)=  1.96259 1.94957 1.94957 1.04965 1.04965 0.03897
+   ||g|| =     9.474516e-02 Max(G)=   -4.690395e-02 Rot=24,2
+   --- Orbital Update [SuperCI(PT)]
+   --- Canonicalize Internal Space
+   --- Canonicalize External Space
+   --- SX_PT (Skipped TA=0 IT=0): ||X|| =      0.231633478 Max(X)(4,2) =     -0.190180010
+   --- SFit(Active Orbitals)
+
+MACRO-ITERATION   3:
+   --- Inactive Energy E0 = -127.32183083 Eh
+
+---------------------------------------------
+Solving the CI problem (CFGCI) for Mult = 3
+
+ --------------------------------------------------------------------------------------------
+
+             EIGSOL Davidson-type eigenvalue equation solver
+
+   Iter.                ||Error||_2   Conv.             (TolR = 1.000e-04)
+ --------------------------------------------------------------------------------------------
+    0  (root    0)      -1.495651e+02     7.020121e-14 Yes
+   CI-PROBLEM SOLVED
+   DENSITIES MADE
+
+---------------------------------------------
+Solving the CI problem (CFGCI) for Mult = 1
+
+ --------------------------------------------------------------------------------------------
+
+             EIGSOL Davidson-type eigenvalue equation solver
+
+   Iter.                ||Error||_2   Conv.             (TolR = 1.000e-04)
+ --------------------------------------------------------------------------------------------
+    0  (root    0)      -1.495323e+02     1.267798e-13 Yes
+       (root    1)      -1.495323e+02     6.425380e-14 Yes
+   CI-PROBLEM SOLVED
+   DENSITIES MADE
+   E(CAS)=  -149.548678224 Eh DE=   -4.039754e-03
+   --- Energy gap subspaces: Ext-Act = 0.246   Act-Int = 0.069
+   N(occ)=  1.96775 1.95127 1.95127 1.04827 1.04827 0.03317
+   ||g|| =     1.215728e-01 Max(G)=    5.287133e-02 Rot=9,3
+   --- Orbital Update [SuperCI(PT)]
+   --- Canonicalize Internal Space
+   --- Canonicalize External Space
+   --- SX_PT (Skipped TA=0 IT=0): ||X|| =      0.213666464 Max(X)(10,9) =      0.151385634
+   --- SFit(Active Orbitals)
+
+MACRO-ITERATION   4:
+   --- Inactive Energy E0 = -128.09031910 Eh
+
+---------------------------------------------
+Solving the CI problem (CFGCI) for Mult = 3
+
+ --------------------------------------------------------------------------------------------
+
+             EIGSOL Davidson-type eigenvalue equation solver
+
+   Iter.                ||Error||_2   Conv.             (TolR = 1.000e-04)
+ --------------------------------------------------------------------------------------------
+    0  (root    0)      -1.495691e+02     7.969285e-14 Yes
+   CI-PROBLEM SOLVED
+   DENSITIES MADE
+
+---------------------------------------------
+Solving the CI problem (CFGCI) for Mult = 1
+
+ --------------------------------------------------------------------------------------------
+
+             EIGSOL Davidson-type eigenvalue equation solver
+
+   Iter.                ||Error||_2   Conv.             (TolR = 1.000e-04)
+ --------------------------------------------------------------------------------------------
+    0  (root    0)      -1.495355e+02     1.988244e-13 Yes
+       (root    1)      -1.495355e+02     8.206305e-14 Yes
+   CI-PROBLEM SOLVED
+   DENSITIES MADE
+   E(CAS)=  -149.552294232 Eh DE=   -3.616008e-03
+   --- Energy gap subspaces: Ext-Act = 0.361   Act-Int = 0.254
+   N(occ)=  1.96001 1.95091 1.95091 1.04839 1.04839 0.04140
+   ||g|| =     4.077703e-02 Max(G)=    2.072290e-02 Rot=4,2
+   --- Orbital Update [SuperCI(PT)]
+   --- Canonicalize Internal Space
+   --- Canonicalize External Space
+   --- SX_PT (Skipped TA=0 IT=0): ||X|| =      0.098131033 Max(X)(4,2) =     -0.084962316
+   --- SFit(Active Orbitals)
+
+MACRO-ITERATION   5:
+   --- Inactive Energy E0 = -127.80720746 Eh
+
+---------------------------------------------
+Solving the CI problem (CFGCI) for Mult = 3
+
+ --------------------------------------------------------------------------------------------
+
+             EIGSOL Davidson-type eigenvalue equation solver
+
+   Iter.                ||Error||_2   Conv.             (TolR = 1.000e-04)
+ --------------------------------------------------------------------------------------------
+    0  (root    0)      -1.495705e+02     6.241533e-14 Yes
+   CI-PROBLEM SOLVED
+   DENSITIES MADE
+
+---------------------------------------------
+Solving the CI problem (CFGCI) for Mult = 1
+
+ --------------------------------------------------------------------------------------------
+
+             EIGSOL Davidson-type eigenvalue equation solver
+
+   Iter.                ||Error||_2   Conv.             (TolR = 1.000e-04)
+ --------------------------------------------------------------------------------------------
+    0  (root    0)      -1.495371e+02     1.246611e-13 Yes
+       (root    1)      -1.495371e+02     1.385525e-13 Yes
+   CI-PROBLEM SOLVED
+   DENSITIES MADE
+   E(CAS)=  -149.553823292 Eh DE=   -1.529060e-03
+   --- Energy gap subspaces: Ext-Act = 0.332   Act-Int = 0.195
+   N(occ)=  1.96076 1.95124 1.95124 1.04810 1.04810 0.04055
+   ||g|| =     1.242902e-02 Max(G)=    6.286975e-03 Rot=4,2
+   --- Orbital Update [SuperCI(PT)]
+   --- Canonicalize Internal Space
+   --- Canonicalize External Space
+   --- SX_PT (Skipped TA=0 IT=0): ||X|| =      0.030468579 Max(X)(4,2) =     -0.026177194
+   --- SFit(Active Orbitals)
+
+MACRO-ITERATION   6:
+   --- Inactive Energy E0 = -127.68610645 Eh
+
+---------------------------------------------
+Solving the CI problem (CFGCI) for Mult = 3
+
+ --------------------------------------------------------------------------------------------
+
+             EIGSOL Davidson-type eigenvalue equation solver
+
+   Iter.                ||Error||_2   Conv.             (TolR = 1.000e-04)
+ --------------------------------------------------------------------------------------------
+    0  (root    0)      -1.495706e+02     8.556513e-14 Yes
+   CI-PROBLEM SOLVED
+   DENSITIES MADE
+
+---------------------------------------------
+Solving the CI problem (CFGCI) for Mult = 1
+
+ --------------------------------------------------------------------------------------------
+
+             EIGSOL Davidson-type eigenvalue equation solver
+
+   Iter.                ||Error||_2   Conv.             (TolR = 1.000e-04)
+ --------------------------------------------------------------------------------------------
+    0  (root    0)      -1.495373e+02     7.476568e-14 Yes
+       (root    1)      -1.495373e+02     2.847493e-13 Yes
+   CI-PROBLEM SOLVED
+   DENSITIES MADE
+   E(CAS)=  -149.553980681 Eh DE=   -1.573898e-04
+   --- Energy gap subspaces: Ext-Act = 0.320   Act-Int = 0.167
+   N(occ)=  1.96149 1.95130 1.95130 1.04806 1.04806 0.03978
+   ||g|| =     2.591250e-03 Max(G)=    1.737281e-03 Rot=9,3
+   --- Orbital Update [SuperCI(PT)]
+   --- Canonicalize Internal Space
+   --- Canonicalize External Space
+   --- SX_PT (Skipped TA=0 IT=0): ||X|| =      0.001792879 Max(X)(4,2) =     -0.001721575
+   --- SFit(Active Orbitals)
+
+MACRO-ITERATION   7:
+   --- Inactive Energy E0 = -127.67678031 Eh
+
+---------------------------------------------
+Solving the CI problem (CFGCI) for Mult = 3
+
+ --------------------------------------------------------------------------------------------
+
+             EIGSOL Davidson-type eigenvalue equation solver
+
+   Iter.                ||Error||_2   Conv.             (TolR = 1.000e-04)
+ --------------------------------------------------------------------------------------------
+    0  (root    0)      -1.495706e+02     6.799820e-14 Yes
+   CI-PROBLEM SOLVED
+   DENSITIES MADE
+
+---------------------------------------------
+Solving the CI problem (CFGCI) for Mult = 1
+
+ --------------------------------------------------------------------------------------------
+
+             EIGSOL Davidson-type eigenvalue equation solver
+
+   Iter.                ||Error||_2   Conv.             (TolR = 1.000e-04)
+ --------------------------------------------------------------------------------------------
+    0  (root    0)      -1.495374e+02     1.952495e-13 Yes
+       (root    1)      -1.495374e+02     9.308519e-14 Yes
+   CI-PROBLEM SOLVED
+   DENSITIES MADE
+   E(CAS)=  -149.553981984 Eh DE=   -1.302211e-06
+   --- Energy gap subspaces: Ext-Act = 0.320   Act-Int = 0.165
+   N(occ)=  1.96155 1.95129 1.95129 1.04807 1.04807 0.03972
+   ||g|| =     6.182727e-04 Max(G)=   -3.508481e-04 Rot=11,3
+                     ---- THE CAS-SCF GRADIENT HAS CONVERGED ----
+                            --- FINALIZING ORBITALS ---
+                    ---- DOING ONE FINAL ITERATION FOR PRINTING ----
+   --- Canonicalize Internal Space
+   --- Canonicalize External Space
+
+MACRO-ITERATION   8:
+   --- Inactive Energy E0 = -127.67678031 Eh
+   --- All densities will be recomputed
+
+---------------------------------------------
+Solving the CI problem (CFGCI) for Mult = 3
+
+ --------------------------------------------------------------------------------------------
+
+             EIGSOL Davidson-type eigenvalue equation solver
+
+   Iter.                ||Error||_2   Conv.             (TolR = 1.000e-04)
+ --------------------------------------------------------------------------------------------
+    0  (root    0)      -1.495706e+02     3.651511e-14 Yes
+   CI-PROBLEM SOLVED
+   DENSITIES MADE
+
+---------------------------------------------
+Solving the CI problem (CFGCI) for Mult = 1
+
+ --------------------------------------------------------------------------------------------
+
+             EIGSOL Davidson-type eigenvalue equation solver
+
+   Iter.                ||Error||_2   Conv.             (TolR = 1.000e-04)
+ --------------------------------------------------------------------------------------------
+    0  (root    0)      -1.495374e+02     9.218543e-14 Yes
+       (root    1)      -1.495374e+02     5.312525e-14 Yes
+   CI-PROBLEM SOLVED
+   DENSITIES MADE
+   E(CAS)=  -149.553981984 Eh DE=   -9.120527e-11
+   --- Energy gap subspaces: Ext-Act = 0.318   Act-Int = 0.164
+   N(occ)=  1.96155 1.95129 1.95129 1.04807 1.04807 0.03972
+   ||g|| =     6.182727e-04 Max(G)=   -3.684633e-04 Rot=11,3
+   --- Storing electron density for each root
+
+---------------------------------------------------
+Check overlap between final and initial active MOs:
+---------------------------------------------------
+          MO    6 (active)   <-> MO    5 (active) rotation, overlap = 0.949737
+          MO    5 (active)   <-> MO    6 (active) rotation, overlap = 0.949737
+
+--------------
+CASSCF RESULTS
+--------------
+
+Final CASSCF energy       : -149.553981984 Eh   -4069.5707 eV
+
+----------------
+ORBITAL ENERGIES
+----------------
+
+  NO   OCC          E(Eh)            E(eV)
+   0   2.0000     -20.694571      -563.1279
+   1   2.0000     -20.694037      -563.1134
+   2   2.0000      -1.436274       -39.0830
+   3   2.0000      -1.066767       -29.0282
+   4   1.9616      -0.902392       -24.5553
+   5   1.9513      -0.690461       -18.7884
+   6   1.9513      -0.690461       -18.7884
+   7   1.0481      -0.215758        -5.8711
+   8   1.0481      -0.215758        -5.8711
+   9   0.0397       0.656023        17.8513
+  10   0.0000       0.974229        26.5101
+  11   0.0000       0.987536        26.8722
+  12   0.0000       1.116154        30.3721
+  13   0.0000       1.116154        30.3721
+  14   0.0000       1.165487        31.7145
+  15   0.0000       1.222341        33.2616
+  16   0.0000       1.222341        33.2616
+  17   0.0000       1.397080        38.0165
+  18   0.0000       2.432455        66.1905
+  19   0.0000       2.432455        66.1905
+  20   0.0000       2.721652        74.0599
+  21   0.0000       2.721652        74.0599
+  22   0.0000       3.038466        82.6809
+  23   0.0000       3.038466        82.6809
+  24   0.0000       3.167383        86.1889
+  25   0.0000       3.703358       100.7735
+  26   0.0000       3.703358       100.7735
+  27   0.0000       4.223827       114.9362
+
+---------------------------------------------
+CAS-SCF STATES FOR BLOCK  0 MULT= 3 NROOTS= 1
+---------------------------------------------
+
+STATE   0 MULT   3: E=    -149.57061124701738 [Eh]
+      0.94283  : 222110
+      0.02562  : 211220
+      0.01089  : 121121
+      0.01089  : 112211
+      0.00728  : 022112
+
+---------------------------------------------
+CAS-SCF STATES FOR BLOCK  1 MULT= 1 NROOTS= 2
+---------------------------------------------
+
+STATE   0 MULT   1: E=    -149.53735272036360 [Eh]
+      0.42128  : 222020
+      0.42128  : 222200
+      0.08174  : 222110
+      0.02350  : 202220
+      0.02350  : 220220
+      0.00917  : 112121
+      0.00917  : 121211
+      0.00349  : 022022
+      0.00349  : 022202
+STATE   1 MULT   1: E=    -149.53735272036354 [Eh]  0.000 [eV] 0.0     [cm**-1]
+      0.84256  : 222110
+      0.04700  : 211220
+      0.04087  : 222020
+      0.04087  : 222200
+      0.00917  : 121121
+      0.00917  : 112211
+      0.00697  : 022112
+
+-----------------------------
+SA-CASSCF TRANSITION ENERGIES
+------------------------------
+
+LOWEST ROOT (ROOT 0 ,MULT 3) =   -149.570611247 Eh -4070.023 eV
+
+STATE   ROOT MULT  DE/a.u.    DE/eV    DE/cm**-1
+   1:    0    1   0.033259     0.905   7299.4
+   2:    1    1   0.033259     0.905   7299.4
+
+--------------
+DENSITY MATRIX
+--------------
+
+                  0          1          2          3          4          5
+      0       1.961551  -0.000000   0.000000   0.000000  -0.000000   0.000000
+      1      -0.000000   1.951292  -0.000000   0.000000  -0.000000   0.000000
+      2       0.000000  -0.000000   1.951292  -0.000000  -0.000000  -0.000000
+      3       0.000000   0.000000  -0.000000   1.048070   0.000000   0.000000
+      4      -0.000000  -0.000000  -0.000000   0.000000   1.048070  -0.000000
+      5       0.000000   0.000000  -0.000000   0.000000  -0.000000   0.039725
+Trace of the electron density:  8.000000
+Extracting Spin-Density from 2-RDM (MULT=3) ... done
+Extracting Spin-Density from 2-RDM (MULT=1) ... done
+
+-------------------
+SPIN-DENSITY MATRIX
+-------------------
+
+                  0          1          2          3          4          5
+      0      -0.001334   0.000000  -0.000000  -0.000000   0.000000   0.000000
+      1       0.000000   0.018734   0.000000  -0.000000   0.000000  -0.000000
+      2      -0.000000   0.000000   0.018734   0.000000   0.000000  -0.000000
+      3      -0.000000  -0.000000   0.000000   0.480917  -0.000000  -0.000000
+      4       0.000000   0.000000   0.000000  -0.000000   0.480917  -0.000000
+      5       0.000000  -0.000000  -0.000000  -0.000000  -0.000000   0.002032
+Trace of the spin density:  1.000000
+
+==========================================================
+CAS-SCF Single Orbital Entropy
+==========================================================
+	  0       0.165297
+	  1       0.218073
+	  2       0.218073
+	  3       1.283113
+	  4       1.283113
+	  5       0.168263
+
+==========================================================
+CAS-SCF Mutual Correlation analysis
+==========================================================
+                  0          1          2          3          4          5
+      0       0.000000   0.000044   0.000044   0.000034   0.000034   0.017507
+      1       0.000044   0.000000   0.000246   0.001751   0.001640   0.000638
+      2       0.000044   0.000246   0.000000   0.001640   0.001751   0.000638
+      3       0.000034   0.001751   0.001640   0.000000   0.041126   0.000035
+      4       0.000034   0.001640   0.001751   0.041126   0.000000   0.000035
+      5       0.017507   0.000638   0.000638   0.000035   0.000035   0.000000
+
+  contribution for each orbital:
+	  0       0.008832
+	  1       0.002160
+	  2       0.002160
+	  3       0.022293
+	  4       0.022293
+	  5       0.009426
+
+trace of squared 2-cumulant: 0.123949
+
+-----------------
+ENERGY COMPONENTS
+-----------------
+
+One electron energy          :   -261.380106413 Eh       -7112.5143 eV
+Two electron energy          :     83.836586139 Eh        2281.3095 eV
+Nuclear repulsion energy     :     27.989538290 Eh         761.6341 eV
+                               ----------------
+                                 -149.553981984
+
+Kinetic energy               :    149.602973572 Eh        4070.9039 eV
+Potential energy             :   -299.156955556 Eh       -8140.4746 eV
+Virial ratio                 :     -1.999672523
+                               ----------------
+                                 -149.553981984
+
+Core energy                  :   -127.676780307 Eh    -3474.2618 eV
+
+----------------------------
+LOEWDIN ORBITAL-COMPOSITIONS
+----------------------------
+
+                      0         1         2         3         4         5
+                 -20.69457 -20.69404  -1.43627  -1.06677  -0.90239  -0.69046
+                   2.00000   2.00000   2.00000   2.00000   1.96155   1.95129
+                  --------  --------  --------  --------  --------  --------
+ 0 O  s              50.0      50.0      49.1      36.0       0.5       0.0
+ 0 O  pz              0.0       0.0       0.7      13.6      48.6       0.0
+ 0 O  px              0.0       0.0       0.0       0.0       0.0      45.8
+ 0 O  py              0.0       0.0       0.0       0.0       0.0       3.7
+ 0 O  dz2             0.0       0.0       0.2       0.4       0.9       0.0
+ 0 O  dxz             0.0       0.0       0.0       0.0       0.0       0.4
+ 1 O  s              50.0      50.0      49.1      36.0       0.5       0.0
+ 1 O  pz              0.0       0.0       0.7      13.6      48.6       0.0
+ 1 O  px              0.0       0.0       0.0       0.0       0.0      45.8
+ 1 O  py              0.0       0.0       0.0       0.0       0.0       3.7
+ 1 O  dz2             0.0       0.0       0.2       0.4       0.9       0.0
+ 1 O  dxz             0.0       0.0       0.0       0.0       0.0       0.4
+
+                      6         7         8         9        10        11
+                  -0.69046  -0.21576  -0.21576   0.65602   0.97423   0.98754
+                   1.95129   1.04807   1.04807   0.03972   0.00000   0.00000
+                  --------  --------  --------  --------  --------  --------
+ 0 O  s               0.0       0.0       0.0       6.2      47.4       9.5
+ 0 O  pz              0.0       0.0       0.0      41.2       1.0      39.4
+ 0 O  px              3.7      41.1       8.5       0.0       0.0       0.0
+ 0 O  py             45.8       8.5      41.1       0.0       0.0       0.0
+ 0 O  dz2             0.0       0.0       0.0       2.7       1.6       1.0
+ 0 O  dxz             0.0       0.3       0.1       0.0       0.0       0.0
+ 0 O  dyz             0.4       0.1       0.3       0.0       0.0       0.0
+ 1 O  s               0.0       0.0       0.0       6.2      47.4       9.5
+ 1 O  pz              0.0       0.0       0.0      41.2       1.0      39.4
+ 1 O  px              3.7      41.1       8.5       0.0       0.0       0.0
+ 1 O  py             45.8       8.5      41.1       0.0       0.0       0.0
+ 1 O  dz2             0.0       0.0       0.0       2.7       1.6       1.0
+ 1 O  dxz             0.0       0.3       0.1       0.0       0.0       0.0
+ 1 O  dyz             0.4       0.1       0.3       0.0       0.0       0.0
+
+                     12        13        14        15        16        17
+                   1.11615   1.11615   1.16549   1.22234   1.22234   1.39708
+                   0.00000   0.00000   0.00000   0.00000   0.00000   0.00000
+                  --------  --------  --------  --------  --------  --------
+ 0 O  s               0.0       0.0       0.4       0.0       0.0      42.7
+ 0 O  pz              0.0       0.0      44.5       0.0       0.0       2.8
+ 0 O  px             17.2      32.7       0.0      49.3       0.0       0.0
+ 0 O  py             32.7      17.2       0.0       0.0      49.3       0.0
+ 0 O  dz2             0.0       0.0       5.1       0.0       0.0       4.6
+ 0 O  dxz             0.0       0.1       0.0       0.7       0.0       0.0
+ 0 O  dyz             0.1       0.0       0.0       0.0       0.7       0.0
+ 1 O  s               0.0       0.0       0.4       0.0       0.0      42.7
+ 1 O  pz              0.0       0.0      44.5       0.0       0.0       2.8
+ 1 O  px             17.2      32.7       0.0      49.3       0.0       0.0
+ 1 O  py             32.7      17.2       0.0       0.0      49.3       0.0
+ 1 O  dz2             0.0       0.0       5.1       0.0       0.0       4.6
+ 1 O  dxz             0.0       0.1       0.0       0.7       0.0       0.0
+ 1 O  dyz             0.1       0.0       0.0       0.0       0.7       0.0
+
+                     18        19        20        21        22        23
+                   2.43245   2.43245   2.72165   2.72165   3.03847   3.03847
+                   0.00000   0.00000   0.00000   0.00000   0.00000   0.00000
+                  --------  --------  --------  --------  --------  --------
+ 0 O  px              0.4       0.1       0.0       0.0       0.0       0.0
+ 0 O  py              0.1       0.4       0.0       0.0       0.0       0.0
+ 0 O  dxz            37.3      12.1       0.0       0.0       0.0       0.0
+ 0 O  dyz            12.1      37.3       0.0       0.0       0.0       0.0
+ 0 O  dx2y2           0.0       0.0      50.0       0.0      49.0       1.0
+ 0 O  dxy             0.0       0.0       0.0      50.0       1.0      49.0
+ 1 O  px              0.4       0.1       0.0       0.0       0.0       0.0
+ 1 O  py              0.1       0.4       0.0       0.0       0.0       0.0
+ 1 O  dxz            37.3      12.1       0.0       0.0       0.0       0.0
+ 1 O  dyz            12.1      37.3       0.0       0.0       0.0       0.0
+ 1 O  dx2y2           0.0       0.0      50.0       0.0      49.0       1.0
+ 1 O  dxy             0.0       0.0       0.0      50.0       1.0      49.0
+
+                     24        25        26        27
+                   3.16738   3.70336   3.70336   4.22383
+                   0.00000   0.00000   0.00000   0.00000
+                  --------  --------  --------  --------
+ 0 O  s               2.7       0.0       0.0       5.7
+ 0 O  pz              5.1       0.0       0.0       3.0
+ 0 O  px              0.0       0.3       0.8       0.0
+ 0 O  py              0.0       0.8       0.3       0.0
+ 0 O  dz2            42.2       0.0       0.0      41.3
+ 0 O  dxz             0.0      12.1      36.9       0.0
+ 0 O  dyz             0.0      36.9      12.1       0.0
+ 1 O  s               2.7       0.0       0.0       5.7
+ 1 O  pz              5.1       0.0       0.0       3.0
+ 1 O  px              0.0       0.3       0.8       0.0
+ 1 O  py              0.0       0.8       0.3       0.0
+ 1 O  dz2            42.2       0.0       0.0      41.3
+ 1 O  dxz             0.0      12.1      36.9       0.0
+ 1 O  dyz             0.0      36.9      12.1       0.0
+
+----------------------------
+LOEWDIN REDUCED ACTIVE MOs
+----------------------------
+
+                      0         1         2         3         4         5
+                 -20.69457 -20.69404  -1.43627  -1.06677  -0.90239  -0.69046
+                   2.00000   2.00000   2.00000   2.00000   1.96155   1.95129
+                  --------  --------  --------  --------  --------  --------
+ 0 O  s              50.0      50.0      49.1      36.0       0.5       0.0
+ 0 O  pz              0.0       0.0       0.7      13.6      48.6       0.0
+ 0 O  px              0.0       0.0       0.0       0.0       0.0      45.8
+ 1 O  s              50.0      50.0      49.1      36.0       0.5       0.0
+ 1 O  pz              0.0       0.0       0.7      13.6      48.6       0.0
+ 1 O  px              0.0       0.0       0.0       0.0       0.0      45.8
+
+                      6         7         8         9        10        11
+                  -0.69046  -0.21576  -0.21576   0.65602   0.97423   0.98754
+                   1.95129   1.04807   1.04807   0.03972   0.00000   0.00000
+                  --------  --------  --------  --------  --------  --------
+ 0 O  s               0.0       0.0       0.0       6.2      47.4       9.5
+ 0 O  pz              0.0       0.0       0.0      41.2       1.0      39.4
+ 0 O  px              3.7      41.1       8.5       0.0       0.0       0.0
+ 0 O  py             45.8       8.5      41.1       0.0       0.0       0.0
+ 1 O  s               0.0       0.0       0.0       6.2      47.4       9.5
+ 1 O  pz              0.0       0.0       0.0      41.2       1.0      39.4
+ 1 O  px              3.7      41.1       8.5       0.0       0.0       0.0
+ 1 O  py             45.8       8.5      41.1       0.0       0.0       0.0
+
+------------------------------------------------------------------------------
+                           ORCA POPULATION ANALYSIS
+------------------------------------------------------------------------------
+Input electron density              ... cas.scfp
+Input spin density                  ... cas.scfr
+BaseName (.gbw .S,...)              ... cas
+
+                    ********************************
+                    * MULLIKEN POPULATION ANALYSIS *
+                    ********************************
+
+------------------------------------------
+MULLIKEN ATOMIC CHARGES AND SPIN DENSITIES
+------------------------------------------
+   0 O :   -0.000000    0.500000
+   1 O :    0.000000    0.500000
+Sum of atomic charges       :   -0.0000000
+Sum of atomic spin densities:    1.0000000
+
+---------------------------------------------------
+MULLIKEN REDUCED ORBITAL CHARGES AND SPIN DENSITIES
+---------------------------------------------------
+CHARGE
+  0 O s       :     3.906244  s :     3.906244
+      pz      :     1.079407  p :     4.062414
+      px      :     1.491504
+      py      :     1.491504
+      dz2     :     0.014987  d :     0.031342
+      dxz     :     0.008177
+      dyz     :     0.008177
+      dx2y2   :     0.000000
+      dxy     :     0.000000
+  1 O s       :     3.906244  s :     3.906244
+      pz      :     1.079407  p :     4.062414
+      px      :     1.491504
+      py      :     1.491504
+      dz2     :     0.014987  d :     0.031342
+      dxz     :     0.008177
+      dyz     :     0.008177
+      dx2y2   :     0.000000
+      dxy     :     0.000000
+
+SPIN
+  0 O s       :     0.000120  s :     0.000120
+      pz      :     0.000245  p :     0.499301
+      px      :     0.249528
+      py      :     0.249528
+      dz2     :    -0.000016  d :     0.000579
+      dxz     :     0.000298
+      dyz     :     0.000298
+      dx2y2   :     0.000000
+      dxy     :     0.000000
+  1 O s       :     0.000120  s :     0.000120
+      pz      :     0.000245  p :     0.499301
+      px      :     0.249528
+      py      :     0.249528
+      dz2     :    -0.000016  d :     0.000579
+      dxz     :     0.000298
+      dyz     :     0.000298
+      dx2y2   :     0.000000
+      dxy     :     0.000000
+
+                     *******************************
+                     * LOEWDIN POPULATION ANALYSIS *
+                     *******************************
+
+-----------------------------------------
+LOEWDIN ATOMIC CHARGES AND SPIN DENSITIES
+-----------------------------------------
+   0 O :   -0.000000    0.500000
+   1 O :   -0.000000    0.500000
+
+--------------------------------------------------
+LOEWDIN REDUCED ORBITAL CHARGES AND SPIN DENSITIES
+--------------------------------------------------
+CHARGE
+  0 O s       :     3.712220  s :     3.712220
+      pz      :     1.257009  p :     4.229003
+      px      :     1.485997
+      py      :     1.485997
+      dz2     :     0.031408  d :     0.058776
+      dxz     :     0.013684
+      dyz     :     0.013684
+      dx2y2   :     0.000000
+      dxy     :     0.000000
+  1 O s       :     3.712220  s :     3.712220
+      pz      :     1.257009  p :     4.229003
+      px      :     1.485997
+      py      :     1.485997
+      dz2     :     0.031408  d :     0.058776
+      dxz     :     0.013684
+      dyz     :     0.013684
+      dx2y2   :     0.000000
+      dxy     :     0.000000
+
+SPIN
+  0 O s       :     0.000119  s :     0.000119
+      pz      :     0.000188  p :     0.495738
+      px      :     0.247775
+      py      :     0.247775
+      dz2     :     0.000042  d :     0.004142
+      dxz     :     0.002050
+      dyz     :     0.002050
+      dx2y2   :     0.000000
+      dxy     :     0.000000
+  1 O s       :     0.000119  s :     0.000119
+      pz      :     0.000188  p :     0.495738
+      px      :     0.247775
+      py      :     0.247775
+      dz2     :     0.000042  d :     0.004142
+      dxz     :     0.002050
+      dyz     :     0.002050
+      dx2y2   :     0.000000
+      dxy     :     0.000000
+
+                      *****************************
+                      * MAYER POPULATION ANALYSIS *
+                      *****************************
+
+  NA   - Mulliken gross atomic population
+  ZA   - Total nuclear charge
+  QA   - Mulliken gross atomic charge
+  VA   - Mayer's total valence
+  BVA  - Mayer's bonded valence
+  FA   - Mayer's free valence
+
+  ATOM       NA         ZA         QA         VA         BVA        FA
+  0 O      8.0000     8.0000    -0.0000     2.3501     1.2875     1.0626
+  1 O      8.0000     8.0000     0.0000     2.3501     1.2875     1.0626
+
+  Mayer bond orders larger than 0.100000
+B(  0-O ,  1-O ) :   1.2875
+
+   --- Switching to CISTEP=_CAS_CISTEP_CSF_ONE (TGeneralCI)
+
+Memory for address arrays  		      ... done
+Make address arrays			      ... done
+Memory for buffers 			      ... done
+Setting up spin-function prototypes	      ... (MAXOPEN=4) 2 4 6 done
+Trivial cases - DOMO's			      ... done (  0.0 MB)
+Number of open shells			    ...  2
+domo->virtual excitations			... done (  0.0 MB)
+domo->somo excitations				... done (  0.0 MB)
+somo->virtual excitations			... done (  0.0 MB)
+somo->somo excitations				... done (  0.0 MB)
+Number of open shells			    ...  4
+domo->virtual excitations			... done (  0.0 MB)
+domo->somo excitations				... done (  0.0 MB)
+somo->virtual excitations			... done (  0.0 MB)
+somo->somo excitations				... done (  0.0 MB)
+Coupling container construction done
+
+Memory for address arrays  		      ... done
+Make address arrays			      ... done
+Memory for buffers 			      ... done
+Setting up spin-function prototypes	      ... (MAXOPEN=4) 0 2 4 6 done
+Trivial cases - DOMO's			      ... done (  0.0 MB)
+Number of open shells			    ...  0
+domo->virtual excitations			... done (  0.0 MB)
+domo->somo excitations				... done (  0.0 MB)
+somo->virtual excitations			... done (  0.0 MB)
+somo->somo excitations				... done (  0.0 MB)
+Number of open shells			    ...  2
+domo->virtual excitations			... done (  0.0 MB)
+domo->somo excitations				... done (  0.0 MB)
+somo->virtual excitations			... done (  0.0 MB)
+somo->somo excitations				... done (  0.0 MB)
+Number of open shells			    ...  4
+domo->virtual excitations			... done (  0.0 MB)
+domo->somo excitations				... done (  0.0 MB)
+somo->virtual excitations			... done (  0.0 MB)
+somo->somo excitations				... done (  0.0 MB)
+Coupling container construction done
+
+-------------------------------------------------------------
+-------------------------------------------------------------
+
+--------------
+CASSCF TIMINGS
+--------------
+
+Calculation of AO operators
+Calculation of MO transformed quantities
+Configuration interaction steps
+Orbital improvement steps
+CPCM steps
+
+Maximum memory used throughout the entire CASSCF-calculation: 32.6 MB
+
+------------------------------------------------------------------------------
+                         ORCA PROPERTY INTEGRAL CALCULATIONS
+------------------------------------------------------------------------------
+
+GBWName                                   ... cas.gbw
+Number of atoms                           ...      2
+Number of basis functions                 ...     28
+Max core memory                           ...   4096 MB
+
+Dipole integrals                          ... YES
+Quadrupole integrals                      ...  NO
+Linear momentum integrals                 ...  NO
+Angular momentum integrals                ... YES
+Higher moments length integrals           ...  NO
+Higher moments velocity integrals         ...  NO
+Kinetic energy integrals                  ... YES
+GIAO right hand sides                     ...  NO
+GIAO dipole derivative integrals          ...  NO
+SOC integrals                             ... YES
+EPR diamagnetic integrals (GIAO)          ...  NO
+EPR gauge integrals                       ... YES
+GIAO 2nd HCORE + GAUGE                    ...  NO
+Field gradient integrals                  ...  NO (   0 nuclei)
+Spin-dipole/Fermi contact integrals       ...  NO (   0 nuclei)
+Contact density integrals                 ...  NO (   0 nuclei)
+Nucleus-orbit integrals                   ...  NO (   0 nuclei)
+Geometric perturbations                   ...  NO (   2 nuclei)
+
+Choice of electric origin   ... Center of mass
+Position of electric origin ... (  0.0000,  0.0000,  1.1433)
+Choice of magnetic origin   ... Center of nuclear charge
+Position of magnetic origin ... (  0.0000,  0.0000,  1.1433)
+
+  g-Tensor DSO: Zeff (2-electron approx.) ... YES
+Calculating integrals                     ... Spin-Orbit Coupling
+  Spin-orbit operator                     ... Spin-Orbit Mean-Field (SOMF)
+      1-El-Flag                           ...  1 ON
+      Coulomb-Flag                        ...  4 ON (Exact integrals)
+      Exchange-Flag                       ...  4 ON (Exact integrals)
+      DFT-Correlation Flag                ...  0 OFF
+      Max-Center                          ...  4
+      Relativistic Picture Change         ... OFF
+
+Maximum memory used throughout the entire PROPINT-calculation: 3.7 MB
+-------------------------------------------------------------------------------
+                              ORCA-CASSCF
+-------------------------------------------------------------------------------
+
+Setting up the integral package     ... done
+
+PROPERTIES-SETTINGS:
+  Spin orbit coupling               ... true
+  GTensor                           ... true
+  QDPT diagonal energies            ... NEVPT2 energies
+
+==========================================
+CASSCF UV, CD spectra and dipole moments
+==========================================
+
+==============================
+CASSCF RELATIVISTIC PROPERTIES
+==============================
+
+Order    0    0    0    1
+MS *2    2    0   -2    0
+Mult     3    3    3    1
+irrep    0    0    0    0
+
+Calculating SOCInts
+
+----------------------------------
+QDPT WITH CASSCF DIAGONAL ENERGIES
+----------------------------------
+
+*************************************
+COMPUTING QDPT HAMILTONIAN
+*************************************
+
+(1) SA,SB= 1.000, 0.000 MA,MB= 0.000, 0.000 CFG(1,0)/sqrt(2) = -0.707106781
+(2) SA,SB= 1.000, 0.000 MA,MB= 1.000, 0.000 CFG(1,1)/sqrt(2) =  0.707106781
+(3) SA,SB= 1.000, 0.000 MA,MB=-1.000, 0.000 CFG(1,-1)/sqrt(2) =  0.707106781
+*************************************
+Doing QDPT with ONLY SOC!
+*************************************
+
+Lowest eigenvalue of the SOC matrix:    -149.57061125 Eh
+Energy stabilization:     0.00000 cm-1
+Eigenvalues:     cm-1         eV      Boltzmann populations at T =  300.000 K
+   0:            0.00        0.0000       3.33e-01
+   1:            0.00        0.0000       3.33e-01
+   2:            0.00        0.0000       3.33e-01
+   3:         7299.40        0.9050       2.09e-16
+   4:         7299.40        0.9050       2.09e-16
+
+The threshold for printing is 0.0100
+Eigenvectors:
+                         Weight      Real          Image    : Block Root    Spin   Ms
+ STATE   0:       0.0000
+                         0.500000    -0.250106     0.661398 :     0    0    1    1
+                         0.500000    -0.706201     0.035785 :     0    0    1   -1
+ STATE   1:       0.0000
+                         0.500000     0.387109     0.591732 :     0    0    1    1
+                         0.500000     0.387109    -0.591732 :     0    0    1   -1
+ STATE   2:       0.0000
+                         1.000000     0.000000     1.000000 :     0    0    1    0
+ STATE   3:    7299.4029
+                         1.000000    -1.000000     0.000000 :     1    0    0    0
+ STATE   4:    7299.4029
+                         1.000000     1.000000     0.000000 :     1    1    0    0
+
+Timings within the QDPT HSOC calculation:
+ ------------------------------------------------------------------------------
+ ------------------------------------------------------------------------------
+
+*************************************
+COMPUTING QDPT PROPERTIES
+*************************************
+
+Timings within the MR-QDPT L, D, S Matrices calculation:
+ ------------------------------------------------------------------------------
+ ------------------------------------------------------------------------------
+
+The molecule is an integer-spin system. Analysis that only applies to Kramers systems will therefore be skipped.
+
+----------------------------------------------
+ELECTRONIC G-MATRIX FROM EFFECTIVE HAMILTONIAN
+----------------------------------------------
+Spin multiplicity = 3
+
+total g-matrix:
+                  0          1          2
+      0       2.002143  -0.000000  -0.000000
+      1      -0.000000   2.002143  -0.000000
+      2      -0.000000   0.000000   2.002151
+
+g-factors:
+   2.0021427    2.0021427    2.0021513 iso =    2.0021455
+
+g-shifts:
+  -0.0001766   -0.0001766   -0.0001679 iso =   -0.0001737
+
+Orientation:
+  X          -0.9167675    0.3994212    0.0000000
+  Y          -0.3994212   -0.9167675    0.0000000
+  Z          -0.0000000    0.0000000    1.0000000
+
+Euler angles w.r.t. molecular frame (degrees):
+    -23.5420       0.0000       0.0000
+
+Notes:  (1) The g-matrix conforms to the "BgS" spin Hamiltonian convention.
+        (2) The principal values are square roots of the eigenvalues of g*gT.
+        (3) Orientations are eigenvectors of g*gT written as column vectors.
+        (4) Individual contributions are projections of the full matrices onto the eigenvectors of g*gT.
+        (5) Tensor is right-handed.
+
+--------------------------------------------
+           ZERO-FIELD SPLITTING
+2ND ORDER SOC CONTRIBUTION
+--------------------------------------------
+
+Second order D-tensor: component '0'
+    0.000000     0.000000     0.000000
+    0.000000     0.000000     0.000000
+    0.000000     0.000000     0.000000
+
+Second order D-tensor: component '-'
+    0.000000     0.000000     0.000000
+    0.000000     0.000000     0.000000
+    0.000000     0.000000     0.000000
+
+Second order D-tensor: component '+'
+    0.000000     0.000000     0.000000
+    0.000000     0.000000     0.000000
+    0.000000     0.000000     0.000000
+
+Raw matrix (cm-1):
+    0.000000     0.000000     0.000000
+    0.000000     0.000000     0.000000
+    0.000000     0.000000     0.000000
+
+Eigenvalues (cm-1):
+    0.000000    -0.000000     0.000000
+
+Eigenvalues (traceless) (cm-1):
+   -0.000000    -0.000000     0.000000
+
+Eigenvectors:
+   -0.594619    -0.804008     0.000081
+   -0.804008     0.594619     0.000094
+    0.000124     0.000009     1.000000
+
+Euler angles w.r.t. molecular frame (degrees):
+    -53.5145       0.0071       0.0000
+
+D   =    0.000000  cm-1
+E/D =    0.000000
+
+Individual contributions to D-tensor:
+Block  Mult  Root          D          E
+    0     3     0      0.000      0.000
+    1     1     0      0.000      0.000
+    1     1     1      0.000      0.000
+Norm of projected state 0 of the effective Hamiltonian: 1.000000
+Norm of projected state 1 of the effective Hamiltonian: 1.000000
+Norm of projected state 2 of the effective Hamiltonian: 1.000000
+WARNING: If the projections have norms significantly smaller than 1, the effective Hamiltonian might not be very meaningful!
+
+--------------------------------------------------------
+                  ZERO-FIELD SPLITTING
+EFFECTIVE HAMILTONIAN SOC CONTRIBUTION
+--------------------------------------------------------
+
+Effective Hamiltonian from projected relativistic states and relativistic energies:
+
+Real part:
+                  0          1          2
+      0       0.000000   0.000000   0.000000
+      1       0.000000   0.000000   0.000000
+      2       0.000000   0.000000   0.000000
+
+Image part:
+                  0          1          2
+      0       0.000000   0.000000   0.000000
+      1       0.000000   0.000000   0.000000
+      2       0.000000   0.000000   0.000000
+Raw matrix (cm-1):
+    0.000000     0.000000     0.000000
+    0.000000     0.000000     0.000000
+    0.000000     0.000000     0.000000
+
+Eigenvalues (cm-1):
+    0.000000     0.000000     0.000000
+
+Eigenvalues (traceless) (cm-1):
+    0.000000     0.000000     0.000000
+
+Eigenvectors:
+    1.000000     0.000000     0.000000
+    0.000000     1.000000     0.000000
+    0.000000     0.000000     1.000000
+
+Euler angles w.r.t. molecular frame (degrees):
+      0.0000       0.0000       0.0000
+
+D   =    0.000000  cm-1
+E/D =    0.000000
+
+  *** Storing geometry in DTensor axis frame as cas.CASSCF_DTensor_HEFF_rotated.xyz  ***
+
+Individual contributions to D-tensor:
+Block  Mult  Root          D          E
+    1     1     0     -0.000     -0.000
+    1     1     1      0.000      0.000
+
+Timings within the Magnetic Properties Driver :
+
+-----------------------------------------
+Computing the QDPT Transition Densities ...
+10% done
+20% done
+30% done
+40% done
+50% done
+60% done
+70% done
+80% done
+90% done
+100% done
+ done
+-----------------------------------------
+
+Energy levels:  cm-1      eV      Boltzmann populations for T = 300.00  K
+
+   0 :         0.000     0.0000         3.33e-01
+   1 :         0.000     0.0000         3.33e-01
+   2 :         0.000     0.0000         3.33e-01
+   3 :      7299.403     0.9050         2.09e-16
+   4 :      7299.403     0.9050         2.09e-16
+
+--------------------------------------------------------------------------------------------------------
+      SOC CORRECTED ABSORPTION SPECTRUM VIA TRANSITION ELECTRIC DIPOLE MOMENTS
+--------------------------------------------------------------------------------------------------------
+      Transition         Energy     Energy  Wavelength fosc(D2)      D2       |DX|      |DY|      |DZ|
+                          (eV)      (cm-1)    (nm)  (*population)  (au**2)    (au)      (au)      (au)
+--------------------------------------------------------------------------------------------------------
+  0-3.0A  ->  1-3.0A    0.000000       0.0     0.0   0.000000000   0.00000   0.00000   0.00000   0.00000
+  1-3.0A  ->  2-3.0A    0.000000       0.0     0.0   0.000000000   0.00000   0.00000   0.00000   0.00000
+  0-3.0A  ->  2-3.0A    0.000000       0.0     0.0   0.000000000   0.00000   0.00000   0.00000   0.00000
+  1-3.0A  ->  3-1.0A    0.905011    7299.4  1370.0   0.000000000   0.00000   0.00000   0.00000   0.00000
+  2-3.0A  ->  3-1.0A    0.905011    7299.4  1370.0   0.000000000   0.00000   0.00000   0.00000   0.00000
+  0-3.0A  ->  3-1.0A    0.905011    7299.4  1370.0   0.000000000   0.00000   0.00000   0.00000   0.00000
+  1-3.0A  ->  4-1.0A    0.905011    7299.4  1370.0   0.000000000   0.00000   0.00000   0.00000   0.00000
+  2-3.0A  ->  4-1.0A    0.905011    7299.4  1370.0   0.000000000   0.00000   0.00000   0.00000   0.00000
+  0-3.0A  ->  4-1.0A    0.905011    7299.4  1370.0   0.000000000   0.00000   0.00000   0.00000   0.00000
+
+----------------------------------------------------------------------------------------------
+      SOC CORRECTED CD SPECTRUM VIA TRANSITION ELECTRIC DIPOLE MOMENTS
+----------------------------------------------------------------------------------------------
+      Transition         Energy     Energy  Wavelength    R       |MX|      |MY|      |MZ|
+                          (eV)      (cm-1)    (nm)    (1e40*cgs)  (au)      (au)      (au)
+----------------------------------------------------------------------------------------------
+  0-3.0A  ->  1-3.0A    0.000000       0.0     0.0   -0.00000   0.00000   0.00000   0.00000
+  1-3.0A  ->  2-3.0A    0.000000       0.0     0.0   -0.00000   0.00000   0.00000   0.00000
+  0-3.0A  ->  2-3.0A    0.000000       0.0     0.0   -0.00000   0.00000   0.00000   0.00000
+  1-3.0A  ->  3-1.0A    0.905011    7299.4  1370.0   -0.00000   0.00000   0.00000   0.00000
+  2-3.0A  ->  3-1.0A    0.905011    7299.4  1370.0   -0.00000   0.00000   0.00000   0.00000
+  0-3.0A  ->  3-1.0A    0.905011    7299.4  1370.0   -0.00000   0.00000   0.00000   0.00000
+  1-3.0A  ->  4-1.0A    0.905011    7299.4  1370.0    0.00000   0.00000   0.00000   0.00000
+  2-3.0A  ->  4-1.0A    0.905011    7299.4  1370.0   -0.00000   0.00000   0.00000   0.00000
+  0-3.0A  ->  4-1.0A    0.905011    7299.4  1370.0    0.00000   0.00000   0.00000   0.00000
+   --- Storing electron density after QD-SOC(CASSCF) for each eigenvector
+-----------------------------------------
+Computing the QDPT Densities            ...
+10% done
+20% done
+30% done
+40% done
+50% done
+60% done
+70% done
+80% done
+90% done
+100% done
+ done
+-----------------------------------------
+
+----------------------------------
+QDPT WITH CASSCF DIAGONAL ENERGIES
+----------------------------------
+
+-------------------------------------------
+Calculating Spin-Spin Coupling Integrals
+-------------------------------------------
+   => Entering HalfTrafo. NBasis=  28
+   => Orbital Range for op=28 =    0-   4
+   => Past Init
+
+-------------------------
+SHARK HALF TRANSFORMATION (Kernel = Spin-Orbit-Coupling)
+-------------------------
+
+Number of basis functions                ...     28
+Number of operators                      ...      1
+   Operator  0:    4-   9
+
+Integral generator used                  ... SHARK
+Contraction scheme used                  ... SEGMENTED CONTRACTION
+MaxCore in resort                        ...   4096 MB
+
+   => Past RestoreShellData
+Half transformed ints op=   0, dir=xx    ... cas.SHARK_MNPQ_KNLxx_0.tmp
+Resorted half transformed integrals      ... cas.SS_PQMN_0_0.tmp
+Half transformed ints op=   0, dir=yy    ... cas.SHARK_MNPQ_KNLyy_0.tmp
+Resorted half transformed integrals      ... cas.SS_PQMN_0_0.tmp
+Half transformed ints op=   0, dir=zz    ... cas.SHARK_MNPQ_KNLzz_0.tmp
+Resorted half transformed integrals      ... cas.SS_PQMN_0_0.tmp
+Half transformed ints op=   0, dir=xy    ... cas.SHARK_MNPQ_KNLxy_0.tmp
+Resorted half transformed integrals      ... cas.SS_PQMN_0_0.tmp
+Half transformed ints op=   0, dir=xz    ... cas.SHARK_MNPQ_KNLxz_0.tmp
+Resorted half transformed integrals      ... cas.SS_PQMN_0_0.tmp
+Half transformed ints op=   0, dir=yz    ... cas.SHARK_MNPQ_KNLyz_0.tmp
+Resorted half transformed integrals      ... cas.SS_PQMN_0_0.tmp
+   => Past Container Init
+Starting integral generation + half trafo...
+   => Entering segmented contraction
+   => Past AO integral part
+   => Past Decontract orbitals
+Starting integral resorting              ...
+----------------------
+SHARK INTEGRAL SORTING
+----------------------
+
+Input container                             ... cas.SHARK_MNPQ_KNLxx_0.tmp
+Output container                            ... cas.SS_PQMN_0_0.tmp
+Range of p-indices                          ...    0 -   27
+Range of q-indices                          ...    0 -   27
+Number of (p,q) pairs generated             ...  406
+Symmetric p,q (triangle)                    ... YES
+Range of r-indices                          ...    4 -    9
+Range of s-indices                          ...    4 -    9
+Number of (r,s) pairs generated             ...   21
+Symmetric r,s (triangle)                    ... YES
+Transpose final matrix                      ... NO
+Max Core memory in MB                       ...   4096
+
+Available core memory in MB                 ...   4070.06
+MB needed for one item                      ...      0.00
+Fixed MB needed                             ...      0.00
+Number of items                             ...        21
+Number of batches                           ...         1
+Items treated per batch                     ...        21
+Batch   0                                ...      0-    20 (    21)
+   => Closing output file and leaving
+
+----------------------
+SHARK INTEGRAL SORTING
+----------------------
+
+Input container                             ... cas.SHARK_MNPQ_KNLyy_0.tmp
+Output container                            ... cas.SS_PQMN_0_1.tmp
+Range of p-indices                          ...    0 -   27
+Range of q-indices                          ...    0 -   27
+Number of (p,q) pairs generated             ...  406
+Symmetric p,q (triangle)                    ... YES
+Range of r-indices                          ...    4 -    9
+Range of s-indices                          ...    4 -    9
+Number of (r,s) pairs generated             ...   21
+Symmetric r,s (triangle)                    ... YES
+Transpose final matrix                      ... NO
+Max Core memory in MB                       ...   4096
+
+Available core memory in MB                 ...   4070.06
+MB needed for one item                      ...      0.00
+Fixed MB needed                             ...      0.00
+Number of items                             ...        21
+Number of batches                           ...         1
+Items treated per batch                     ...        21
+Batch   0                                ...      0-    20 (    21)
+   => Closing output file and leaving
+
+----------------------
+SHARK INTEGRAL SORTING
+----------------------
+
+Input container                             ... cas.SHARK_MNPQ_KNLzz_0.tmp
+Output container                            ... cas.SS_PQMN_0_2.tmp
+Range of p-indices                          ...    0 -   27
+Range of q-indices                          ...    0 -   27
+Number of (p,q) pairs generated             ...  406
+Symmetric p,q (triangle)                    ... YES
+Range of r-indices                          ...    4 -    9
+Range of s-indices                          ...    4 -    9
+Number of (r,s) pairs generated             ...   21
+Symmetric r,s (triangle)                    ... YES
+Transpose final matrix                      ... NO
+Max Core memory in MB                       ...   4096
+
+Available core memory in MB                 ...   4070.06
+MB needed for one item                      ...      0.00
+Fixed MB needed                             ...      0.00
+Number of items                             ...        21
+Number of batches                           ...         1
+Items treated per batch                     ...        21
+Batch   0                                ...      0-    20 (    21)
+   => Closing output file and leaving
+
+----------------------
+SHARK INTEGRAL SORTING
+----------------------
+
+Input container                             ... cas.SHARK_MNPQ_KNLxy_0.tmp
+Output container                            ... cas.SS_PQMN_0_3.tmp
+Range of p-indices                          ...    0 -   27
+Range of q-indices                          ...    0 -   27
+Number of (p,q) pairs generated             ...  406
+Symmetric p,q (triangle)                    ... YES
+Range of r-indices                          ...    4 -    9
+Range of s-indices                          ...    4 -    9
+Number of (r,s) pairs generated             ...   21
+Symmetric r,s (triangle)                    ... YES
+Transpose final matrix                      ... NO
+Max Core memory in MB                       ...   4096
+
+Available core memory in MB                 ...   4070.06
+MB needed for one item                      ...      0.00
+Fixed MB needed                             ...      0.00
+Number of items                             ...        21
+Number of batches                           ...         1
+Items treated per batch                     ...        21
+Batch   0                                ...      0-    20 (    21)
+   => Closing output file and leaving
+
+----------------------
+SHARK INTEGRAL SORTING
+----------------------
+
+Input container                             ... cas.SHARK_MNPQ_KNLxz_0.tmp
+Output container                            ... cas.SS_PQMN_0_4.tmp
+Range of p-indices                          ...    0 -   27
+Range of q-indices                          ...    0 -   27
+Number of (p,q) pairs generated             ...  406
+Symmetric p,q (triangle)                    ... YES
+Range of r-indices                          ...    4 -    9
+Range of s-indices                          ...    4 -    9
+Number of (r,s) pairs generated             ...   21
+Symmetric r,s (triangle)                    ... YES
+Transpose final matrix                      ... NO
+Max Core memory in MB                       ...   4096
+
+Available core memory in MB                 ...   4070.07
+MB needed for one item                      ...      0.00
+Fixed MB needed                             ...      0.00
+Number of items                             ...        21
+Number of batches                           ...         1
+Items treated per batch                     ...        21
+Batch   0                                ...      0-    20 (    21)
+   => Closing output file and leaving
+
+----------------------
+SHARK INTEGRAL SORTING
+----------------------
+
+Input container                             ... cas.SHARK_MNPQ_KNLyz_0.tmp
+Output container                            ... cas.SS_PQMN_0_5.tmp
+Range of p-indices                          ...    0 -   27
+Range of q-indices                          ...    0 -   27
+Number of (p,q) pairs generated             ...  406
+Symmetric p,q (triangle)                    ... YES
+Range of r-indices                          ...    4 -    9
+Range of s-indices                          ...    4 -    9
+Number of (r,s) pairs generated             ...   21
+Symmetric r,s (triangle)                    ... YES
+Transpose final matrix                      ... NO
+Max Core memory in MB                       ...   4096
+
+Available core memory in MB                 ...   4070.07
+MB needed for one item                      ...      0.00
+Fixed MB needed                             ...      0.00
+Number of items                             ...        21
+Number of batches                           ...         1
+Items treated per batch                     ...        21
+Batch   0                                ...      0-    20 (    21)
+   => Closing output file and leaving
+   => Past delete buffer
+   => Past re-contract
+
+----------------------------------
+J-TRAFO SECOND HALF TRANSFORMATION
+----------------------------------
+
+Generate (ij|kl)                        ... YES
+Generate (ij|ka)                        ... NO
+Generate (ij|ab)                        ... NO
+Generate (ia|bc)                        ... NO
+Generate (ab|cd)                        ... NO
+Generate (pq|rs)                        ... NO
+
+Number of operators                     ... 1
+   Operator 0                           ...    4-   9 to   10-  27
+   PQMN-Container name                  ... cas.SS_PQMN_0_0.tmp
+   IJKL-Container name    op=0,0        ... cas.SS_IJKL_0_0.tmp
+
+Starting integral transformations       ... done
+
+----------------------------------
+J-TRAFO SECOND HALF TRANSFORMATION
+----------------------------------
+
+Generate (ij|kl)                        ... YES
+Generate (ij|ka)                        ... NO
+Generate (ij|ab)                        ... NO
+Generate (ia|bc)                        ... NO
+Generate (ab|cd)                        ... NO
+Generate (pq|rs)                        ... NO
+
+Number of operators                     ... 1
+   Operator 0                           ...    4-   9 to   10-  27
+   PQMN-Container name                  ... cas.SS_PQMN_0_1.tmp
+   IJKL-Container name    op=0,0        ... cas.SS_IJKL_0_1.tmp
+
+Starting integral transformations       ... done
+
+----------------------------------
+J-TRAFO SECOND HALF TRANSFORMATION
+----------------------------------
+
+Generate (ij|kl)                        ... YES
+Generate (ij|ka)                        ... NO
+Generate (ij|ab)                        ... NO
+Generate (ia|bc)                        ... NO
+Generate (ab|cd)                        ... NO
+Generate (pq|rs)                        ... NO
+
+Number of operators                     ... 1
+   Operator 0                           ...    4-   9 to   10-  27
+   PQMN-Container name                  ... cas.SS_PQMN_0_2.tmp
+   IJKL-Container name    op=0,0        ... cas.SS_IJKL_0_2.tmp
+
+Starting integral transformations       ... done
+
+----------------------------------
+J-TRAFO SECOND HALF TRANSFORMATION
+----------------------------------
+
+Generate (ij|kl)                        ... YES
+Generate (ij|ka)                        ... NO
+Generate (ij|ab)                        ... NO
+Generate (ia|bc)                        ... NO
+Generate (ab|cd)                        ... NO
+Generate (pq|rs)                        ... NO
+
+Number of operators                     ... 1
+   Operator 0                           ...    4-   9 to   10-  27
+   PQMN-Container name                  ... cas.SS_PQMN_0_3.tmp
+   IJKL-Container name    op=0,0        ... cas.SS_IJKL_0_3.tmp
+
+Starting integral transformations       ... done
+
+----------------------------------
+J-TRAFO SECOND HALF TRANSFORMATION
+----------------------------------
+
+Generate (ij|kl)                        ... YES
+Generate (ij|ka)                        ... NO
+Generate (ij|ab)                        ... NO
+Generate (ia|bc)                        ... NO
+Generate (ab|cd)                        ... NO
+Generate (pq|rs)                        ... NO
+
+Number of operators                     ... 1
+   Operator 0                           ...    4-   9 to   10-  27
+   PQMN-Container name                  ... cas.SS_PQMN_0_4.tmp
+   IJKL-Container name    op=0,0        ... cas.SS_IJKL_0_4.tmp
+
+Starting integral transformations       ... done
+
+----------------------------------
+J-TRAFO SECOND HALF TRANSFORMATION
+----------------------------------
+
+Generate (ij|kl)                        ... YES
+Generate (ij|ka)                        ... NO
+Generate (ij|ab)                        ... NO
+Generate (ia|bc)                        ... NO
+Generate (ab|cd)                        ... NO
+Generate (pq|rs)                        ... NO
+
+Number of operators                     ... 1
+   Operator 0                           ...    4-   9 to   10-  27
+   PQMN-Container name                  ... cas.SS_PQMN_0_5.tmp
+   IJKL-Container name    op=0,0        ... cas.SS_IJKL_0_5.tmp
+
+Starting integral transformations       ... done
+
+Row batch number 0 of mult 3: ... done
+
+Time needed for calculating the SSC RMEs: 0.061533 seconds
+
+***********************************************************
+* DOING EVERYTHING A SECOND TIME: THIS TIME INCLUDING SSC *
+***********************************************************
+
+*************************************
+COMPUTING QDPT HAMILTONIAN
+*************************************
+
+(1) SA,SB= 1.000, 0.000 MA,MB= 0.000, 0.000 CFG(1,0)/sqrt(2) = -0.707106781
+(2) SA,SB= 1.000, 0.000 MA,MB= 1.000, 0.000 CFG(1,1)/sqrt(2) =  0.707106781
+(3) SA,SB= 1.000, 0.000 MA,MB=-1.000, 0.000 CFG(1,-1)/sqrt(2) =  0.707106781
+*************************************
+Doing QDPT with SOC AND SSC!
+*************************************
+
+Lowest eigenvalue of the SOC matrix:    -149.57061429 Eh
+Energy stabilization:    -0.66772 cm-1
+Eigenvalues:     cm-1         eV      Boltzmann populations at T =  300.000 K
+   0:            0.00        0.0000       3.34e-01
+   1:            1.00        0.0001       3.33e-01
+   2:            1.00        0.0001       3.33e-01
+   3:         7300.07        0.9051       2.09e-16
+   4:         7300.07        0.9051       2.09e-16
+
+The threshold for printing is 0.0100
+Eigenvectors:
+                         Weight      Real          Image    : Block Root    Spin   Ms
+ STATE   0:       0.0000
+                         1.000000     0.000000     1.000000 :     0    0    1    0
+ STATE   1:       1.0016
+                         0.310844    -0.553640    -0.065781 :     0    0    1    1
+                         0.689156     0.449417    -0.697983 :     0    0    1   -1
+ STATE   2:       1.0016
+                         0.689156    -0.695901    -0.452635 :     0    0    1    1
+                         0.310844    -0.478110     0.286801 :     0    0    1   -1
+ STATE   3:    7300.0706
+                         1.000000    -1.000000     0.000000 :     1    0    0    0
+ STATE   4:    7300.0706
+                         1.000000     1.000000     0.000000 :     1    1    0    0
+
+Timings within the QDPT HSOC calculation:
+ ------------------------------------------------------------------------------
+ ------------------------------------------------------------------------------
+
+*************************************
+COMPUTING QDPT PROPERTIES
+*************************************
+
+Timings within the MR-QDPT L, D, S Matrices calculation:
+ ------------------------------------------------------------------------------
+ ------------------------------------------------------------------------------
+
+The molecule is an integer-spin system. Analysis that only applies to Kramers systems will therefore be skipped.
+
+----------------------------------------------
+ELECTRONIC G-MATRIX FROM EFFECTIVE HAMILTONIAN
+----------------------------------------------
+Spin multiplicity = 3
+
+total g-matrix:
+                  0          1          2
+      0       2.002143  -0.000000   0.000000
+      1      -0.000000   2.002143  -0.000000
+      2       0.000000   0.000000   2.002151
+
+g-factors:
+   2.0021427    2.0021427    2.0021513 iso =    2.0021455
+
+g-shifts:
+  -0.0001766   -0.0001766   -0.0001679 iso =   -0.0001737
+
+Orientation:
+  X           0.0771146   -0.9970222   -0.0000000
+  Y          -0.9970222   -0.0771146   -0.0000000
+  Z           0.0000000    0.0000000   -1.0000000
+
+Euler angles w.r.t. molecular frame (degrees):
+    -85.5773     180.0000       0.0000
+
+Notes:  (1) The g-matrix conforms to the "BgS" spin Hamiltonian convention.
+        (2) The principal values are square roots of the eigenvalues of g*gT.
+        (3) Orientations are eigenvectors of g*gT written as column vectors.
+        (4) Individual contributions are projections of the full matrices onto the eigenvectors of g*gT.
+        (5) Tensor is right-handed.
+
+--------------------------------------------
+           ZERO-FIELD SPLITTING
+2ND ORDER SOC and SSC CONTRIBUTION
+--------------------------------------------
+
+Second order D-tensor: component '0'
+    0.000000     0.000000     0.000000
+    0.000000     0.000000     0.000000
+    0.000000     0.000000     0.000000
+
+Second order D-tensor: component '-'
+    0.000000     0.000000     0.000000
+    0.000000     0.000000     0.000000
+    0.000000     0.000000     0.000000
+
+Second order D-tensor: component '+'
+    0.000000     0.000000     0.000000
+    0.000000     0.000000     0.000000
+    0.000000     0.000000     0.000000
+
+Raw matrix (cm-1):
+   -0.333861     0.000000    -0.000000
+    0.000000    -0.333861     0.000000
+   -0.000000     0.000000     0.667722
+
+Eigenvalues (cm-1):
+   -0.333861    -0.333861     0.667722
+
+Eigenvalues (traceless) (cm-1):
+   -0.333861    -0.333861     0.667722
+
+Eigenvectors:
+   -0.996464     0.084016     0.000000
+   -0.084016    -0.996464    -0.000000
+   -0.000000     0.000000    -1.000000
+
+Euler angles w.r.t. molecular frame (degrees):
+     -4.8195       0.0000       0.0000
+
+D   =    1.001583  cm-1
+E/D =    0.000000
+
+Individual contributions to D-tensor:
+Block  Mult  Root          D          E
+    0     3     0      0.000      0.000
+    1     1     0      0.000      0.000
+    1     1     1      0.000     -0.000
+Norm of projected state 0 of the effective Hamiltonian: 1.000000
+Norm of projected state 1 of the effective Hamiltonian: 1.000000
+Norm of projected state 2 of the effective Hamiltonian: 1.000000
+WARNING: If the projections have norms significantly smaller than 1, the effective Hamiltonian might not be very meaningful!
+
+--------------------------------------------------------
+                  ZERO-FIELD SPLITTING
+EFFECTIVE HAMILTONIAN SOC and SSC CONTRIBUTION
+--------------------------------------------------------
+
+Effective Hamiltonian from projected relativistic states and relativistic energies:
+
+Real part:
+                  0          1          2
+      0       1.001583   0.000000   0.000000
+      1       0.000000   0.000000  -0.000000
+      2       0.000000  -0.000000   1.001583
+
+Image part:
+                  0          1          2
+      0      -0.000000  -0.000000   0.000000
+      1       0.000000  -0.000000   0.000000
+      2      -0.000000  -0.000000  -0.000000
+Raw matrix (cm-1):
+    0.000000    -0.000000     0.000000
+   -0.000000    -0.000000     0.000000
+    0.000000     0.000000     1.001583
+
+Eigenvalues (cm-1):
+    0.000000    -0.000000     1.001583
+
+Eigenvalues (traceless) (cm-1):
+   -0.333861    -0.333861     0.667722
+
+Eigenvectors:
+    0.848052    -0.529914     0.000000
+   -0.529914    -0.848052     0.000000
+   -0.000000     0.000000     1.000000
+
+Euler angles w.r.t. molecular frame (degrees):
+   -148.0004       0.0000       0.0000
+
+D   =    1.001583  cm-1
+E/D =    0.000000
+
+  *** Storing geometry in DTensor axis frame as cas.CASSCF_DTensor_HEFF_rotated.xyz  ***
+
+Individual contributions to D-tensor:
+Block  Mult  Root          D          E
+    1     1     0     -0.000     -0.000
+    1     1     1      0.000     -0.000
+
+Timings within the Magnetic Properties Driver :
+
+-----------------------------------------
+Computing the QDPT Transition Densities ...
+10% done
+20% done
+30% done
+40% done
+50% done
+60% done
+70% done
+80% done
+90% done
+100% done
+ done
+-----------------------------------------
+
+Energy levels:  cm-1      eV      Boltzmann populations for T = 300.00  K
+
+   0 :         0.000     0.0000         3.34e-01
+   1 :         1.002     0.0001         3.33e-01
+   2 :         1.002     0.0001         3.33e-01
+   3 :      7300.071     0.9051         2.09e-16
+   4 :      7300.071     0.9051         2.09e-16
+
+--------------------------------------------------------------------------------------------------------
+  SOC+SSC CORRECTED ABSORPTION SPECTRUM VIA TRANSITION ELECTRIC DIPOLE MOMENTS
+--------------------------------------------------------------------------------------------------------
+      Transition         Energy     Energy  Wavelength fosc(D2)      D2       |DX|      |DY|      |DZ|
+                          (eV)      (cm-1)    (nm)  (*population)  (au**2)    (au)      (au)      (au)
+--------------------------------------------------------------------------------------------------------
+  1-3.0A  ->  2-3.0A    0.000000       0.0     0.0   0.000000000   0.00000   0.00000   0.00000   0.00000
+  0-3.0A  ->  1-3.0A    0.000124       1.0  9984190.5   0.000000000   0.00000   0.00000   0.00000   0.00000
+  0-3.0A  ->  2-3.0A    0.000124       1.0  9984190.3   0.000000000   0.00000   0.00000   0.00000   0.00000
+  2-3.0A  ->  3-1.0A    0.904969    7299.1  1370.0   0.000000000   0.00000   0.00000   0.00000   0.00000
+  1-3.0A  ->  3-1.0A    0.904969    7299.1  1370.0   0.000000000   0.00000   0.00000   0.00000   0.00000
+  2-3.0A  ->  4-1.0A    0.904969    7299.1  1370.0   0.000000000   0.00000   0.00000   0.00000   0.00000
+  1-3.0A  ->  4-1.0A    0.904969    7299.1  1370.0   0.000000000   0.00000   0.00000   0.00000   0.00000
+  0-3.0A  ->  3-1.0A    0.905093    7300.1  1369.8   0.000000000   0.00000   0.00000   0.00000   0.00000
+  0-3.0A  ->  4-1.0A    0.905093    7300.1  1369.8   0.000000000   0.00000   0.00000   0.00000   0.00000
+
+----------------------------------------------------------------------------------------------
+  SOC+SSC CORRECTED CD SPECTRUM VIA TRANSITION ELECTRIC DIPOLE MOMENTS
+----------------------------------------------------------------------------------------------
+      Transition         Energy     Energy  Wavelength    R       |MX|      |MY|      |MZ|
+                          (eV)      (cm-1)    (nm)    (1e40*cgs)  (au)      (au)      (au)
+----------------------------------------------------------------------------------------------
+  1-3.0A  ->  2-3.0A    0.000000       0.0     0.0   -0.00000   0.00000   0.00000   0.00000
+  0-3.0A  ->  1-3.0A    0.000124       1.0  9984190.5   -0.00000   0.00000   0.00000   0.00000
+  0-3.0A  ->  2-3.0A    0.000124       1.0  9984190.3   -0.00000   0.00000   0.00000   0.00000
+  2-3.0A  ->  3-1.0A    0.904969    7299.1  1370.0   -0.00000   0.00000   0.00000   0.00000
+  1-3.0A  ->  3-1.0A    0.904969    7299.1  1370.0   -0.00000   0.00000   0.00000   0.00000
+  2-3.0A  ->  4-1.0A    0.904969    7299.1  1370.0    0.00000   0.00000   0.00000   0.00000
+  1-3.0A  ->  4-1.0A    0.904969    7299.1  1370.0    0.00000   0.00000   0.00000   0.00000
+  0-3.0A  ->  3-1.0A    0.905093    7300.1  1369.8   -0.00000   0.00000   0.00000   0.00000
+  0-3.0A  ->  4-1.0A    0.905093    7300.1  1369.8    0.00000   0.00000   0.00000   0.00000
+   --- Storing electron density after QD-SOC(CASSCF) for each eigenvector
+-----------------------------------------
+Computing the QDPT Densities            ...
+10% done
+20% done
+30% done
+40% done
+50% done
+60% done
+70% done
+80% done
+90% done
+100% done
+ done
+-----------------------------------------
+
+--------------
+CASSCF TIMINGS
+--------------
+
+Calculation of AO operators
+Calculation of MO transformed quantities
+Configuration interaction steps
+Orbital improvement steps
+
+Maximum memory used throughout the entire CASSCF-calculation: 27.3 MB
+
+-------------------------   --------------------
+FINAL SINGLE POINT ENERGY      -149.570614289387
+-------------------------   --------------------
+
+------------------------------------------------------------------------------
+                              ORCA PROPERTY CALCULATIONS
+------------------------------------------------------------------------------
+
+GBWName                                 ... cas.gbw
+Number of atoms                         ...      2
+Number of basis functions               ...     28
+Max core memory                         ...   4096 MB
+
+Electric properties:
+Dipole moment                           ... YES
+Quadrupole moment                       ...  NO
+General moments                         ...  NO (MaxL=10)
+Static polarizability (Dipole/Dipole)   ...  NO
+Static polarizability (Dipole/Quad.)    ...  NO
+Static polarizability (Quad./Quad.)     ...  NO
+Static polarizability (Velocity)        ...  NO
+Static hyperpolarizability              ...  NO
+
+Atomic electric properties:
+Dipole moment                           ...  NO
+Quadrupole moment                       ...  NO
+Static polarizability                   ...  NO
+
+Choice of electric origin               ... Center of mass
+Position of electric origin             ...     0.000000     0.000000     1.143284
+
+General magnetic properties:
+Magnetizability                         ...  NO
+
+EPR properties:
+g-Tensor (aka g-matrix)                 ...  NO
+Zero-Field splitting spin-orbit         ...  NO
+Zero-field splitting spin-spin          ...  NO
+Hyperfine couplings                     ...  NO (   0 nuclei)
+Quadrupole couplings                    ...  NO (   0 nuclei)
+Contact density                         ...  NO (   0 nuclei)
+
+NMR properties:
+Chemical shifts                         ...  NO (   0 nuclei)
+Spin-rotation constants                 ...  NO (   0 nuclei)
+Spin-spin couplings                     ...  NO (   0 nuclei,    0 pairs)
+
+Choice of magnetic origin               ... Center of nuclear charge
+Position of magnetic origin             ...     0.000000     0.000000     1.143284
+
+Properties with geometric perturbations:
+SCF Hessian                             ...  NO
+IR spectrum                             ...  NO
+Raman spectrum                          ...  NO
+Raman option                            ... 0
+VCD spectrum                            ...  NO
+X-ray spectroscopy properties:
+SCF XES/XAS/RIXS spectra                ...  NO
+
+SCF SOC stabilization energy            ...  NO
+Diagonal Born-Oppenheimer correction    ...  NO
+
+-------------
+DIPOLE MOMENT
+-------------
+
+Method             : CASSCF/ALL STATES AVERAGE
+Type of density    : Electron Density
+Level              : Unrelaxed density
+State              :  -1
+Multiplicity       :  -1
+Irrep              :   0
+Energy             :  -149.5539819836904769 Eh
+Basis              : AO
+                                X                 Y                 Z
+Electronic contribution:     -0.000000000      -0.000000000       0.000000000
+Nuclear contribution   :      0.000000000       0.000000000      -0.000000000
+                        -----------------------------------------
+Total Dipole Moment    :     -0.000000000      -0.000000000       0.000000000
+                        -----------------------------------------
+Magnitude (a.u.)       :      0.000000000
+Magnitude (Debye)      :      0.000000000
+
+--------------------
+Rotational spectrum
+--------------------
+
+Rotational constants in cm-1:             0.000000             1.439338             1.439338
+Rotational constants in MHz :             0.000000         43150.282440         43150.282440
+
+Dipole components along the rotational axes:
+x,y,z [a.u.] :     0.000000    -0.000000    -0.000000
+x,y,z [Debye]:     0.000000    -0.000000    -0.000000
+
+-------------
+DIPOLE MOMENT
+-------------
+
+Method             : CASSCF
+Type of density    : Electron Density
+Level              : Unrelaxed density
+State              :   0
+Multiplicity       :   3
+Irrep              :   0
+Energy             :     0.0000000000000000 Eh
+Basis              : AO
+                                X                 Y                 Z
+Electronic contribution:     -0.000000000      -0.000000000       0.000000000
+Nuclear contribution   :      0.000000000       0.000000000      -0.000000000
+                        -----------------------------------------
+Total Dipole Moment    :     -0.000000000      -0.000000000       0.000000000
+                        -----------------------------------------
+Magnitude (a.u.)       :      0.000000000
+Magnitude (Debye)      :      0.000000000
+
+--------------------
+Rotational spectrum
+--------------------
+
+Rotational constants in cm-1:             0.000000             1.439338             1.439338
+Rotational constants in MHz :             0.000000         43150.282440         43150.282440
+
+Dipole components along the rotational axes:
+x,y,z [a.u.] :     0.000000    -0.000000    -0.000000
+x,y,z [Debye]:     0.000000    -0.000000    -0.000000
+
+-------------
+DIPOLE MOMENT
+-------------
+
+Method             : CASSCF
+Type of density    : Electron Density
+Level              : Unrelaxed density
+State              :   0
+Multiplicity       :   1
+Irrep              :   0
+Energy             :     0.0000000000000000 Eh
+Basis              : AO
+                                X                 Y                 Z
+Electronic contribution:     -0.000000000      -0.000000000       0.000000000
+Nuclear contribution   :      0.000000000       0.000000000      -0.000000000
+                        -----------------------------------------
+Total Dipole Moment    :     -0.000000000      -0.000000000       0.000000000
+                        -----------------------------------------
+Magnitude (a.u.)       :      0.000000000
+Magnitude (Debye)      :      0.000000000
+
+--------------------
+Rotational spectrum
+--------------------
+
+Rotational constants in cm-1:             0.000000             1.439338             1.439338
+Rotational constants in MHz :             0.000000         43150.282440         43150.282440
+
+Dipole components along the rotational axes:
+x,y,z [a.u.] :     0.000000    -0.000000    -0.000000
+x,y,z [Debye]:     0.000000    -0.000000    -0.000000
+
+-------------
+DIPOLE MOMENT
+-------------
+
+Method             : CASSCF
+Type of density    : Electron Density
+Level              : Unrelaxed density
+State              :   1
+Multiplicity       :   1
+Irrep              :   0
+Energy             :     0.0000000000000000 Eh
+Basis              : AO
+                                X                 Y                 Z
+Electronic contribution:     -0.000000000      -0.000000000       0.000000000
+Nuclear contribution   :      0.000000000       0.000000000      -0.000000000
+                        -----------------------------------------
+Total Dipole Moment    :     -0.000000000      -0.000000000       0.000000000
+                        -----------------------------------------
+Magnitude (a.u.)       :      0.000000000
+Magnitude (Debye)      :      0.000000000
+
+--------------------
+Rotational spectrum
+--------------------
+
+Rotational constants in cm-1:             0.000000             1.439338             1.439338
+Rotational constants in MHz :             0.000000         43150.282440         43150.282440
+
+Dipole components along the rotational axes:
+x,y,z [a.u.] :     0.000000    -0.000000    -0.000000
+x,y,z [Debye]:     0.000000    -0.000000    -0.000000
+
+Maximum memory used throughout the entire PROP-calculation: 1.5 MB
+
+--------------------------------
+                             ****ORCA TERMINATED NORMALLY****
