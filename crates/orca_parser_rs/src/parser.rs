@@ -118,6 +118,8 @@ struct ParsedData {
     gradients: Vec<Gradient>,
     basis_set_shells: Vec<BasisShell>,
     mo_coeffs: HashMap<String, MoCoeff>,
+    /// Keys of `mo_coeffs` as printed; a HashMap has no order of its own.
+    mo_order: Vec<String>,
 
     termination_status: String,
     dispersion: Option<f64>,
@@ -711,6 +713,9 @@ impl<'a> OrcaRustParser<'a> {
                     // Initialize MO storage
                     for &idx in &current_mos {
                         let key = format!("{}_{}", idx, current_spin);
+                        if !data.mo_coeffs.contains_key(&key) {
+                            data.mo_order.push(key.clone());
+                        }
                         data.mo_coeffs.entry(key).or_insert_with(|| MoCoeff {
                             spin: current_spin.clone(),
                             id: idx,
@@ -2271,7 +2276,8 @@ fn to_python<'py>(py: Python<'py>, data: &ParsedData) -> PyResult<Bound<'py, PyD
 
     // mo_coeffs
     let mo_dict = PyDict::new_bound(py);
-    for (key, mo) in &data.mo_coeffs {
+    for key in &data.mo_order {
+        let mo = &data.mo_coeffs[key];
         let md = PyDict::new_bound(py);
         md.set_item("id", mo.id)?;
         md.set_item("spin", mo.spin.clone())?;

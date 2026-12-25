@@ -103,6 +103,7 @@ Python版で行い、共通ファイルをコピーして維持します。
 Python版の全105テストモジュールをコピーしています。
 全テストコードはパッケージ名の置換以外は同一です。補助Pythonファイルとサンプル出力・
 cube・NOTICEを含む全ファイルを保持し、Rust固有のテストも追加で残します。
+`tools/sanitize_orca_output.py` も同期元のコピーです。
 `tests/README.md` は同期元の説明、`tests/TESTS.md` はRust版の実行方法です。
 
 Python版のテストを弱めたり、Rust版に合わない数値検証を削除したりせず、互換APIと
