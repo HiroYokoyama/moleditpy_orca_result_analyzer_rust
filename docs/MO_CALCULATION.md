@@ -69,7 +69,7 @@ where `A = a_x + b_x` (zero if any of `A, B, C` is odd). The `d` table uses exac
 
 ORCA defines `m = ±3` (for `l >= 3`) and `m = ±4` (for `l >= 4`, including `h` at `l = 5` and `i` at `l = 6`) with the **opposite sign** to standard real solid harmonics, while `m = ±5` and `m = ±6` are **not** inverted.
 
-After the native `orca_parser_rs::parse_all` pass, `OrcaParser.parse_all` runs the shared `parse_orca_signs` step (`PYTHON_STEPS`), negating those components via `ORCA_INVERTED_COMPONENTS` and setting `data["orca_sign_fix"] = True`. See also [PySCF #2352](https://github.com/pyscf/pyscf/issues/2352) for the same ORCA `f(±3)` sign convention difference.
+After the native `orca_parser_rs::parse_all` pass, `OrcaParser.parse_all` runs the shared `parse_orca_signs` step (one of the steps outside `NATIVE_STEPS`), negating those components via `ORCA_INVERTED_COMPONENTS` and setting `data["orca_sign_fix"] = True`. See also [PySCF #2352](https://github.com/pyscf/pyscf/issues/2352) for the same ORCA `f(±3)` sign convention difference.
 
 ### MO table parsing guards
 

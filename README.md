@@ -11,7 +11,7 @@
 A comprehensive plugin for MoleditPy to analyze and visualize results from ORCA quantum chemistry calculations.
 
 This edition synchronizes its UI, analysis features and complete test suite with
-Python plugin **6.0.3**, commit `12af3c093f336672384a93c9c540c5fb6372b74d`.
+Python plugin **6.8.1**, commit `bb438e134f71304b75bfaf52fa17814c8fb185ac`.
 The bulk output parser and MO grid evaluator remain compiled Rust extensions.
 Shared Python mixins provide helper APIs and NBO/spin parsing. See
 [PYTHON_SYNC.md](PYTHON_SYNC.md) for the file-by-file classification and
@@ -61,7 +61,7 @@ Real-time convergence visualization for SCF energy cycles.
   and generates any missing cubes on demand. **Sync Iso** puts every slot on
   Orbital 1's contour level so the shapes are comparable. Also available from
   the orbital table's right-click menu.
-- **Advanced Support**: Successfully handles S, P, D, F, and G shells (L=4).
+- **Advanced Support**: Handles S, P, D, F, G, H and I shells (up to L=6).
 - **Feedback**: Integrated warning system identifies missing ORCA output keywords required for cube generation.
 
 ![MO Analysis](img/mo.png)
@@ -120,7 +120,7 @@ Advanced NMR chemical shielding validation and visualization.
 - **Stick Spectrum**: Nucleus-specific stick spectra (1H, 13C, etc.) with experimental reference standards (TMS, CDCl3, DMSO-d6, etc.).
 - **Multiplet Simulation**: Realistic J-coupling splitting patterns and first-order multiplicity calculations with adjustable Lorentzian line-widths.
 - **Custom References**: Add and manage custom reference standards (delta_ref and sigma_ref).
-- **Equivalent Atom Merging**: Manually merge equivalent atoms into single peaks. Merges are saved explicitly via the **Save Merges** button (you are prompted to save or discard unsaved merges when closing the dialog).
+- **Equivalent Atom Merging**: Merge equivalent atoms into single peaks, by hand or with **Auto Merge**, which saves at once. Merges made by hand are saved with the **Save Merges** button (you are prompted to save or discard unsaved merges when closing the dialog).
 - **Interactive Sync**: Robust bidirectional synchronization—selecting peaks in the spectrum highlights atoms in 3D (and vice-versa). 3D atom labels can optionally show the chemical shift ("Show shift values" checkbox, off by default); merged atoms show both their original and merged values (δ orig → merged).
 
 ![NMR](img/nmr.png)
@@ -142,14 +142,14 @@ Hand the open output straight to the **ORCA NICS Analyzer** plugin via **Analysi
 - **File hand-off**: the file already open in the analyzer is passed over, so no second file dialog is needed.
 
 ## Interface & Usability
-- **MoleditPy v4 Ready**: Fully integrated with the new `PluginContext` architecture for stable window management and safe main-window interaction.
+- **MoleditPy 5 Ready**: Fully integrated with the new `PluginContext` architecture for stable window management and safe main-window interaction.
 - **Standalone Launch**: Open the analyzer at any time via **Extensions > ORCA Result Analyzer** without selecting a file first.
 - **Drag-and-Drop**: Drag a `.out` file directly onto the analyzer window to open it, or drag a folder to open the "Select from Directory" picker.
 - **Logical Workflow**: Buttons grouped by task: Electronic -> Geometry -> Properties -> Spectroscopy.
 - **Modeless Design**: All analysis windows are modeless, allowing side-by-side comparison and 3D viewer interaction.
 - **Copyable Tables**: Support selecting and copying data (via `Ctrl+C`) from analysis tables to external spreadsheet editors.
 - **Interactive Highlighting**: Highlight atoms in the 3D viewer (with VDW scaling) when selecting rows in the Properties or Bond Analysis tables.
-- **Keyboard Shortcuts**: `Ctrl+O` (Open File), `Shift+Ctrl+O` (Select from Directory), `Ctrl+R` (Reload), `Ctrl+W` (Close Window).
+- **Keyboard Shortcuts**: `Ctrl+O` (Open File), `Ctrl+D` (Select from Directory), `Ctrl+Shift+O` (Open Output File), `Ctrl+R` (Reload), `Ctrl+W` (Close Window).
 - **Persistence**: Remembers your presets, NMR references, and explicitly saved merged peaks across sessions.
 
 ## Installation
