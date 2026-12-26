@@ -113,6 +113,7 @@ consistency checks.
 | `ethane-scan.out` | 6.x | Relaxed surface scan | Scan steps and results table |
 | `nbo-test.out` | 6.x | NBO analysis | Natural populations, hybrids, E(2) |
 | `nmr-coupling-test.out` | 6.x | NMR with spin-spin coupling | Shieldings and J-couplings |
+| `ethyl-acetate-nmr.out` | 6.1.1 | NMR with ¹H–¹H coupling, C₄H₈O₂ (PBE0/pcJ-2) | 12 shieldings, J-couplings |
 | `chelpg-test.inp.out`, `mbis-test.out`, `resp-test.out` | 6.x | Charge schemes | CHELPG / MBIS / RESP populations |
 | `ccsd-test.out` | 6.x | `DLPNO-CCSD(T)` | Correlated energy components |
 | `mp2-test.out` | 6.x | `MP2` | Correlated energy components |

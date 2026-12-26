@@ -284,6 +284,14 @@ class TestRemainingLaunchers(unittest.TestCase):
         # step 2 carries no convergence block, so step 1 is the latest with data
         self.assertEqual(graph.call_args.args[2], 1)
 
+    def test_the_shortcut_refuses_steps_without_convergence_data(self):
+        self.parser.data = {"scan_steps": [{"convergence": {}}, {}]}
+        with patch.object(G, "ConvergenceGraphDialog") as graph:
+            with patch.object(G.QMessageBox, "warning") as warn:
+                self.dlg.show_convergence_graph_direct()
+        graph.assert_not_called()
+        warn.assert_called_once()
+
     def test_the_shortcut_refuses_without_a_trajectory(self):
         self.parser.data = {}
         with patch.object(G, "ConvergenceGraphDialog") as graph:
@@ -329,17 +337,6 @@ class TestRemainingLaunchers(unittest.TestCase):
             with self._no_modifiers():
                 self.dlg.show_forces()
         forces.assert_called_once()
-
-    def test_shift_clicking_forces_opens_the_convergence_graph(self):
-        mods = MagicMock()
-        mods.__and__ = lambda self, other: 1
-        self.parser.data = {"scan_steps": _conv_steps()}
-        with patch.object(G.QApplication, "keyboardModifiers", return_value=mods):
-            with patch.object(self.dlg, "show_convergence_graph_direct") as graph:
-                with patch.object(G, "ForceViewerDialog") as forces:
-                    self.dlg.show_forces()
-        graph.assert_called_once()
-        forces.assert_not_called()
 
     def test_the_bond_window_opens_with_bond_data(self):
         self.parser.data = {"mayer_bond_orders": [{"atom_idx1": 0, "atom_idx2": 1}]}

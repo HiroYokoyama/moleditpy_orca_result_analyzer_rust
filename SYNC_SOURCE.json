@@ -1,7 +1,7 @@
 {
   "repository": "https://github.com/HiroYokoyama/moleditpy_orca_result_analyzer_plugin",
-  "commit": "0456f1b5e5dd2431b564caa4e2d7a77ad33e51ff",
-  "plugin_version": "6.5.6",
+  "commit": "54850bcfc824b38d0c3a743bc9a19f76ef197665",
+  "plugin_version": "6.6.1",
   "shared_modules": [
     "__init__.py",
     "__main__.py",
@@ -39,6 +39,7 @@
     "scan_map_dialog.py",
     "scf_analysis.py",
     "settings.py",
+    "shift_buttons.py",
     "spectrum_widget.py",
     "tddft_analysis.py",
     "thermal_analysis.py",
@@ -145,6 +146,7 @@
     "test_scan_map.py",
     "test_scf_analysis.py",
     "test_settings.py",
+    "test_shift_buttons.py",
     "test_small_dialogs.py",
     "test_spectrum_widget.py",
     "test_tddft_analysis.py",

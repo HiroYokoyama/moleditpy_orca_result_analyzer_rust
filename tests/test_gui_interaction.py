@@ -448,16 +448,9 @@ class TestDirectoryPicker(_GuiCase):
 
 
 class TestFileActions(_GuiCase):
-    def _modifiers(self, shift=False):
-        """open_file branches to the directory picker on Shift+click."""
-        mods = MagicMock()
-        mods.__and__ = lambda self, other: 1 if shift else 0
-        return patch.object(G.QApplication, "keyboardModifiers", return_value=mods)
-
     def test_opening_a_file_loads_the_chosen_path(self):
         chosen = os.path.join(self.tmp, "picked.out")
         with (
-            self._modifiers(),
             patch.object(G.QFileDialog, "getOpenFileName", return_value=(chosen, "")),
             patch.object(self.dlg, "load_file") as load,
         ):
@@ -465,18 +458,9 @@ class TestFileActions(_GuiCase):
         load.assert_called_once_with(chosen)
 
     def test_cancelling_the_open_dialog_loads_nothing(self):
-        with self._modifiers():
-            with patch.object(G.QFileDialog, "getOpenFileName", return_value=("", "")):
-                with patch.object(self.dlg, "load_file") as load:
-                    self.dlg.open_file()
-        load.assert_not_called()
-
-    def test_shift_opening_goes_to_the_directory_picker(self):
-        with self._modifiers(shift=True):
-            with patch.object(self.dlg, "open_directory") as open_dir:
-                with patch.object(self.dlg, "load_file") as load:
-                    self.dlg.open_file()
-        open_dir.assert_called_once()
+        with patch.object(G.QFileDialog, "getOpenFileName", return_value=("", "")):
+            with patch.object(self.dlg, "load_file") as load:
+                self.dlg.open_file()
         load.assert_not_called()
 
     def test_reloading_re_reads_the_current_file(self):

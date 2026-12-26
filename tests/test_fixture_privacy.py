@@ -15,6 +15,7 @@ FOLDERS = [
 BASIC = [
     os.path.join(HERE, "sample_outputs", "basic", name + ".out")
     for name in (
+        "ethyl-acetate-nmr",
         "ethylene_sf_tddft",
         "h2co_casscf",
         "h2co_nevpt2",

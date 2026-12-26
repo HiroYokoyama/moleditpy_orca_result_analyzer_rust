@@ -157,6 +157,7 @@ class TDDFTDialog(QDialog):
                 x_unit="Wavelength (nm)",
                 sigma=3000.0,
             )
+            self.spectrum.range_changed.connect(self.on_spectrum_range_changed)
             self.spectrum.show_legend = False
             main_layout.addWidget(self.spectrum)
             self.spectrum.clicked.connect(self.on_spectrum_click)
@@ -297,7 +298,7 @@ class TDDFTDialog(QDialog):
 
         y_row.addWidget(QLabel("Range:"))
         self.spin_y_min = QDoubleSpinBox()
-        self.spin_y_min.setRange(-10000, 10000)
+        self.spin_y_min.setRange(-1e9, 1e9)
         self.spin_y_min.setValue(0)
         self.spin_y_min.setEnabled(False)
         self.spin_y_min.setFixedWidth(80)
@@ -306,7 +307,7 @@ class TDDFTDialog(QDialog):
 
         y_row.addWidget(QLabel("-"))
         self.spin_y_max = QDoubleSpinBox()
-        self.spin_y_max.setRange(-10000, 10000)
+        self.spin_y_max.setRange(-1e9, 1e9)
         self.spin_y_max.setValue(1.0)
         self.spin_y_max.setEnabled(False)
         self.spin_y_max.setFixedWidth(80)
@@ -776,6 +777,25 @@ class TDDFTDialog(QDialog):
         if save_section(self.settings_file, "tddft_settings", tddft_settings):
             notify(self, "TDDFT settings saved.", 3000)
 
+    def on_spectrum_range_changed(self, xmin, xmax, ymin, ymax, is_manual):
+        """Show the range of the plot in the boxes; a zoom or pan turns Auto off."""
+        for box, value in (
+            (self.spin_x_min, xmin),
+            (self.spin_x_max, xmax),
+            (self.spin_y_min, ymin),
+            (self.spin_y_max, ymax),
+        ):
+            box.blockSignals(True)
+            box.setValue(value)
+            if is_manual:
+                box.setEnabled(True)
+            box.blockSignals(False)
+        if is_manual:
+            for auto in (self.chk_auto_x, self.chk_auto_y):
+                auto.blockSignals(True)
+                auto.setChecked(False)
+                auto.blockSignals(False)
+
     def toggle_auto_y(self):
         """Enable/disable the manual Y-range spin boxes and apply the current mode."""
         is_auto = self.chk_auto_y.isChecked()
@@ -1068,6 +1088,8 @@ class TDDFTDialog(QDialog):
             processed_data.append(new_item)
 
         self.spectrum.data_list = processed_data
+        if self.spectrum.y_unit != y_unit_main:
+            self.chk_auto_y.setChecked(True)  # the limits were of the other quantity
         self.spectrum.y_key = "processed_y"
         self.spectrum.y_key_sticks = target_key
         known = any(i.get(target_key) is not None for i in self.excitations)

@@ -45,26 +45,81 @@ def _split_atom_label(line):
     return re.sub(r"^\s*([A-Z][a-z]?)(\d+)(?=\s)", r"\1 \2", line).split()
 
 
+_TDDFT_POPULATION = re.compile(r"CIS.*DENSITY POPULATION ANALYSIS")
+_TDDFT_POPULATION_END = (
+    "FINAL SINGLE POINT ENERGY",
+    "GEOMETRY OPTIMIZATION CYCLE",
+    "FINAL ENERGY EVALUATION",
+)
+
+
+def split_tddft_populations(lines):
+    """(lines without the TD-DFT populations, {label: lines of its last population}).
+
+    A gradient of a TD-DFT root adds a population analysis of its density, with
+    the same table headers as that of the reference.
+    """
+    reference, roots = [], {}
+    label = None
+    for i, line in enumerate(lines):
+        if _TDDFT_POPULATION.search(line):
+            root = re.search(r"IROOT\s+(\d+)", " ".join(lines[i + 1 : i + 3]))
+            label = f"TDDFT root {root.group(1)}" if root else "TDDFT"
+            roots[label] = []
+        elif label and any(end in line for end in _TDDFT_POPULATION_END):
+            label = None
+        (roots[label] if label else reference).append(line)
+    return reference, roots
+
+
+def dipole_density(lines, idx):
+    """(label, belongs to one state) of the density behind the dipole at line *idx*."""
+    fields = {}
+    for line in lines[max(0, idx - 14) : idx]:
+        if line.strip() == "DIPOLE MOMENT":
+            fields = {}
+        key, colon, value = line.partition(":")
+        if colon:
+            fields[key.strip()] = value.strip()
+    method, state = fields.get("Method", ""), fields.get("State", "")
+    if re.search(r"CIS|TDA|TD-?DFT", method):
+        return f"TDDFT root {state}".strip(), True
+    if method == "CASSCF":
+        return f"CASSCF state {state}, multiplicity {fields.get('Multiplicity')}", True
+    return " ".join([method, fields.get("Level", "").lower()]).strip(), False
+
+
 class _PropertyParsingMixin:
     """Dipole, charge, NBO, Mayer and energy-component parsing for OrcaParser."""
 
     def parse_dipole(self) -> None:
-        """Extract the total dipole moment (and per-origin dipoles) into self.data."""
-        # Look for "Total Dipole Moment"
+        """Extract the total dipole moment, and those of single states, into self.data.
+
+        "dipole_densities" lists (label, dipole) with the one of the molecule first.
+        """
         self.data["dipoles"] = None
         self.data["dipole"] = None
+        self.data["dipole_densities"] = []
 
-        candidates = []
+        whole, states = None, {}
         for i, line in enumerate(self.lines):
-            uu = line.upper()
-            if "TOTAL DIPOLE MOMENT" in uu and ":" in line:
-                candidates.append(i)
+            if "TOTAL DIPOLE MOMENT" not in line.upper() or ":" not in line:
+                continue
+            dipole = self._read_dipole(i)
+            if dipole is None:
+                continue
+            label, one_state = dipole_density(self.lines, i)
+            if one_state:
+                states[label] = dipole
+            else:
+                whole = (label, dipole)
+        found = ([whole] if whole else []) + list(states.items())
+        if found:
+            self.data["dipole_densities"] = found
+            self.data["dipoles"] = self.data["dipole"] = found[0][1]
 
-        if not candidates:
-            return
-
-        # Take the last occurrence
-        idx = candidates[-1]
+    def _read_dipole(self, idx):
+        """The dipole of the "Total Dipole Moment" line *idx*, or None."""
         line = self.lines[idx]
         parts = line.split(":")
         if len(parts) > 1:
@@ -106,7 +161,7 @@ class _PropertyParsingMixin:
                     else:
                         to_debye = AU_TO_DEBYE
 
-                    self.data["dipoles"] = {
+                    return {
                         "vector_au": (x, y, z),
                         "vector_debye": (x * to_debye, y * to_debye, z * to_debye),
                         "magnitude_au": mag_au,
@@ -115,11 +170,11 @@ class _PropertyParsingMixin:
                         "vector": (x * to_debye, y * to_debye, z * to_debye),
                         "magnitude": mag_debye,
                     }
-                    self.data["dipole"] = self.data["dipoles"]
             except (AttributeError, KeyError, IndexError, TypeError, ValueError) as e:
                 logging.warning(
                     "Dipole moment: could not parse the dipole vector block: %s", e
                 )
+        return None
 
     def parse_spin_contamination(self):
         """Extract the UHF/UKS spin expectation value <S**2>.
@@ -251,8 +306,12 @@ class _PropertyParsingMixin:
         """
         self.data["mayer_bond_orders"] = []
 
+        lines, roots = split_tddft_populations(self.lines)
+        if not any("Mayer bond orders" in line for line in lines) and roots:
+            lines = list(roots.values())[-1]
+
         start = -1
-        for i, line in enumerate(self.lines):
+        for i, line in enumerate(lines):
             if "Mayer bond orders" in line:
                 start = i
 
@@ -264,8 +323,8 @@ class _PropertyParsingMixin:
         )
 
         bonds = []
-        for j in range(start + 1, len(self.lines)):
-            line = self.lines[j]
+        for j in range(start + 1, len(lines)):
+            line = lines[j]
             if not line.strip():
                 break
             matches = pattern.findall(line)
@@ -789,8 +848,20 @@ class _PropertyParsingMixin:
         return hybrids
 
     def parse_charges(self):
-        """Extract every available atomic-charge scheme into self.data["charges"]."""
-        self.data["charges"] = {}  # type -> list of {atom_idx, atom_sym, charge}
+        """Extract every atomic-charge scheme into self.data["charges"].
+
+        Those of a TD-DFT density carry its root in the name of the scheme.
+        """
+        reference, roots = split_tddft_populations(self.lines)
+        self.data["charges"] = self._read_charges(reference)
+        for label, lines in roots.items():
+            for scheme, rows in self._read_charges(lines).items():
+                self.data["charges"][f"{scheme} ({label})"] = rows
+
+    @staticmethod
+    def _read_charges(lines):
+        """The charge schemes in *lines*: name -> list of {atom_idx, atom_sym, charge}."""
+        charges = {}
 
         # Section Markers
         mulliken_start = -1
@@ -804,7 +875,7 @@ class _PropertyParsingMixin:
         resp_start = -1
         fmo_start = -1
 
-        for i, line in enumerate(self.lines):
+        for i, line in enumerate(lines):
             uu = line.upper()
             if "MULLIKEN ATOMIC CHARGES" in uu:
                 mulliken_start = i
@@ -850,8 +921,8 @@ class _PropertyParsingMixin:
             if start_idx == -1:
                 return res
             curr = start_idx + header_lines
-            while curr < len(self.lines):
-                line = self.lines[curr].strip()
+            while curr < len(lines):
+                line = lines[curr].strip()
                 if any(
                     marker in line.upper()
                     for marker in (
@@ -925,36 +996,32 @@ class _PropertyParsingMixin:
                 curr += 1
             return res
 
-        self.data["charges"]["Mulliken"] = parse_standard_block(
-            mulliken_start, spin=_has_spin_column(self.lines, mulliken_start)
+        charges["Mulliken"] = parse_standard_block(
+            mulliken_start, spin=_has_spin_column(lines, mulliken_start)
         )
-        self.data["charges"]["Loewdin"] = parse_standard_block(
-            loewdin_start, spin=_has_spin_column(self.lines, loewdin_start)
+        charges["Loewdin"] = parse_standard_block(
+            loewdin_start, spin=_has_spin_column(lines, loewdin_start)
         )
-        self.data["charges"]["Hirshfeld"] = parse_standard_block(
-            hirshfeld_start, spin=True
-        )
-        self.data["charges"]["CHELPG"] = parse_standard_block(chelpg_start)
-        self.data["charges"]["MBIS"] = parse_standard_block(
-            mbis_start, header_lines=3, mbis=True
-        )
-        self.data["charges"]["RESP"] = parse_standard_block(resp_start)
+        charges["Hirshfeld"] = parse_standard_block(hirshfeld_start, spin=True)
+        charges["CHELPG"] = parse_standard_block(chelpg_start)
+        charges["MBIS"] = parse_standard_block(mbis_start, header_lines=3, mbis=True)
+        charges["RESP"] = parse_standard_block(resp_start)
 
         # Clean up empty entries
-        self.data["charges"] = {k: v for k, v in self.data["charges"].items() if v}
+        charges = {k: v for k, v in charges.items() if v}
 
         # Mayer Parsing (QA is Mulliken charge)
         if mayer_start != -1:
             mayer_res = []
             curr = mayer_start + 1
-            while curr < len(self.lines) and curr < mayer_start + 15:
-                if "ATOM" in self.lines[curr] and "QA" in self.lines[curr]:
+            while curr < len(lines) and curr < mayer_start + 15:
+                if "ATOM" in lines[curr] and "QA" in lines[curr]:
                     curr += 1
                     break
                 curr += 1
 
-            while curr < len(self.lines):
-                line = self.lines[curr].strip()
+            while curr < len(lines):
+                line = lines[curr].strip()
                 if not line or "---" in line or "Mayer bond" in line:
                     break
                 parts = line.split()
@@ -998,9 +1065,9 @@ class _PropertyParsingMixin:
                         )
                 curr += 1
             if mayer_res:
-                self.data["charges"]["Mayer"] = mayer_res
-                if not self.data["charges"].get("Mulliken", None):
-                    self.data["charges"]["Mulliken"] = mayer_res
+                charges["Mayer"] = mayer_res
+                if not charges.get("Mulliken", None):
+                    charges["Mulliken"] = mayer_res
 
         # NBO Parsing
         if nbo_start != -1:
@@ -1010,27 +1077,27 @@ class _PropertyParsingMixin:
             # "Summary of Natural Population Analysis"
             summary_start = -1
             # The NAO table before it has a row per basis function, so no line limit.
-            for i in range(nbo_start, len(self.lines)):
-                if _starts_nbo_run(self.lines[i]):
+            for i in range(nbo_start, len(lines)):
+                if _starts_nbo_run(lines[i]):
                     break
-                if "Summary of Natural Population Analysis" in self.lines[i]:
+                if "Summary of Natural Population Analysis" in lines[i]:
                     summary_start = i
                     break
 
             if summary_start != -1:
                 # Parse the detailed table
                 curr = summary_start + 1
-                while curr < len(self.lines):
-                    line = self.lines[curr].strip()
+                while curr < len(lines):
+                    line = lines[curr].strip()
                     if "Atom No" in line and "Charge" in line and "Core" in line:
                         curr += 1  # Skip header line
-                        if curr < len(self.lines) and "----" in self.lines[curr]:
+                        if curr < len(lines) and "----" in lines[curr]:
                             curr += 1  # Skip separator
                         break
                     curr += 1
 
-                while curr < len(self.lines):
-                    line = self.lines[curr].strip()
+                while curr < len(lines):
+                    line = lines[curr].strip()
                     if "====" in line or "Total" in line:
                         break
                     if not line:
@@ -1077,8 +1144,8 @@ class _PropertyParsingMixin:
             # 2. Fallback if no summary found (or parsing failed), try simple block near nbo_start
             if not nbo_charges:
                 curr = nbo_start + 1
-                while curr < len(self.lines):
-                    line = self.lines[curr].strip()
+                while curr < len(lines):
+                    line = lines[curr].strip()
                     if "---" in line:
                         curr += 1
                         continue
@@ -1116,7 +1183,7 @@ class _PropertyParsingMixin:
                     curr += 1
 
             if nbo_charges:
-                self.data["charges"]["NBO"] = nbo_charges
+                charges["NBO"] = nbo_charges
 
         # FMO Parsing
         if fmo_start != -1:
@@ -1125,24 +1192,24 @@ class _PropertyParsingMixin:
 
             table_start = False
             # Look for table header
-            while curr < len(self.lines) and curr < fmo_start + 40:
-                if "--------" in self.lines[curr]:
+            while curr < len(lines) and curr < fmo_start + 40:
+                if "--------" in lines[curr]:
                     # Check previous lines for "Atom" "HOMO" etc.
                     # Usually two or three lines of header, then barrier
                     # Or "Atom   Q(Mulliken) ..."
-                    if curr > 0 and "Atom" in self.lines[curr - 1]:
+                    if curr > 0 and "Atom" in lines[curr - 1]:
                         table_start = True
                         curr += 1
                         break
-                    if curr > 1 and "HOMO" in self.lines[curr - 2]:
+                    if curr > 1 and "HOMO" in lines[curr - 2]:
                         table_start = True
                         curr += 1
                         break
                 curr += 1
 
             if table_start:
-                while curr < len(self.lines):
-                    line = self.lines[curr].strip()
+                while curr < len(lines):
+                    line = lines[curr].strip()
                     if not line or "--------" in line:
                         if fmo_data:
                             break
@@ -1198,4 +1265,6 @@ class _PropertyParsingMixin:
                     curr += 1
 
                 if fmo_data:
-                    self.data["charges"]["FMO"] = fmo_data
+                    charges["FMO"] = fmo_data
+
+        return charges

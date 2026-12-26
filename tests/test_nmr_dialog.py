@@ -584,20 +584,22 @@ class TestSignedCouplingsFromSample(_NMRCase):
         from _parser_loader import load_standalone_parser
 
         path = os.path.join(
-            os.path.dirname(__file__), "sample_outputs", "basic", "nmr-coupling-test.out"
+            os.path.dirname(__file__),
+            "sample_outputs",
+            "basic",
+            "nmr-coupling-test.out",
         )
         parser = load_standalone_parser("orca_parser_nmr_sign").OrcaParser()
         with open(path, encoding="utf-8", errors="replace") as fh:
             parser.load_from_memory(fh.read(), path)
-        self.dlg.data = [
-            e for e in parser.data["nmr_shielding"] if not e.get("ghost")
-        ]
+        self.dlg.data = [e for e in parser.data["nmr_shielding"] if not e.get("ghost")]
         self.dlg.displayed_data = list(self.dlg.data)
         self.dlg.couplings = parser.data["nmr_couplings"]
 
     def _row(self, first_cell):
         return next(
-            r for r in range(self.table.rowCount())
+            r
+            for r in range(self.table.rowCount())
             if self.table.cell(r, 0) == first_cell
         )
 
@@ -623,6 +625,38 @@ class TestSignedCouplingsFromSample(_NMRCase):
         with open(path, encoding="utf-8") as fh:
             rows = {row[0]: row for row in csv.reader(fh)}
         self.assertIn("H2=-12.0", rows["1"][4])
+
+
+class TestWhatSplitsAPeak(unittest.TestCase):
+    def test_same_element_and_the_abundant_spin_half_nuclei(self):
+        for peak, partner, expected in (
+            ("H", "H", True),
+            ("H", "F", True),
+            ("C", "P", True),
+            ("H", "C", False),
+            ("C", "H", False),
+            ("H", None, False),
+            (None, None, False),
+        ):
+            with self.subTest(peak=peak, partner=partner):
+                self.assertIs(N.splits(peak, partner), expected)
+
+    def test_each_job_of_a_file_keeps_its_own_merges(self):
+        path = N.NMRDialog._merged_peaks_path
+        self.assertNotEqual(
+            path("/r/a.out", _data(), "_job2"), path("/r/a.out", _data(), "_job3")
+        )
+        self.assertEqual(path("/r/a.out", _data()), path("/r/a.out", _data(), ""))
+
+
+class TestLabelsOfAnotherNucleus(unittest.TestCase):
+    def test_ticked_labels_are_drawn_for_the_new_nucleus(self):
+        for ticked in (True, False):
+            with self.subTest(ticked=ticked):
+                dlg = MagicMock()
+                dlg.chk_show_all_labels.isChecked.return_value = ticked
+                N.NMRDialog.on_nucleus_changed(dlg, "C")
+                self.assertEqual(dlg.toggle_all_labels.call_count, int(ticked))
 
 
 if __name__ == "__main__":

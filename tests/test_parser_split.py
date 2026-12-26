@@ -57,6 +57,7 @@ _EXPECTED = {
         _pprops._PropertyParsingMixin,
         [
             "parse_dipole",
+            "_read_dipole",
             "parse_spin_contamination",
             "parse_dispersion",
             "parse_energy_components",
@@ -75,6 +76,7 @@ _EXPECTED = {
             "parse_nbo_nao",
             "parse_nbo_bending",
             "parse_charges",
+            "_read_charges",
         ],
     ),
     "_SpectraParsingMixin": (

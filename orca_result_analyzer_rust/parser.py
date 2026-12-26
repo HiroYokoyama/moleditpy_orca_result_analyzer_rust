@@ -35,8 +35,7 @@ __all__ = [
 ]
 
 #: 1 atomic unit of electric dipole moment (e*a0) in Debye.
-#: Mirrors the Python plugin's module constant — part of the drop-in surface,
-#: and the crate keeps its own copy in sync.
+#: Mirrors the Python plugin's module constant — part of the drop-in surface.
 AU_TO_DEBYE = 2.541746473
 
 try:
@@ -84,9 +83,6 @@ NATIVE_STEPS = frozenset(
         "parse_gradients",
         "parse_mo_coeffs",
         "parse_orbital_energies",
-        "parse_charges",
-        "parse_mayer_bond_orders",
-        "parse_dipole",
         "parse_dispersion",
         "parse_energy_components",
         "parse_nmr",
@@ -165,6 +161,7 @@ class OrcaParser(_StructureParsingMixin, _ElectronicParsingMixin, _PropertyParsi
             "excitation_energies": [],  # TDDFT
             "dipole": None,
             "dipoles": None,
+            "dipole_densities": [],
             "atom_ghost": [],  # Parallel to atoms: True for ghost atoms (H:, NICS points)
             "nmr_shielding": [],
             "nics": [],  # Ghost-atom NMR points: {atom_idx, nics, coords}
@@ -342,12 +339,9 @@ class OrcaParser(_StructureParsingMixin, _ElectronicParsingMixin, _PropertyParsi
     parse_gradient         = _reparse
     parse_mo_coeffs        = _reparse
     parse_orbital_energies = _reparse
-    parse_charges          = _reparse
-    parse_dipole           = _reparse
     parse_nmr              = _reparse
     parse_basis_set        = _ElectronicParsingMixin.parse_basis_set
     parse_scf_trace        = _reparse
-    parse_mayer_bond_orders = _reparse
     parse_dispersion = _reparse
     parse_energy_components = _reparse
 
