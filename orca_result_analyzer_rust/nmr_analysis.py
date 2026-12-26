@@ -520,6 +520,21 @@ class NMRDialog(QDialog, _NMRMergeMixin, _NMRPlotMixin, _NMRExportMixin):
         btn_clear_selection.clicked.connect(self.clear_peak_selection)
         spec_settings.addWidget(btn_clear_selection)
 
+        btn_auto_merge = QPushButton("Auto Merge")
+        btn_auto_merge.setAutoDefault(False)
+        btn_auto_merge.setStyleSheet(
+            "QPushButton { background-color: #dcebfb; color: #0b4a8f; "
+            "border: 1px solid #a9cdf2; border-radius: 4px; padding: 4px 8px; }"
+            "QPushButton:hover { background-color: #c9e0f8; }"
+            "QPushButton:pressed { background-color: #b3d3f4; }"
+        )
+        btn_auto_merge.setToolTip(
+            "Merge and save all atoms that are equivalent by symmetry or fast rotation, "
+            "such as the hydrogens of a methyl group"
+        )
+        btn_auto_merge.clicked.connect(lambda: self.auto_merge_peaks())
+        spec_settings.addWidget(btn_auto_merge)
+
         btn_merge = QPushButton("Merge Selected")
         btn_merge.setAutoDefault(False)
         btn_merge.setToolTip("Merge selected peaks into one entry")
