@@ -1729,6 +1729,7 @@ class OrcaResultAnalyzerDialog(QDialog):
             job=job_suffix(self.parser),
         )
         self.nmr_dlg.show()
+        self.nmr_dlg.restore_second_order()
 
     def _nics_host(self):
         """Main window to search for the NICS Analyzer plugin."""

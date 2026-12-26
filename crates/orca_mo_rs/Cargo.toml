@@ -1,6 +1,6 @@
 [package]
 name        = "orca-mo-rs"
-version     = "6.6.1"
+version     = "6.7.0"
 edition     = "2021"
 description = "Rust-powered GTO basis set evaluation for MO cube generation"
 authors     = ["HiroYokoyama"]

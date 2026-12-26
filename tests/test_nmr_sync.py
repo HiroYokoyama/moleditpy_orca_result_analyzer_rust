@@ -179,26 +179,15 @@ class TestTableControls(_SyncCase):
             self.dlg.copy_table()
         self.context.show_status_message.assert_called()
 
-    def test_simulation_controls_are_disabled_without_the_optional_library(self):
-        self.dlg.chk_real_spectrum.setChecked(True)
-        self.dlg.spin_real_width.setEnabled(True)
-        with patch.object(N, "nmrsim", None):
-            self.dlg.toggle_simulation_controls()
-        self.assertFalse(self.dlg.spin_real_width.isEnabled())
-
-    def test_simulation_controls_follow_the_checkbox_when_available(self):
-        # The checkbox itself is disabled at build time when nmrsim is absent,
-        # which it is here — re-enable it to exercise the available path.
+    def test_simulation_controls_follow_the_checkbox(self):
         self.dlg.chk_real_spectrum.setEnabled(True)
         self.dlg.chk_real_spectrum.setChecked(True)
-        with patch.object(N, "nmrsim", MagicMock()):
-            self.dlg.toggle_simulation_controls()
+        self.dlg.toggle_simulation_controls()
         self.assertTrue(self.dlg.spin_real_width.isEnabled())
 
     def test_unchecking_disables_the_simulation_controls(self):
         self.dlg.chk_real_spectrum.setChecked(False)
-        with patch.object(N, "nmrsim", MagicMock()):
-            self.dlg.toggle_simulation_controls()
+        self.dlg.toggle_simulation_controls()
         self.assertFalse(self.dlg.spin_real_width.isEnabled())
 
     def test_it_is_skipped_before_the_control_exists(self):

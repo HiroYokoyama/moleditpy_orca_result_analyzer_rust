@@ -73,7 +73,7 @@ class _NMRExportMixin:
                         line = None
                         for ln in ax.lines:
                             # Stems are Line2D but usually handled differently.
-                            # nmrsim plot is a standard plot.
+                            # The simulated spectrum is a standard plot.
                             if ln.get_marker() == "None" and ln.get_linestyle() == "-":
                                 line = ln
                                 # If we have multiple, the 'blue' one is the spectrum.

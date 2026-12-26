@@ -21,8 +21,7 @@ Shared Python mixins provide helper APIs and NBO/spin parsing. See
 
 Use **Moleditpy 5.x**, Python **3.9–3.13**, Rust and maturin. Python 3.14/3.15
 are not declared supported by this edition's current PyO3 toolchain.
-Runtime dependencies use PySide6, RDKit, NumPy, Matplotlib, Pillow and PyVista;
-`nmrsim` is optional.
+Runtime dependencies use PySide6, RDKit, NumPy, Matplotlib, Pillow and PyVista.
 
 ```bash
 python -m pip install maturin
@@ -161,7 +160,7 @@ Ensure the `orca_result_analyzer_rust` folder is placed in your MoleditPy plugin
 ## Requirements
 - **MoleditPy**: Version 5.0.0 or higher, below 6.0.0.
 - **ORCA Output**: Reads `.out` files. Basis set info (`Print[P_Basis] 2`) is required for MO Cube generation.
-- **Dependencies**: `rdkit`, `matplotlib`, `Pillow` (PIL), and `pyvista` (for 3D vectors). `nmrsim` is optional (for J-coupling simulation).
+- **Dependencies**: `rdkit`, `matplotlib`, `Pillow` (PIL), and `pyvista` (for 3D vectors).
 
 ## Development
 
@@ -212,7 +211,7 @@ end
 ! NMR
 
 %eprnmr
-  NUCLEI = ALL H {SHIFT, SSALL} # Required for J-coupling (nmrsim)
+  NUCLEI = ALL H {SHIFT, SSALL} # Required for J-coupling
 end
 ```
 

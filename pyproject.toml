@@ -4,7 +4,7 @@ build-backend = "maturin"
 
 [project]
 name = "orca-result-analyzer-rust"
-version = "6.6.1"
+version = "6.7.0"
 description = "ORCA Result Analyzer Plugin with Rust-powered parser for MoleditPy"
 readme = "README.md"
 requires-python = ">=3.9,<3.14"

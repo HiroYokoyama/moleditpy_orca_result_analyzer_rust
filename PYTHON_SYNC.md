@@ -1,8 +1,8 @@
 # Python版との同期範囲
 
-同期元: [ORCA Result Analyzer 6.6.1](https://github.com/HiroYokoyama/moleditpy_orca_result_analyzer_plugin/tree/54850bcfc824b38d0c3a743bc9a19f76ef197665)
+同期元: [ORCA Result Analyzer 6.7.0](https://github.com/HiroYokoyama/moleditpy_orca_result_analyzer_plugin/tree/631bea53da4e1200455e86726250cba7f0fe8b14)
 
-コミット: `54850bcfc824b38d0c3a743bc9a19f76ef197665`。
+コミット: `631bea53da4e1200455e86726250cba7f0fe8b14`。
 「同一」は改行コードと `orca_result_analyzer` → `orca_result_analyzer_rust`
 のパッケージ名置換を除いた全文一致を意味します。UIや解析の変更は原則として
 Python版で行い、共通ファイルをコピーして維持します。
@@ -43,7 +43,9 @@ Python版で行い、共通ファイルをコピーして維持します。
 | `nmr_custom_ref_dialog.py` | 同一 | パッケージ名の置換を除き全文一致。 |
 | `nmr_export.py` | 同一 | パッケージ名の置換を除き全文一致。 |
 | `nmr_merge.py` | 同一 | パッケージ名の置換を除き全文一致。 |
+| `nmr_multiplets.py` | 同一 | パッケージ名の置換を除き全文一致。 |
 | `nmr_plot.py` | 同一 | パッケージ名の置換を除き全文一致。 |
+| `nmr_second_order.py` | 同一 | パッケージ名の置換を除き全文一致。 |
 | `parser.py` | 変更あり | Rustで読む節と共有mixinで読む節をまとめるラッパー。ジョブの分割・`jobs` 要約はPython版と同じコード。 |
 | `parser_electronic.py` | 同一 | パッケージ名の置換を除き全文一致。 |
 | `parser_properties.py` | 同一 | パッケージ名の置換を除き全文一致。 |
@@ -75,7 +77,7 @@ Python版で行い、共通ファイルをコピーして維持します。
   `CubeWriter`、`CalcWorker`、`read_generation_settings`、`UnsupportedBasisError`
   はPython版からコピーします。`shells`・`start_idx` と正規化ヘルパーも公開API互換のため
   維持し、実際の格子評価はRustで検証します。
-- `__init__.py`: 機能バージョンはPython版と同じ6.6.1です。現行PyO3ツールチェーンに
+- `__init__.py`: 機能バージョンはPython版と同じ6.7.0です。現行PyO3ツールチェーンに
   合わせ、Rust版の対応Python範囲は3.9–3.13です。
 
 ## README用画像

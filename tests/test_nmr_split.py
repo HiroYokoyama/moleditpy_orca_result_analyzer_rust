@@ -33,6 +33,12 @@ _EXPECTED = {
         [
             "plot_spectrum",
             "plot_real_spectrum",
+            "_second_order_cache",
+            "_second_order_conditions",
+            "calculate_second_order",
+            "save_second_order",
+            "restore_second_order",
+            "_peak_couplings",
             "_run_coupling_simulation",
             "_cancel_coupling_simulation",
             "_get_current_peaks",
