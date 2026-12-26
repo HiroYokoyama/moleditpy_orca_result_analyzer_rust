@@ -114,7 +114,7 @@ def arrow_proportions(length, width):
 class DipoleDialog(QDialog):
     """Dialog showing the dipole magnitude/vector with a 3D arrow overlay."""
 
-    def __init__(self, parent_dlg, dipole_data):
+    def __init__(self, parent_dlg, dipole_data, densities=None):
         super().__init__(parent_dlg)
         self.setWindowTitle("Dipole Moment")
         self.resize(380, 360)
@@ -130,27 +130,23 @@ class DipoleDialog(QDialog):
         # 1. Info Section
         info_group = QGroupBox("Dipole Data")
         info_layout = QVBoxLayout(info_group)
-        vec = dipole_data.get(
-            "vector_debye", dipole_data.get("vector", [0.0, 0.0, 0.0])
+        self.densities = [d for d in densities or [] if d[0]]
+        self.combo_density = QComboBox()
+        self.combo_density.addItems([label for label, _dipole in self.densities])
+        self.combo_density.setToolTip(
+            "The electron density this dipole moment belongs to."
         )
-        mag = dipole_data.get("magnitude_debye", dipole_data.get("magnitude", 0.0))
-        vec_au = dipole_data.get("vector_au", None)
-        mag_au = dipole_data.get("magnitude_au", None)
-
-        info_text = (
-            f"Vector (X, Y, Z):<br>"
-            f"<b>{vec[0]:.4f}, {vec[1]:.4f}, {vec[2]:.4f}</b> Debye<br><br>"
-            f"Magnitude: <b>{mag:.4f} Debye</b>"
-        )
-        if vec_au is not None and mag_au is not None:
-            info_text += (
-                f"<br><br><span style='color:#666;'>"
-                f"a.u.: {vec_au[0]:.5f}, {vec_au[1]:.5f}, {vec_au[2]:.5f}"
-                f" &nbsp;(|μ| = {mag_au:.5f})</span>"
-            )
-        lbl_info = QLabel(info_text)
-        lbl_info.setWordWrap(True)
-        info_layout.addWidget(lbl_info)
+        self.combo_density.currentIndexChanged.connect(self.select_density)
+        density_row = QHBoxLayout()
+        lbl_density = QLabel("Density:")
+        density_row.addWidget(lbl_density)
+        density_row.addWidget(self.combo_density, 1)
+        info_layout.addLayout(density_row)
+        lbl_density.setVisible(bool(self.densities))
+        self.combo_density.setVisible(bool(self.densities))
+        self.lbl_info = QLabel(self._info_text())
+        self.lbl_info.setWordWrap(True)
+        info_layout.addWidget(self.lbl_info)
         main_layout.addWidget(info_group)
 
         # 2. 3D Appearance Section
@@ -260,6 +256,35 @@ class DipoleDialog(QDialog):
         main_layout.addWidget(btn_close)
 
         self.load_settings()
+
+    def _info_text(self):
+        """The components and the magnitude of the dipole shown, as HTML."""
+        dipole = self.dipole_data
+        vec = dipole.get("vector_debye", dipole.get("vector", [0.0, 0.0, 0.0]))
+        mag = dipole.get("magnitude_debye", dipole.get("magnitude", 0.0))
+        vec_au = dipole.get("vector_au", None)
+        mag_au = dipole.get("magnitude_au", None)
+
+        text = (
+            f"Vector (X, Y, Z):<br>"
+            f"<b>{vec[0]:.4f}, {vec[1]:.4f}, {vec[2]:.4f}</b> Debye<br><br>"
+            f"Magnitude: <b>{mag:.4f} Debye</b>"
+        )
+        if vec_au is not None and mag_au is not None:
+            text += (
+                f"<br><br><span style='color:#666;'>"
+                f"a.u.: {vec_au[0]:.5f}, {vec_au[1]:.5f}, {vec_au[2]:.5f}"
+                f" &nbsp;(|μ| = {mag_au:.5f})</span>"
+            )
+        return text
+
+    def select_density(self, index):
+        """Show the dipole of another density."""
+        if not 0 <= index < len(self.densities):
+            return
+        self.dipole_data = self.densities[index][1]
+        self.lbl_info.setText(self._info_text())
+        self.update_view()
 
     @staticmethod
     def _select(combo, key):

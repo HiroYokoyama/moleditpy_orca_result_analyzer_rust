@@ -181,7 +181,9 @@ class TestAgainstTheText(unittest.TestCase):
             with self.subTest(output=name):
                 text, data = _text(name), _data(name)
                 want = _last_float(rf"^Magnitude \(Debye\)\s+:\s+({_NUMBER})", text)
-                got = (data.get("dipole") or {}).get("magnitude_debye")
+                # A TD-DFT gradient prints the excited state's after the ground state's.
+                printed = [d for _label, d in data["dipole_densities"]]
+                got = printed[-1]["magnitude_debye"] if printed else None
                 self._assert_close(got, want, 2e-3)
 
     def test_frequencies(self):

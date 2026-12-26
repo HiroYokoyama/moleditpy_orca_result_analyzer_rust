@@ -1360,6 +1360,64 @@ class TestMbisCharges(unittest.TestCase):
         self.assertAlmostEqual(total, 0.0, places=3)
 
 
+class TestExcitedStateDensity(unittest.TestCase):
+    """fluor_orca7.out — TDA-PBE0 with IROOT 1: SCF and relaxed TDDFT densities."""
+
+    @classmethod
+    def setUpClass(cls):
+        folder = os.path.join("..", "result_tables")
+        cls.data = _load(os.path.join(folder, "fluor_orca7.out")).data
+        cls.casscf = _load(os.path.join(folder, "cas_orca6.out")).data
+
+    def test_the_dipole_is_that_of_the_ground_state(self):
+        self.assertAlmostEqual(self.data["dipole"]["magnitude_debye"], 2.1775, places=4)
+        found = [(k, d["magnitude_debye"]) for k, d in self.data["dipole_densities"]]
+        self.assertEqual([k for k, _ in found], ["SCF", "TDDFT root 1"])
+        self.assertAlmostEqual(found[1][1], 1.5974, places=4)
+
+    def test_the_charges_of_the_root_carry_its_name(self):
+        charges = self.data["charges"]
+        self.assertAlmostEqual(charges["Mulliken"][0]["charge"], 0.145638)
+        self.assertAlmostEqual(
+            charges["Mulliken (TDDFT root 1)"][0]["charge"], -0.161373
+        )
+
+    def test_the_bond_orders_are_those_of_the_ground_state(self):
+        order = self.data["mayer_bond_orders"][0]["order"]
+        self.assertGreater(order, 1.9)
+
+    def test_state_averaged_casscf_comes_before_its_states(self):
+        labels = [label for label, _ in self.casscf["dipole_densities"]]
+        self.assertTrue(labels[0].startswith("CASSCF/ALL STATES AVERAGE"))
+        self.assertEqual(labels[-1], "CASSCF state 1, multiplicity 1")
+
+
+class TestEthylAcetateCouplings(unittest.TestCase):
+    """ethyl-acetate-nmr.out — twelve shieldings and the couplings of eight protons."""
+
+    @classmethod
+    def setUpClass(cls):
+        data = _load("ethyl-acetate-nmr.out").data
+        cls.sigma = {d["atom_idx"]: d["shielding"] for d in data["nmr_shielding"]}
+        cls.j = {}
+        for c in data["nmr_couplings"]:
+            pair = frozenset((c["atom_idx1"], c["atom_idx2"]))
+            cls.j[pair] = c["coupling"]
+
+    def test_every_carbon_and_proton_has_its_shielding(self):
+        self.assertEqual(sorted(self.sigma), [0, 1, 4, 5, *range(6, 14)])
+        self.assertAlmostEqual(self.sigma[1], 1.854, places=3)
+        self.assertAlmostEqual(self.sigma[9], 27.371, places=3)
+
+    def test_columns_of_the_second_block_keep_their_atoms(self):
+        self.assertAlmostEqual(self.j[frozenset((9, 12))], 2.284, places=3)
+        self.assertAlmostEqual(self.j[frozenset((10, 13))], 15.738, places=3)
+
+    def test_the_ethyl_coupling_averages_to_a_vicinal_value(self):
+        values = [self.j[frozenset((a, b))] for a in (9, 10) for b in (11, 12, 13)]
+        self.assertAlmostEqual(sum(values) / 6, 7.74, places=2)
+
+
 # ---------------------------------------------------------------------------
 # NMR spin-spin couplings  —  ORCA 6 (nmr-coupling-test.out, methane)
 # ---------------------------------------------------------------------------
@@ -1824,7 +1882,9 @@ _ITER_LINE = re.compile(r"^\s*(\d+)\s+(-?\d+\.\d+)\s")
 def _printed_scf_runs(filename):
     """Iterations ORCA printed for each SCF run, from its first header to SCF CONVERGED."""
     runs, cur = [], None
-    with open(os.path.join(_SAMPLES, filename), encoding="utf-8", errors="replace") as f:
+    with open(
+        os.path.join(_SAMPLES, filename), encoding="utf-8", errors="replace"
+    ) as f:
         for line in f:
             s = line.strip()
             u = s.upper()

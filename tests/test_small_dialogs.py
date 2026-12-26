@@ -179,6 +179,16 @@ class TestDipole(_TempModuleDir):
         dlg = DIP.DipoleDialog(self.host, self.dipole)
         self.assertEqual(dlg.combo_place.currentData(), "center")
 
+    def test_each_density_shows_its_own_dipole(self):
+        excited = {"vector": [0.0, 2.0, 0.0], "magnitude": 2.0}
+        dlg = DIP.DipoleDialog(
+            self.host, self.dipole, [("SCF", self.dipole), ("TDDFT root 1", excited)]
+        )
+        self.assertIn("1.0000 Debye", dlg._info_text())
+        dlg.select_density(1)
+        self.assertIn("2.0000 Debye", dlg._info_text())
+        self.assertIs(dlg.dipole_data, excited)
+
     def test_enabling_the_arrow_adds_it_to_the_scene(self):
         self.dlg.chk_show.setChecked(True)
         self.dlg.update_view()

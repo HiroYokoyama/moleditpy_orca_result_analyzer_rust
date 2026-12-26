@@ -189,7 +189,13 @@ class MODialog(QDialog):
     def cached_cube_path(self, display_id):
         """The up-to-date cube file already written for the row *display_id*, or None."""
         path = self.get_cube_path(display_id)
+        if path in self._unreadable_cubes:
+            return None
         return path if cube_is_current(path, self._output_path()) else None
+
+    def mark_unreadable(self, path):
+        """Have the cube at *path* calculated again when it is next asked for."""
+        self._unreadable_cubes.add(path)
 
     def setup_ui(self):
         """Build the orbital tree, visualization controls and action buttons."""
@@ -1153,6 +1159,7 @@ class MODialog(QDialog):
             if getattr(self, "_is_closing", False) is True:
                 return
             if success:
+                self._unreadable_cubes.discard(res)
                 self._highlight_mo_item(mo_key)
                 self._set_diag_status(f"Generated: {os.path.basename(res)}")
 

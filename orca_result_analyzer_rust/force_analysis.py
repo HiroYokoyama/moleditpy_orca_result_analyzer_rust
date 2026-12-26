@@ -891,6 +891,7 @@ class ForceViewerDialog(QDialog):
             self.populate_force_table()
             if self.btn_visualize.isChecked():
                 self.update_vectors()
+            self.parent_dlg.refresh_loaded_data()
 
         # Qt slot: a slot must never crash the app (CONTRIBUTING.md 4B)
         except Exception as e:  # pylint: disable=broad-exception-caught

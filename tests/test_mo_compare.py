@@ -1218,6 +1218,16 @@ class TestUpdateButtonState(_CompareCase):
         cmp_dlg = self._blank_compare()
         self.assertEqual(cmp_dlg.missing_keys(), [])
 
+    def test_a_cube_that_cannot_be_read_counts_as_missing(self):
+        self._write_cube("2")
+        cmp_dlg = self._blank_compare()
+        with patch.object(_FakeVisualizer, "load_file", return_value=False):
+            self._enable(cmp_dlg, 0, "2")
+            cmp_dlg.render_all()
+        self.assertEqual(cmp_dlg.missing_keys(), [cmp_dlg.slots[0].selection()[0]])
+        self.assertTrue(cmp_dlg.btn_update.isEnabled())
+        self.assertIn("could not be read", cmp_dlg.lbl_status.text())
+
     def test_the_same_missing_orbital_twice_counts_once(self):
         cmp_dlg = self._blank_compare()
         self._enable(cmp_dlg, 0, "1")

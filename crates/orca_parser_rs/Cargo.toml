@@ -1,6 +1,6 @@
 [package]
 name        = "orca-parser-rs"
-version     = "6.5.6"
+version     = "6.6.1"
 edition     = "2021"
 description = "Rust-powered ORCA output parser for MoleditPy"
 authors     = ["HiroYokoyama"]

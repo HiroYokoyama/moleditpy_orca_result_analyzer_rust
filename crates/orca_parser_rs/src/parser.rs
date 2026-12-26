@@ -11,9 +11,6 @@ use pyo3::types::{PyDict, PyList};
 use regex::Regex;
 use std::collections::HashMap;
 
-/// 1 atomic unit of electric dipole moment (e*a0) in Debye.
-const AU_TO_DEBYE: f64 = 2.541746473;
-
 // ---------------------------------------------------------------------------
 // Compiled regex cache (compiled once, reused for every call)
 // ---------------------------------------------------------------------------
@@ -25,9 +22,6 @@ static RE_FILE_LINE: Lazy<Regex> =
     Lazy::new(|| Regex::new(r"(?i)\[file\s+[^,\]]+,\s*line\s*\d+\]").unwrap());
 static RE_DISPERSION: Lazy<Regex> =
     Lazy::new(|| Regex::new(r"Dispersion correction\s+(-?\d+\.\d+(?:[eE][-+]?\d+)?)").unwrap());
-static RE_MAYER_BOND: Lazy<Regex> = Lazy::new(|| {
-    Regex::new(r"B\(\s*(\d+)-(\w+)\s*,\s*(\d+)-(\w+)\s*\)\s*:\s*(-?\d+\.\d+)").unwrap()
-});
 static RE_COMPONENT_FLOAT: Lazy<Regex> =
     Lazy::new(|| Regex::new(r"[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eEdD][-+]?\d+)?").unwrap());
 /// The label must be a whole word: without \b the trailing "e" of a preceding
@@ -42,8 +36,6 @@ static RE_DIST_LABEL: Lazy<Regex> = Lazy::new(|| {
         .unwrap()
 });
 static RE_SCAN_STEP: Lazy<Regex> = Lazy::new(|| Regex::new(r"(?i)STEP\s+(\d+)").unwrap());
-static RE_FUSED_LABEL: Lazy<Regex> =
-    Lazy::new(|| Regex::new(r"^\s*([A-Z][a-z]?)(\d+)(\s)").unwrap());
 static RE_MERGED_ATOM: Lazy<Regex> = Lazy::new(|| Regex::new(r"^(\d+)([A-Za-z]+)$").unwrap());
 static RE_NEB_TRJ: Lazy<Regex> =
     Lazy::new(|| Regex::new(r"(?i)Current trajectory will be written to\s*\.+\s*(.+)").unwrap());
@@ -107,8 +99,6 @@ struct ParsedData {
 
     scf_traces: Vec<ScfTrace>,
     orbital_energies: Vec<OrbitalEnergy>,
-    charges: HashMap<String, Vec<ChargeEntry>>,
-    dipole: Option<Dipole>,
     nmr_shielding: Vec<NmrShielding>,
     nmr_couplings: Vec<NmrCoupling>,
     /// Parallel to `atoms`: true for ghost atoms (zero nuclear charge).
@@ -123,17 +113,7 @@ struct ParsedData {
 
     termination_status: String,
     dispersion: Option<f64>,
-    mayer_bond_orders: Vec<MayerBond>,
     energy_components: Vec<EnergyComponent>,
-}
-
-#[derive(Clone)]
-struct MayerBond {
-    atom_idx1: i32,
-    atom_sym1: String,
-    atom_idx2: i32,
-    atom_sym2: String,
-    order: f64,
 }
 
 #[derive(Clone)]
@@ -163,36 +143,6 @@ struct OrbitalEnergy {
     energy_ev: f64,
     spin: String,
     orb_type: String,
-}
-
-#[derive(Default, Clone)]
-struct ChargeEntry {
-    atom_idx: i32,
-    atom_sym: String,
-    charge: f64,
-    spin: Option<f64>,
-    population: Option<f64>,
-    valency: Option<f64>,
-    bonded_valency: Option<f64>,
-    free_valency: Option<f64>,
-    core: Option<f64>,
-    valence: Option<f64>,
-    rydberg: Option<f64>,
-    total: Option<f64>,
-    homo_mulliken: Option<f64>,
-    homo_loewdin: Option<f64>,
-    lumo_mulliken: Option<f64>,
-    lumo_loewdin: Option<f64>,
-}
-
-#[derive(Default, Clone)]
-struct Dipole {
-    /// Components as ORCA prints them: atomic units (e*a0).
-    x: f64,
-    y: f64,
-    z: f64,
-    magnitude_au: f64,
-    magnitude_debye: f64,
 }
 
 #[derive(Default, Clone)]
@@ -289,14 +239,11 @@ impl<'a> OrcaRustParser<'a> {
         self.parse_gradients(&mut data);
         self.parse_orbital_energies(&mut data);
         self.parse_mo_coeffs(&mut data);
-        self.parse_charges(&mut data);
-        self.parse_dipole(&mut data);
         self.parse_nmr(&mut data);
         self.parse_basis_set(&mut data);
         self.parse_scf_trace(&mut data);
         self.parse_termination_status(&mut data);
         self.parse_dispersion(&mut data);
-        self.parse_mayer_bond_orders(&mut data);
         self.parse_energy_components(&mut data);
         data
     }
@@ -817,405 +764,6 @@ impl<'a> OrcaRustParser<'a> {
     }
 
     // -----------------------------------------------------------------------
-    // parse_charges
-    // -----------------------------------------------------------------------
-    fn parse_charges(&self, data: &mut ParsedData) {
-        let mut mulliken_start: i64 = -1;
-        let mut loewdin_start: i64 = -1;
-        let mut hirshfeld_start: i64 = -1;
-        let mut mayer_start: i64 = -1;
-        let mut nbo_start: i64 = -1;
-        let mut nbo_run_read = false;
-        let mut chelpg_start: i64 = -1;
-        let mut mk_start: i64 = -1;
-        let mut mbis_start: i64 = -1;
-        let mut resp_start: i64 = -1;
-        let mut fmo_start: i64 = -1;
-
-        for (i, &line) in self.lines.iter().enumerate() {
-            let uu = line.to_uppercase();
-            if uu.contains("MULLIKEN ATOMIC CHARGES") {
-                mulliken_start = i as i64;
-            } else if uu.contains("LOEWDIN ATOMIC CHARGES") {
-                loewdin_start = i as i64;
-            } else if uu.contains("HIRSHFELD ANALYSIS") {
-                hirshfeld_start = i as i64;
-            } else if uu.contains("MAYER POPULATION ANALYSIS") {
-                mayer_start = i as i64;
-            } else if starts_nbo_run(line) {
-                nbo_run_read = false;
-            } else if uu.contains("NATURAL POPULATIONS") && !nbo_run_read {
-                // The first table of an NBO run is the spin-summed one; an
-                // open-shell run follows it with alpha and beta tables.
-                nbo_start = i as i64;
-                nbo_run_read = true;
-            } else if (uu.contains("CHELPG ATOMIC CHARGES") || uu.contains("CHELPG CHARGES"))
-                && !uu.contains("GENERATION")
-                && !uu.contains("CALCULATED")
-            {
-                chelpg_start = i as i64;
-            } else if uu.contains("MERZ-KOLLMAN ATOMIC CHARGES") || uu.contains("MK ATOMIC CHARGES")
-            {
-                mk_start = i as i64;
-            } else if uu.contains("MBIS ANALYSIS") {
-                mbis_start = i as i64;
-            } else if (uu.contains("RESP ATOMIC CHARGES") || uu.contains("RESP CHARGES"))
-                && !uu.contains("GENERATION")
-                && !uu.contains("CALCULATED")
-            {
-                resp_start = i as i64;
-            } else if uu.contains("FRONTIER MOLECULAR ORBITAL POPULATION ANALYSIS") {
-                fmo_start = i as i64;
-            }
-        }
-
-        // Standard block parser
-        let parse_standard = |start_idx: i64,
-                              header_lines: usize,
-                              hirshfeld: bool,
-                              mbis: bool|
-         -> Vec<ChargeEntry> {
-            let mut res = Vec::new();
-            if start_idx < 0 {
-                return res;
-            }
-            let mut curr = start_idx as usize + header_lines;
-            while curr < self.len() {
-                let line = self.get(curr).trim();
-                let upper = line.to_uppercase();
-                if [
-                    "ATOMIC CHARGES",
-                    "HIRSHFELD ANALYSIS",
-                    "MBIS ANALYSIS",
-                    "MAYER POPULATION ANALYSIS",
-                    "NATURAL POPULATIONS",
-                    "CHELPG CHARGES",
-                    "RESP CHARGES",
-                ]
-                .iter()
-                .any(|marker| upper.contains(marker))
-                {
-                    break;
-                }
-                if line.is_empty() || line.contains("---") || line.contains("Sum of") {
-                    if !res.is_empty() {
-                        break;
-                    }
-                    curr += 1;
-                    continue;
-                }
-                let parts: Vec<&str> = line.split_whitespace().collect();
-                if parts.len() >= 2 {
-                    let (idx_str, sym, mut values) =
-                        if let Some(cap) = RE_MERGED_ATOM.captures(parts[0]) {
-                            (cap[1].to_string(), cap[2].to_string(), &parts[1..])
-                        } else {
-                            let idx = parts[0].trim_end_matches(':').to_string();
-                            let sym = parts[1].trim_end_matches(':').to_string();
-                            (idx, sym, &parts[2..])
-                        };
-                    if values.first() == Some(&":") {
-                        values = &values[1..];
-                    }
-                    if let Some(atom_idx) = parse_i32(&idx_str) {
-                        let val = values.first().and_then(|v| parse_f64(v));
-                        if let Some(charge) = val {
-                            let mut entry = ChargeEntry {
-                                atom_idx,
-                                atom_sym: sym,
-                                charge,
-                                ..Default::default()
-                            };
-                            if hirshfeld {
-                                entry.spin = values.get(1).and_then(|v| parse_f64(v));
-                            } else if mbis {
-                                entry.population = values.get(1).and_then(|v| parse_f64(v));
-                                entry.spin = values.get(2).and_then(|v| parse_f64(v));
-                            }
-                            res.push(entry);
-                        }
-                    }
-                }
-                curr += 1;
-            }
-            res
-        };
-
-        let has_spin_col = |start_idx: i64| -> bool {
-            start_idx >= 0
-                && self
-                    .get(start_idx as usize)
-                    .to_uppercase()
-                    .contains("SPIN POPULATIONS")
-        };
-
-        let mulliken = parse_standard(mulliken_start, 2, has_spin_col(mulliken_start), false);
-        if !mulliken.is_empty() {
-            data.charges.insert("Mulliken".to_string(), mulliken);
-        }
-
-        let loewdin = parse_standard(loewdin_start, 2, has_spin_col(loewdin_start), false);
-        if !loewdin.is_empty() {
-            data.charges.insert("Loewdin".to_string(), loewdin);
-        }
-
-        let hirshfeld = parse_standard(hirshfeld_start, 2, true, false);
-        if !hirshfeld.is_empty() {
-            data.charges.insert("Hirshfeld".to_string(), hirshfeld);
-        }
-
-        let chelpg = parse_standard(chelpg_start, 2, false, false);
-        if !chelpg.is_empty() {
-            data.charges.insert("CHELPG".to_string(), chelpg);
-        }
-
-        let mk = parse_standard(mk_start, 2, false, false);
-        if !mk.is_empty() {
-            data.charges.insert("MK".to_string(), mk);
-        }
-
-        let mbis = parse_standard(mbis_start, 3, false, true);
-        if !mbis.is_empty() {
-            data.charges.insert("MBIS".to_string(), mbis);
-        }
-
-        let resp = parse_standard(resp_start, 2, false, false);
-        if !resp.is_empty() {
-            data.charges.insert("RESP".to_string(), resp);
-        }
-
-        // Mayer
-        if mayer_start >= 0 {
-            let mut mayer_res: Vec<ChargeEntry> = Vec::new();
-            let mut curr = mayer_start as usize + 1;
-            while curr < self.len() && curr < mayer_start as usize + 15 {
-                let l = self.get(curr);
-                if l.contains("ATOM") && l.contains("QA") {
-                    curr += 1;
-                    break;
-                }
-                curr += 1;
-            }
-            while curr < self.len() {
-                let line = self.get(curr).trim();
-                if line.is_empty() || line.contains("---") || line.contains("Mayer bond") {
-                    break;
-                }
-                let parts: Vec<&str> = line.split_whitespace().collect();
-                if parts.len() >= 4 {
-                    if let (Some(idx), Some(qa)) = (
-                        parse_i32(parts[0]),
-                        parse_f64(parts.get(4).copied().unwrap_or("")),
-                    ) {
-                        let mut entry = ChargeEntry {
-                            atom_idx: idx,
-                            atom_sym: parts[1].to_string(),
-                            charge: qa,
-                            ..Default::default()
-                        };
-                        if parts.len() >= 8 {
-                            entry.valency = parse_f64(parts[5]);
-                            entry.bonded_valency = parse_f64(parts[6]);
-                            entry.free_valency = parse_f64(parts[7]);
-                        }
-                        mayer_res.push(entry);
-                    }
-                }
-                curr += 1;
-            }
-            if !mayer_res.is_empty() {
-                if !data.charges.contains_key("Mulliken") {
-                    data.charges
-                        .insert("Mulliken".to_string(), mayer_res.clone());
-                }
-                data.charges.insert("Mayer".to_string(), mayer_res);
-            }
-        }
-
-        // NBO
-        if nbo_start >= 0 {
-            let mut nbo_charges: Vec<ChargeEntry> = Vec::new();
-            let nbo_s = nbo_start as usize;
-
-            // Try summary table first
-            let mut summary_start: i64 = -1;
-            // The NAO table before it has a row per basis function, so no line limit.
-            for i in nbo_s..self.len() {
-                if starts_nbo_run(self.get(i)) {
-                    break;
-                }
-                if self
-                    .get(i)
-                    .contains("Summary of Natural Population Analysis")
-                {
-                    summary_start = i as i64;
-                    break;
-                }
-            }
-
-            if summary_start >= 0 {
-                let mut curr = summary_start as usize + 1;
-                while curr < self.len() {
-                    let l = self.get(curr);
-                    if l.contains("Atom No") && l.contains("Charge") && l.contains("Core") {
-                        curr += 1;
-                        if curr < self.len() && self.get(curr).contains("----") {
-                            curr += 1;
-                        }
-                        break;
-                    }
-                    curr += 1;
-                }
-                while curr < self.len() {
-                    let line = self.get(curr).trim();
-                    if line.contains("====") || line.contains("Total") {
-                        break;
-                    }
-                    if line.is_empty() {
-                        curr += 1;
-                        continue;
-                    }
-                    let owned = split_atom_label(line);
-                    let parts: Vec<&str> = owned.iter().map(|p| p.as_str()).collect();
-                    if parts.len() >= 7 {
-                        if let (Some(idx), Some(chg), Some(core), Some(val), Some(ryd), Some(tot)) = (
-                            parse_i32(parts[1]),
-                            parse_f64(parts[2]),
-                            parse_f64(parts[3]),
-                            parse_f64(parts[4]),
-                            parse_f64(parts[5]),
-                            parse_f64(parts[6]),
-                        ) {
-                            nbo_charges.push(ChargeEntry {
-                                atom_idx: idx - 1,
-                                atom_sym: parts[0].to_string(),
-                                charge: chg,
-                                core: Some(core),
-                                valence: Some(val),
-                                rydberg: Some(ryd),
-                                total: Some(tot),
-                                ..Default::default()
-                            });
-                        }
-                    }
-                    curr += 1;
-                }
-            }
-
-            if nbo_charges.is_empty() {
-                let mut curr = nbo_s + 1;
-                while curr < self.len() {
-                    let line = self.get(curr).trim();
-                    if line.contains("---") {
-                        curr += 1;
-                        continue;
-                    }
-                    if line.contains("================")
-                        || line.contains("Natural Electron Configuration")
-                    {
-                        if !nbo_charges.is_empty() {
-                            break;
-                        }
-                        curr += 1;
-                        continue;
-                    }
-                    if line.is_empty() {
-                        if !nbo_charges.is_empty() {
-                            break;
-                        }
-                        curr += 1;
-                        continue;
-                    }
-                    let owned = split_atom_label(line);
-                    let parts: Vec<&str> = owned.iter().map(|p| p.as_str()).collect();
-                    if parts.len() >= 3 {
-                        if let (Some(idx), Some(chg)) = (parse_i32(parts[1]), parse_f64(parts[2])) {
-                            nbo_charges.push(ChargeEntry {
-                                atom_idx: idx - 1,
-                                atom_sym: parts[0].to_string(),
-                                charge: chg,
-                                ..Default::default()
-                            });
-                        }
-                    }
-                    curr += 1;
-                }
-            }
-
-            if !nbo_charges.is_empty() {
-                data.charges.insert("NBO".to_string(), nbo_charges);
-            }
-        }
-
-        // FMO
-        if fmo_start >= 0 {
-            let mut fmo_data: Vec<ChargeEntry> = Vec::new();
-            let mut curr = fmo_start as usize + 1;
-            let mut table_start = false;
-
-            while curr < self.len() && curr < fmo_start as usize + 40 {
-                if self.get(curr).contains("--------") {
-                    let prev = if curr > 0 { self.get(curr - 1) } else { "" };
-                    let prev2 = if curr > 1 { self.get(curr - 2) } else { "" };
-                    if prev.contains("Atom") || prev2.contains("HOMO") {
-                        table_start = true;
-                        curr += 1;
-                        break;
-                    }
-                }
-                curr += 1;
-            }
-
-            if table_start {
-                while curr < self.len() {
-                    let line = self.get(curr).trim();
-                    if line.is_empty() || line.contains("--------") {
-                        if !fmo_data.is_empty() {
-                            break;
-                        }
-                        curr += 1;
-                        continue;
-                    }
-                    let parts: Vec<&str> = line.split_whitespace().collect();
-                    if parts.len() >= 5 {
-                        // Labels are normally "0-C", but some builds print a
-                        // bare symbol. Requiring the '-' dropped those rows
-                        // entirely; fall back to the row's position for the
-                        // index, as the Python parser does.
-                        let atom_lbl = parts[0];
-                        let (idx, sym) = match atom_lbl.split_once('-') {
-                            Some((i, s)) => (parse_i32(i), s.to_string()),
-                            None => (Some(fmo_data.len() as i32), atom_lbl.to_string()),
-                        };
-                        if let (Some(idx), Some(hm), Some(hl), Some(lm), Some(ll)) = (
-                            idx,
-                            parse_f64(parts[1]),
-                            parse_f64(parts[2]),
-                            parse_f64(parts[3]),
-                            parse_f64(parts[4]),
-                        ) {
-                            fmo_data.push(ChargeEntry {
-                                atom_idx: idx,
-                                atom_sym: sym,
-                                charge: hm,
-                                homo_mulliken: Some(hm),
-                                homo_loewdin: Some(hl),
-                                lumo_mulliken: Some(lm),
-                                lumo_loewdin: Some(ll),
-                                ..Default::default()
-                            });
-                        }
-                    }
-                    curr += 1;
-                }
-                if !fmo_data.is_empty() {
-                    data.charges.insert("FMO".to_string(), fmo_data);
-                }
-            }
-        }
-    }
-
-    // -----------------------------------------------------------------------
     // parse_termination_status
     // -----------------------------------------------------------------------
     fn parse_termination_status(&self, data: &mut ParsedData) {
@@ -1259,62 +807,6 @@ impl<'a> OrcaRustParser<'a> {
                 }
             }
         }
-    }
-
-    // -----------------------------------------------------------------------
-    // parse_mayer_bond_orders
-    // -----------------------------------------------------------------------
-    /// "B(  0-C ,  1-C ) :   1.3925 B(  0-C ,  5-C ) :   1.3924 ..."
-    /// Stored with atom_idx1 < atom_idx2 (0-based). Last block wins.
-    fn parse_mayer_bond_orders(&self, data: &mut ParsedData) {
-        data.mayer_bond_orders.clear();
-        let mut start: Option<usize> = None;
-        for (i, line) in self.lines.iter().enumerate() {
-            if line.contains("Mayer bond orders") {
-                start = Some(i);
-            }
-        }
-        let start = match start {
-            Some(s) => s,
-            None => return,
-        };
-
-        let mut bonds: Vec<MayerBond> = Vec::new();
-        for j in (start + 1)..self.len() {
-            let line = self.get(j);
-            if line.trim().is_empty() {
-                break;
-            }
-            let mut matched = false;
-            for c in RE_MAYER_BOND.captures_iter(line) {
-                matched = true;
-                let (i1, s1, i2, s2, ord) = (
-                    c.get(1).and_then(|m| m.as_str().parse::<i32>().ok()),
-                    c.get(2).map(|m| m.as_str().to_string()),
-                    c.get(3).and_then(|m| m.as_str().parse::<i32>().ok()),
-                    c.get(4).map(|m| m.as_str().to_string()),
-                    c.get(5).and_then(|m| parse_f64(m.as_str())),
-                );
-                if let (Some(i1), Some(s1), Some(i2), Some(s2), Some(ord)) = (i1, s1, i2, s2, ord) {
-                    let (a1, sy1, a2, sy2) = if i1 > i2 {
-                        (i2, s2, i1, s1)
-                    } else {
-                        (i1, s1, i2, s2)
-                    };
-                    bonds.push(MayerBond {
-                        atom_idx1: a1,
-                        atom_sym1: sy1,
-                        atom_idx2: a2,
-                        atom_sym2: sy2,
-                        order: ord,
-                    });
-                }
-            }
-            if !matched && !bonds.is_empty() {
-                break;
-            }
-        }
-        data.mayer_bond_orders = bonds;
     }
 
     // -----------------------------------------------------------------------
@@ -1366,71 +858,6 @@ impl<'a> OrcaRustParser<'a> {
                     })
             })
             .collect();
-    }
-
-    // -----------------------------------------------------------------------
-    // parse_dipole
-    // -----------------------------------------------------------------------
-    fn parse_dipole(&self, data: &mut ParsedData) {
-        let candidates: Vec<usize> = self
-            .lines
-            .iter()
-            .enumerate()
-            .filter(|(_, l)| {
-                let uu = l.to_uppercase();
-                uu.contains("TOTAL DIPOLE MOMENT") && l.contains(':')
-            })
-            .map(|(i, _)| i)
-            .collect();
-
-        let idx = match candidates.last() {
-            Some(&i) => i,
-            None => return,
-        };
-        let line = self.get(idx);
-        if let Some(rest) = line.split(':').nth(1) {
-            let parts: Vec<&str> = rest.trim().split_whitespace().collect();
-            if parts.len() >= 3 {
-                if let (Some(x), Some(y), Some(z)) = (
-                    parse_f64(parts[0]),
-                    parse_f64(parts[1]),
-                    parse_f64(parts[2]),
-                ) {
-                    // Look up to 7 lines ahead for Magnitude (Debye) or Magnitude (a.u.)
-                    let mut mag_debye: Option<f64> = None;
-                    let mut mag_au: Option<f64> = None;
-                    for k in (idx + 1)..self.len().min(idx + 8) {
-                        let lk = self.get(k);
-                        if lk.contains("Magnitude") && lk.contains(':') {
-                            if let Some(val) =
-                                lk.split(':').nth(1).and_then(|s| parse_f64(s.trim()))
-                            {
-                                if lk.contains("Debye") {
-                                    mag_debye = Some(val);
-                                } else {
-                                    mag_au = Some(val);
-                                }
-                            }
-                        }
-                    }
-                    // ORCA prints the components in atomic units (e*a0) and
-                    // the magnitudes separately in both a.u. and Debye.
-                    // Taking whichever magnitude was found and pairing it
-                    // with the a.u. vector put the components and the
-                    // magnitude on different scales, and the UI labelled
-                    // both Debye.
-                    let mag_au = mag_au.unwrap_or_else(|| (x * x + y * y + z * z).sqrt());
-                    let mag_debye = mag_debye.unwrap_or(mag_au * AU_TO_DEBYE);
-                    data.dipole = Some(Dipole {
-                        x,
-                        y,
-                        z,
-                        magnitude_au: mag_au,
-                        magnitude_debye: mag_debye,
-                    });
-                }
-            }
-        }
     }
 
     // -----------------------------------------------------------------------
@@ -1848,20 +1275,6 @@ impl<'a> OrcaRustParser<'a> {
 // TDDFT helper — standalone fn avoids closure lifetime issues
 // ---------------------------------------------------------------------------
 
-/// Split a table row, separating a fused label such as "Cl101" from 100 on.
-fn starts_nbo_run(line: &str) -> bool {
-    line.to_uppercase()
-        .contains("N A T U R A L   A T O M I C   O R B I T A L")
-}
-
-fn split_atom_label(line: &str) -> Vec<String> {
-    RE_FUSED_LABEL
-        .replace(line, "$1 $2$3")
-        .split_whitespace()
-        .map(str::to_string)
-        .collect()
-}
-
 // ---------------------------------------------------------------------------
 // XYZ multi-frame parser
 // ---------------------------------------------------------------------------
@@ -2052,104 +1465,12 @@ fn to_python<'py>(py: Python<'py>, data: &ParsedData) -> PyResult<Bound<'py, PyD
     d.set_item("orbital_energies", &oe_list)?;
     d.set_item("mos", oe_list)?;
 
-    // charges (canonical Python insertion order)
-    let charges_dict = PyDict::new_bound(py);
-    const CHARGE_ORDER: [&str; 10] = [
-        "Mulliken",
-        "Loewdin",
-        "Hirshfeld",
-        "CHELPG",
-        "MBIS",
-        "MK",
-        "RESP",
-        "NBO",
-        "Mayer",
-        "FMO",
-    ];
-    let mut ordered_charge_keys: Vec<&String> = Vec::with_capacity(data.charges.len());
-    for name in &CHARGE_ORDER {
-        if let Some((k, _)) = data.charges.get_key_value(*name) {
-            ordered_charge_keys.push(k);
-        }
-    }
-    let mut extra_charge_keys: Vec<&String> = data
-        .charges
-        .keys()
-        .filter(|k| !CHARGE_ORDER.contains(&k.as_str()))
-        .collect();
-    extra_charge_keys.sort();
-    ordered_charge_keys.extend(extra_charge_keys);
-    for k in ordered_charge_keys {
-        let entries = &data.charges[k];
-        let el = PyList::empty_bound(py);
-        for e in entries {
-            let ed = PyDict::new_bound(py);
-            ed.set_item("atom_idx", e.atom_idx)?;
-            ed.set_item("atom_sym", e.atom_sym.clone())?;
-            ed.set_item("charge", e.charge)?;
-            if let Some(v) = e.spin {
-                ed.set_item("spin", v)?;
-            }
-            if let Some(v) = e.population {
-                ed.set_item("population", v)?;
-            }
-            if let Some(v) = e.valency {
-                ed.set_item("valency", v)?;
-            }
-            if let Some(v) = e.bonded_valency {
-                ed.set_item("bonded_valency", v)?;
-            }
-            if let Some(v) = e.free_valency {
-                ed.set_item("free_valency", v)?;
-            }
-            if let Some(v) = e.core {
-                ed.set_item("core", v)?;
-            }
-            if let Some(v) = e.valence {
-                ed.set_item("valence", v)?;
-            }
-            if let Some(v) = e.rydberg {
-                ed.set_item("rydberg", v)?;
-            }
-            if let Some(v) = e.total {
-                ed.set_item("total", v)?;
-            }
-            if let Some(v) = e.homo_mulliken {
-                ed.set_item("homo_mulliken", v)?;
-            }
-            if let Some(v) = e.homo_loewdin {
-                ed.set_item("homo_loewdin", v)?;
-            }
-            if let Some(v) = e.lumo_mulliken {
-                ed.set_item("lumo_mulliken", v)?;
-            }
-            if let Some(v) = e.lumo_loewdin {
-                ed.set_item("lumo_loewdin", v)?;
-            }
-            el.append(ed)?;
-        }
-        charges_dict.set_item(k, el)?;
-    }
-    d.set_item("charges", charges_dict)?;
-
-    // termination status / dispersion / mayer / energy components
+    // termination status / dispersion / energy components
     d.set_item("termination_status", &data.termination_status)?;
     match data.dispersion {
         Some(v) => d.set_item("dispersion", v)?,
         None => d.set_item("dispersion", py.None())?,
     }
-
-    let mayer_list = PyList::empty_bound(py);
-    for b in &data.mayer_bond_orders {
-        let bd = PyDict::new_bound(py);
-        bd.set_item("atom_idx1", b.atom_idx1)?;
-        bd.set_item("atom_sym1", &b.atom_sym1)?;
-        bd.set_item("atom_idx2", b.atom_idx2)?;
-        bd.set_item("atom_sym2", &b.atom_sym2)?;
-        bd.set_item("order", b.order)?;
-        mayer_list.append(bd)?;
-    }
-    d.set_item("mayer_bond_orders", mayer_list)?;
 
     let ec_list = PyList::empty_bound(py);
     for c in &data.energy_components {
@@ -2160,34 +1481,6 @@ fn to_python<'py>(py: Python<'py>, data: &ParsedData) -> PyResult<Bound<'py, PyD
         ec_list.append(cd)?;
     }
     d.set_item("energy_components", ec_list)?;
-
-    // dipole
-    match &data.dipole {
-        None => {
-            d.set_item("dipole", py.None())?;
-            d.set_item("dipoles", py.None())?;
-        }
-        Some(dip) => {
-            // Prefer ORCA's own pair of magnitudes for the scale factor so
-            // the vector stays consistent with what it printed.
-            let to_debye = if dip.magnitude_au > 1e-12 {
-                dip.magnitude_debye / dip.magnitude_au
-            } else {
-                AU_TO_DEBYE
-            };
-            let debye = [dip.x * to_debye, dip.y * to_debye, dip.z * to_debye];
-            let dd = PyDict::new_bound(py);
-            dd.set_item("vector_au", PyList::new_bound(py, [dip.x, dip.y, dip.z]))?;
-            dd.set_item("vector_debye", PyList::new_bound(py, debye))?;
-            dd.set_item("magnitude_au", dip.magnitude_au)?;
-            dd.set_item("magnitude_debye", dip.magnitude_debye)?;
-            // Back-compat aliases (Debye, matching the UI labels).
-            dd.set_item("vector", PyList::new_bound(py, debye))?;
-            dd.set_item("magnitude", dip.magnitude_debye)?;
-            d.set_item("dipole", &dd)?;
-            d.set_item("dipoles", dd)?;
-        }
-    }
 
     // nmr_shielding
     let nmr_s_list = PyList::empty_bound(py);

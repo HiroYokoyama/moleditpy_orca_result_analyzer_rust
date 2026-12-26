@@ -1,8 +1,8 @@
 # Python版との同期範囲
 
-同期元: [ORCA Result Analyzer 6.5.6](https://github.com/HiroYokoyama/moleditpy_orca_result_analyzer_plugin/tree/0456f1b5e5dd2431b564caa4e2d7a77ad33e51ff)
+同期元: [ORCA Result Analyzer 6.6.1](https://github.com/HiroYokoyama/moleditpy_orca_result_analyzer_plugin/tree/54850bcfc824b38d0c3a743bc9a19f76ef197665)
 
-コミット: `0456f1b5e5dd2431b564caa4e2d7a77ad33e51ff`。
+コミット: `54850bcfc824b38d0c3a743bc9a19f76ef197665`。
 「同一」は改行コードと `orca_result_analyzer` → `orca_result_analyzer_rust`
 のパッケージ名置換を除いた全文一致を意味します。UIや解析の変更は原則として
 Python版で行い、共通ファイルをコピーして維持します。
@@ -56,6 +56,7 @@ Python版で行い、共通ファイルをコピーして維持します。
 | `scan_map_dialog.py` | 同一 | パッケージ名の置換を除き全文一致。 |
 | `scf_analysis.py` | 同一 | パッケージ名の置換を除き全文一致。 |
 | `settings.py` | 同一 | パッケージ名の置換を除き全文一致。 |
+| `shift_buttons.py` | 同一 | パッケージ名の置換を除き全文一致。 |
 | `spectrum_widget.py` | 同一 | パッケージ名の置換を除き全文一致。 |
 | `tddft_analysis.py` | 同一 | パッケージ名の置換を除き全文一致。 |
 | `thermal_analysis.py` | 同一 | パッケージ名の置換を除き全文一致。 |
@@ -66,15 +67,15 @@ Python版で行い、共通ファイルをコピーして維持します。
 
 ## Rust用ラッパーで維持する差分
 
-- `parser.py`: `NATIVE_STEPS` の12節（基本情報、勾配、軌道エネルギー、MO係数、電荷、結合次数、双極子、
-  分散補正、エネルギー成分、NMR、基底、SCFの経過）は `orca_parser_rs` が一度に読みます。
+- `parser.py`: `NATIVE_STEPS` の9節（基本情報、勾配、軌道エネルギー、MO係数、分散補正、
+  エネルギー成分、NMR、基底、SCFの経過）は `orca_parser_rs` が一度に読みます。
   残りの節は共有mixinのPythonコードで読むため、Python版の修正がコピーだけで反映されます。
   ネイティブ解析の実行中は中断せず、前後と各節の境界でキャンセルを確認します。
 - `mo_engine.py`: `BasisSetEngine` の数値評価は `orca_mo_rs`。
   `CubeWriter`、`CalcWorker`、`read_generation_settings`、`UnsupportedBasisError`
   はPython版からコピーします。`shells`・`start_idx` と正規化ヘルパーも公開API互換のため
   維持し、実際の格子評価はRustで検証します。
-- `__init__.py`: 機能バージョンはPython版と同じ6.5.6です。現行PyO3ツールチェーンに
+- `__init__.py`: 機能バージョンはPython版と同じ6.6.1です。現行PyO3ツールチェーンに
   合わせ、Rust版の対応Python範囲は3.9–3.13です。
 
 ## README用画像
@@ -100,7 +101,7 @@ Python版で行い、共通ファイルをコピーして維持します。
 
 ## テストとデータ
 
-Python版の全105テストモジュールをコピーしています。
+Python版の全106テストモジュールをコピーしています。
 全テストコードはパッケージ名の置換以外は同一です。補助Pythonファイルとサンプル出力・
 cube・NOTICEを含む全ファイルを保持し、Rust固有のテストも追加で残します。
 `tools/sanitize_orca_output.py` も同期元のコピーです。
@@ -111,7 +112,7 @@ Python版のテストを弱めたり、Rust版に合わない数値検証を削�
 
 ## ネイティブ側の変更
 
-- `crates/orca_parser_rs/src/parser.rs`: 上の12節と複数フレームXYZを読みます。結果はPython版の
+- `crates/orca_parser_rs/src/parser.rs`: 上の9節と複数フレームXYZを読みます。結果はPython版の
   `OrcaParser` と同じ辞書で、`tests/sample_outputs` の全出力で一致します。
 - `crates/orca_mo_rs/src/mo_engine.rs`: `s〜i` の球面・Cartesian殻をcanonical版の順序と規格化で評価します。
   `evaluate_mos_on_grid` は複数軌道を一度に計算し、一括キューブ生成と電子密度が使います。

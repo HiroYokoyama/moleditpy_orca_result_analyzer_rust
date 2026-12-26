@@ -38,7 +38,7 @@ from matplotlib.backends.backend_qtagg import (
 from matplotlib.figure import Figure
 from .nmr_custom_ref_dialog import CustomReferenceDialog
 from .nmr_merge import _NMRMergeMixin, usable_merge_groups
-from .nmr_plot import _NMRPlotMixin
+from .nmr_plot import _NMRPlotMixin, splits
 from .nmr_export import _NMRExportMixin
 from . import PLUGIN_VERSION
 
@@ -236,7 +236,7 @@ class NMRDialog(QDialog, _NMRMergeMixin, _NMRPlotMixin, _NMRExportMixin):
         "207Pb": 55.70,
     }
 
-    def __init__(self, parent, data, couplings=None, file_path=None):
+    def __init__(self, parent, data, couplings=None, file_path=None, job=""):
         super().__init__(parent)
         self.setWindowTitle(f"Calculated NMR Spectrum (v{PLUGIN_VERSION})")
         self.resize(600, 850)  # More compact width
@@ -281,7 +281,7 @@ class NMRDialog(QDialog, _NMRMergeMixin, _NMRPlotMixin, _NMRExportMixin):
 
         # Settings file
         self.file_path = file_path
-        self.merged_peaks_file = self._merged_peaks_path(file_path, data)
+        self.merged_peaks_file = self._merged_peaks_path(file_path, data, job)
 
         self.settings_file = os.path.join(os.path.dirname(__file__), "settings.json")
 
@@ -1013,6 +1013,8 @@ class NMRDialog(QDialog, _NMRMergeMixin, _NMRPlotMixin, _NMRExportMixin):
         # Coupling simulation stays off until the user ticks "Simulate Coupling":
         # nmrsim is too slow on large molecules and merged peaks to run unasked.
         self.apply_filter()
+        if self.chk_show_all_labels.isChecked():
+            self.toggle_all_labels()
 
     def update_x_range_defaults(self, nucleus):
         """Set appropriate default X range based on nucleus type"""
@@ -1179,15 +1181,16 @@ class NMRDialog(QDialog, _NMRMergeMixin, _NMRPlotMixin, _NMRExportMixin):
             has_relevant_coupling = False
             if self.couplings:
                 current_indices = {d["atom_idx"] for d in self.displayed_data}
-                # Quick check if any displayed atom is involved in a coupling
-                # Optimize: check against set of coupled indices if possible, or loop
-                for c in self.couplings:
-                    if (
-                        c["atom_idx1"] in current_indices
-                        or c["atom_idx2"] in current_indices
-                    ):
-                        has_relevant_coupling = True
-                        break
+                symbols = {d["atom_idx"]: d.get("atom_sym") for d in self.data}
+                has_relevant_coupling = any(
+                    peak in current_indices
+                    and splits(symbols.get(peak), symbols.get(partner))
+                    for c in self.couplings
+                    for peak, partner in (
+                        (c["atom_idx1"], c["atom_idx2"]),
+                        (c["atom_idx2"], c["atom_idx1"]),
+                    )
+                )
 
             # Update UI state
             self.chk_real_spectrum.blockSignals(True)
@@ -1219,7 +1222,8 @@ class NMRDialog(QDialog, _NMRMergeMixin, _NMRPlotMixin, _NMRExportMixin):
             elif has_relevant_coupling:
                 self.chk_real_spectrum.setEnabled(True)
                 self.chk_real_spectrum.setToolTip(
-                    "Simulate multiplets using J-couplings (requires nmrsim)"
+                    "Split the peaks by the couplings to the same element, 19F and 31P. "
+                    "1H is decoupled in the spectra of the other elements."
                 )
                 # Auto-check logic removed from here to prevent forcing it on every redraw
             else:

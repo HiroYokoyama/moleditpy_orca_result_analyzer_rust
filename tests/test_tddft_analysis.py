@@ -841,5 +841,24 @@ class TestStatesOfSeveralMultiplicities(_TDDFTCase):
         )
 
 
+class TestZoomedSpectrum(_TDDFTCase):
+    def test_a_zoom_turns_the_automatic_ranges_off(self):
+        self.dlg.on_spectrum_range_changed(100.0, 300.0, 0.0, 0.5, True)
+        self.assertFalse(self.dlg.chk_auto_x.isChecked())
+        self.assertFalse(self.dlg.chk_auto_y.isChecked())
+        self.assertEqual(self.dlg.spin_x_max.value(), 300.0)
+        self.assertEqual(self.dlg.spin_y_max.value(), 0.5)
+
+    def test_a_redraw_leaves_them_on(self):
+        self.dlg.on_spectrum_range_changed(100.0, 300.0, 0.0, 0.5, False)
+        self.assertTrue(self.dlg.chk_auto_y.isChecked())
+
+    def test_another_unit_brings_the_automatic_intensity_back(self):
+        self.dlg.on_spectrum_range_changed(100.0, 300.0, 0.0, 0.5, True)
+        self.dlg.spectrum.y_unit = "of another quantity"
+        self.dlg.switch_spectrum_type()
+        self.assertTrue(self.dlg.chk_auto_y.isChecked())
+
+
 if __name__ == "__main__":
     unittest.main()

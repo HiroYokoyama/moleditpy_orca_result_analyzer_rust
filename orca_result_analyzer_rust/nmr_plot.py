@@ -64,6 +64,16 @@ except ImportError:
     VDW_RADII = {"H": 1.2 * 0.3, "C": 1.7 * 0.3, "N": 1.55 * 0.3, "O": 1.52 * 0.3}
 
 
+def splits(peak, partner):
+    """Whether nuclei of element *partner* split the peaks of element *peak*.
+
+    19F and 31P are spin 1/2 at about 100% abundance. 1H would split the other
+    nuclei too, but their spectra are usually recorded with 1H decoupled.
+    """
+    peak, partner = ((s or "").strip().upper() for s in (peak, partner))
+    return bool(peak) and (partner == peak or partner in ("F", "P"))
+
+
 class _NMRPlotMixin:
     def reset_zoom(self, event):
         """Reset plot zoom on double click"""
@@ -661,10 +671,8 @@ class _NMRPlotMixin:
                             other_item = next(
                                 (d for d in self.data if d["atom_idx"] == other), None
                             )
-                            if (
-                                other_item
-                                and other_item.get("atom_sym", "").strip().upper()
-                                == peak_nuc
+                            if other_item and splits(
+                                peak_nuc, other_item.get("atom_sym")
                             ):
                                 # Signed: the splitting is the size of the mean, not the mean size.
                                 pid = next(

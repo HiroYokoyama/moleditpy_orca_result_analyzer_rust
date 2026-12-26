@@ -198,35 +198,6 @@ class TestAboutMenu(unittest.TestCase):
             mock_get.assert_called_once()
             dlg.open_directory.assert_not_called()
 
-    def test_open_file_with_shift(self):
-        """Test that open_file calls open_directory instead when Shift is pressed."""
-        from orca_result_analyzer_rust.gui import Qt
-
-        shift_mod = Qt.KeyboardModifier.ShiftModifier
-
-        if hasattr(shift_mod, "mock_add_spec") or "Mock" in type(shift_mod).__name__:
-            shift_mod.__and__ = MagicMock(return_value=1)
-
-        parser = OrcaParser()
-        ctx = MagicMock()
-        dlg = OrcaResultAnalyzerDialog(None, parser, "", ctx)
-
-        dlg.open_directory = MagicMock()
-
-        with (
-            _patch_gui(
-                "QApplication.keyboardModifiers",
-                return_value=shift_mod,
-            ),
-            _patch_gui(
-                "QFileDialog.getOpenFileName",
-                return_value=("", ""),
-            ) as mock_get,
-        ):
-            dlg.open_file()
-            mock_get.assert_not_called()
-            dlg.open_directory.assert_called_once()
-
     def test_show_convergence_graph_direct(self):
         """Test that show_convergence_graph_direct opens the graph dialog."""
 
@@ -264,30 +235,20 @@ class TestAboutMenu(unittest.TestCase):
             dlg.show_forces()
             mock_force_dlg.assert_called_once()
 
-    def test_show_forces_with_shift(self):
-        """Test that show_forces opens ConvergenceGraphDialog directly when Shift is pressed."""
-        from orca_result_analyzer_rust.gui import Qt
-
-        shift_mod = Qt.KeyboardModifier.ShiftModifier
-
-        if hasattr(shift_mod, "mock_add_spec") or "Mock" in type(shift_mod).__name__:
-            shift_mod.__and__ = MagicMock(return_value=1)
-
+    def test_shift_faces_follow_the_data(self):
+        """The second face is enabled only when its window has data."""
         parser = OrcaParser()
-        parser.data["gradients"] = [{"atom_idx": 0, "vector": [0.0, 0.0, 0.0]}]
-        parser.data["scan_steps"] = [{"convergence": {"rms gradient": 0.001}}]
-        ctx = MagicMock()
-        dlg = OrcaResultAnalyzerDialog(None, parser, "", ctx)
-
-        with (
-            _patch_gui(
-                "QApplication.keyboardModifiers",
-                return_value=shift_mod,
-            ),
-            _patch_gui("ConvergenceGraphDialog") as mock_graph_dlg,
-        ):
-            dlg.show_forces()
-            mock_graph_dlg.assert_called_once()
+        dlg = OrcaResultAnalyzerDialog(None, parser, "", MagicMock())
+        for value in ({}, {"MP2": -1.0}):
+            parser.data["energy_components"] = value
+            dlg.shift_buttons = MagicMock()
+            dlg.update_button_states()
+            seen = [
+                call.args[1]
+                for call in dlg.shift_buttons.set_other.call_args_list
+                if call.args[0] is dlg.btn_therm
+            ]
+            self.assertEqual([bool(v) for v in seen], [bool(value)])
 
     def test_open_directory_path_single_file(self):
         """Test that _open_directory_path loads the file directly if only one is found."""

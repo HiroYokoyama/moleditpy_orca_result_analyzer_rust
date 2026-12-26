@@ -204,9 +204,7 @@ def summary_lines(path, data):
             f"multiplicity {data.get('mult', 1)}"
         )
     if data.get("scf_energy") is not None:
-        lines.append(
-            f"Energy:      {data['scf_energy']:.10f} Eh (final single point)"
-        )
+        lines.append(f"Energy:      {data['scf_energy']:.10f} Eh (final single point)")
     s2 = data.get("spin_s2")
     if isinstance(s2, dict) and s2.get("actual") is not None:
         lines.append(f"<S**2>:      {s2['actual']:.4f} (ideal {s2.get('ideal')})")
@@ -218,7 +216,11 @@ def summary_lines(path, data):
         )
     dipole = data.get("dipole")
     if isinstance(dipole, dict) and dipole.get("magnitude_debye") is not None:
-        lines.append(f"Dipole:      {dipole['magnitude_debye']:.4f} D")
+        text = f"Dipole:      {dipole['magnitude_debye']:.4f} D"
+        others = (data.get("dipole_densities") or [])[1:]
+        for label, other in others:
+            text += f", {other['magnitude_debye']:.4f} D ({label})"
+        lines.append(text)
     steps = data.get("scan_steps") or []
     if steps:
         kinds = Counter(step.get("type", "step") for step in steps)

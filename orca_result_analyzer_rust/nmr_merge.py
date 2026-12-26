@@ -21,8 +21,8 @@ def usable_merge_groups(merged_peaks, data):
 
 class _NMRMergeMixin:
     @staticmethod
-    def _merged_peaks_path(file_path, data):
-        """Path of the merged-peaks JSON for this result.
+    def _merged_peaks_path(file_path, data, job=""):
+        """Path of the merged-peaks JSON for this result, or for *job* of its file.
 
         Without a file path the old code used one shared fallback file, so
         merges saved for one molecule silently applied to (and were
@@ -32,7 +32,7 @@ class _NMRMergeMixin:
         if file_path:
             base_name = os.path.splitext(os.path.basename(file_path))[0]
             return os.path.join(
-                os.path.dirname(file_path), f"{base_name}-nmr_peak_info.json"
+                os.path.dirname(file_path), f"{base_name}{job}-nmr_peak_info.json"
             )
         payload = json.dumps(
             [

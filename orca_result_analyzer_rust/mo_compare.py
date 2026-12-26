@@ -577,7 +577,7 @@ class MOCompareDialog(QDialog):
         # comparison and double-draw slot 1.
         self._remove_actors("mo_iso")
 
-        shown, missing = 0, 0
+        shown = missing = unreadable = 0
         for slot in self.slots:
             if not slot.is_on():
                 self._remove_actors(slot.prefix)
@@ -592,6 +592,8 @@ class MOCompareDialog(QDialog):
             vis = CubeVisualizer(mw)
             if not vis.load_file(path):
                 self._remove_actors(slot.prefix)
+                self.parent_dlg.mark_unreadable(path)
+                unreadable += 1
                 continue
             vis.show_iso(
                 slot.spin_iso.value(),
@@ -615,6 +617,8 @@ class MOCompareDialog(QDialog):
         msg = f"Showing {shown} orbital(s)."
         if missing:
             msg += f" {missing} cube(s) still missing."
+        if unreadable:
+            msg += f" {unreadable} cube file(s) could not be read."
         self.lbl_status.setText(msg)
         self.save_settings()
         # Last, so the button always reflects what is actually on screen.
