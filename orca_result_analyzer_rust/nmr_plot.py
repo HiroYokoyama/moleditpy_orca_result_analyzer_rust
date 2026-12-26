@@ -9,19 +9,18 @@ from PySide6.QtCore import Qt
 import pyvista as pv
 import numpy as np
 
-try:
-    from nmrsim.firstorder import multiplet as first_order_multiplet
-except ImportError as e:
-    logging.warning("NMR: nmrsim not available — multiplet simulation disabled (%s)", e)
-    first_order_multiplet = None
-
 from matplotlib.ticker import MaxNLocator
 
 from .utils import notify
 from .nmr_merge import usable_merge_groups
+from .nmr_multiplets import first_order_multiplet, lorentzians
+from .nmr_second_order import (
+    MAX_PAIRS_UNASKED,
+    SecondOrder,
+    load_spectrum,
+    save_spectrum,
+)
 
-# Lines x grid points broadcast at once: bounds memory and cancel latency
-_BROADCAST_BUDGET = 2_000_000
 # Grid spacing as a fraction of the line width, and the grid size bounds
 _POINTS_PER_WIDTH = 10
 _MIN_POINTS = 8192
@@ -29,28 +28,23 @@ _MAX_POINTS = 2**19
 
 
 def _simulate_lineshape(specs, x_grid, width_hz, cancel):
-    """Sum nmrsim first-order multiplets as Lorentzians on x_grid; None if cancelled.
+    """Sum first-order multiplets as Lorentzians on x_grid; None if cancelled.
 
-    specs is [(centre_hz, intensity, [(J, n_nuclei), ...]), ...]. The line
-    shape is nmrsim's lorentz(), evaluated directly on the plot grid.
+    specs is [(centre_hz, intensity, [(J, n_nuclei), ...]), ...].
     """
-    y = np.zeros_like(x_grid)
-    hw2 = (0.5 * width_hz) ** 2
-    scale = 0.5 / width_hz
-    chunk = max(1, _BROADCAST_BUDGET // max(1, len(x_grid)))
+    multiplets = []
     for centre, intensity, couplings in specs:
         if cancel.is_set():
             return None
-        peaks = np.asarray(
-            first_order_multiplet((centre, intensity), couplings), dtype=float
+        multiplets.append(
+            first_order_multiplet((centre, intensity), couplings, width_hz / 100)
         )
-        for i in range(0, len(peaks), chunk):
-            if cancel.is_set():
-                return None
-            v0 = peaks[i : i + chunk, 0][:, None]
-            amp = peaks[i : i + chunk, 1][:, None]
-            y += (scale * amp * hw2 / (hw2 + (x_grid - v0) ** 2)).sum(axis=0)
-    return y
+    return _draw(multiplets, x_grid, width_hz, cancel)
+
+
+def _draw(multiplets, x_grid, width_hz, cancel):
+    lines, heights = (np.concatenate(part) for part in zip(*multiplets))
+    return lorentzians(lines, heights, x_grid, width_hz, cancel.is_set)
 
 
 # Import RDKit for VDW radii calculation
@@ -82,6 +76,7 @@ class _NMRPlotMixin:
 
     def plot_spectrum(self):
         """Draw the NMR stick spectrum"""
+        self._second_order_drawn = None
         self.figure.clear()
         ax = self.figure.add_subplot(111)
 
@@ -507,15 +502,114 @@ class _NMRPlotMixin:
         if getattr(self, "canvas", None) is not None:
             self.canvas.draw_idle()
 
-    def _run_coupling_simulation(self, specs, x_grid, width_hz):
+    def _second_order_cache(self):
+        """Lines of the last second-order spectra of this window, by their key."""
+        return self.__dict__.setdefault("_second_order_lines", {})
+
+    def calculate_second_order(self):
+        """Calculate a second-order spectrum that was too large to start unasked."""
+        self._second_order_asked = True
+        try:
+            self.plot_spectrum()
+        finally:
+            self._second_order_asked = False
+
+    def _second_order_conditions(self):
+        """The settings of the window that belong to a second-order spectrum."""
+        return {
+            "nucleus": self.current_nucleus,
+            "reference": self.combo_ref.currentText(),
+            "delta_ref": self.delta_ref,
+            "sigma_ref": self.sigma_ref,
+            "auto_range": self.chk_auto_x.isChecked(),
+            "x_max": self.spin_x_max.value(),
+            "x_min": self.spin_x_min.value(),
+            "mhz": self.spin_mhz.value(),
+            "width": self.spin_real_width.value(),
+        }
+
+    def save_second_order(self):
+        """Keep the latest second-order spectrum and its conditions beside the output."""
+        path = getattr(self, "second_order_file", None)
+        key = self.__dict__.get("_second_order_latest")
+        lines = self._second_order_cache().get(key)
+        if not path or lines is None:
+            return
+        # Another field or nucleus may be on screen by now: keep those of the lines.
+        if self.__dict__.get("_second_order_drawn") == key:
+            self._second_order_kept = self._second_order_conditions()
+        shown = self.chk_real_spectrum.isChecked() and self.chk_second_order.isChecked()
+        state = (key, dict(self._second_order_kept, shown=shown))
+        if state == self.__dict__.get("_second_order_saved"):
+            return
+        try:
+            save_spectrum(path, key, lines, state[1])
+            self._second_order_saved = state
+        except (OSError, TypeError, ValueError) as e:
+            logging.warning("NMR: keeping the spectrum in %s failed: %s", path, e)
+
+    def restore_second_order(self):
+        """Show the spectrum kept by save_second_order again, without calculating."""
+        kept = load_spectrum(getattr(self, "second_order_file", None))
+        if kept is None:
+            return
+        key, lines, conditions = kept
+        button = self.nucleus_buttons.get(conditions.get("nucleus"))
+        if button is None:
+            return
+        self._second_order_cache()[key] = lines
+        self._second_order_latest = key
+        self._second_order_saved = (key, conditions)
+        self._second_order_kept = conditions
+        self._restoring = True
+        try:
+            button.setChecked(True)
+            index = self.combo_ref.findText(str(conditions.get("reference")))
+            if index >= 0:
+                self.combo_ref.setCurrentIndex(index)
+            reference = [
+                float(conditions.get(name, getattr(self, name)))
+                for name in ("delta_ref", "sigma_ref")
+            ]
+            if reference != [self.delta_ref, self.sigma_ref]:
+                self.combo_ref.setCurrentIndex(self.combo_ref.findText("Custom"))
+                self.spin_delta_ref.setValue(reference[0])
+                self.spin_sigma_ref.setValue(reference[1])
+            for name, spin in (
+                ("x_max", self.spin_x_max),
+                ("x_min", self.spin_x_min),
+                ("mhz", self.spin_mhz),
+                ("width", self.spin_real_width),
+            ):
+                spin.setValue(float(conditions.get(name, spin.value())))
+            self.chk_auto_x.setChecked(bool(conditions.get("auto_range")))
+            if conditions.get("shown") and self.chk_real_spectrum.isEnabled():
+                # The spectrum is drawn once, by the second of the two.
+                self.chk_second_order.setChecked(True)
+                self.chk_real_spectrum.setChecked(True)
+        except (TypeError, ValueError) as e:
+            logging.warning(
+                "NMR: restoring the conditions %s failed: %s", conditions, e
+            )
+        finally:
+            self._restoring = False
+
+    def _run_coupling_simulation(self, specs, x_grid, width_hz, second_order=None):
         """Simulate on a worker thread behind a cancellable dialog; None if cancelled."""
         cancel = threading.Event()
         done = threading.Event()
         result = {}
+        progress = {}
+        cache = self._second_order_cache()
 
         def work():
             try:
-                result["y"] = _simulate_lineshape(specs, x_grid, width_hz, cancel)
+                if second_order is None:
+                    result["y"] = _simulate_lineshape(specs, x_grid, width_hz, cancel)
+                    return
+                multiplets = second_order.solve(cache, cancel, progress)
+                if multiplets is not None:
+                    result["y"] = _draw(multiplets, x_grid, width_hz, cancel)
             # worker-thread top level: an uncaught error would leave the dialog spinning
             except Exception as e:  # pylint: disable=broad-exception-caught
                 logging.error(
@@ -528,7 +622,10 @@ class _NMRPlotMixin:
 
         busy = QProgressDialog(
             "Simulating J-coupling...\n"
-            "Large molecules and merged peaks can take a while.",
+            "Large molecules and merged peaks can take a while."
+            if second_order is None
+            else "Calculating the second-order spectrum...\n"
+            f"{len(second_order.peaks)} peaks, {len(second_order.links)} coupled pairs",
             "Cancel",
             0,
             0,
@@ -550,6 +647,9 @@ class _NMRPlotMixin:
         busy.show()
         try:
             while not done.wait(0.03) and not cancel.is_set():
+                if progress.get("total", 0) > 1:
+                    busy.setMaximum(progress["total"])
+                    busy.setValue(progress["done"])
                 QApplication.processEvents()
         finally:
             # Qt emits canceled when close() dismisses the dialog too. Only
@@ -561,16 +661,48 @@ class _NMRPlotMixin:
 
         if cancel.is_set():
             return None
+        if second_order is not None and second_order.key in cache:
+            self._second_order_drawn = second_order.key
+            if self.__dict__.get("_second_order_latest") != second_order.key:
+                self._second_order_latest = second_order.key
+                self.save_second_order()
+        if "y" not in result:
+            notify(self, "The coupling simulation failed. See the log.", 5000)
         return result.get("y", np.zeros_like(x_grid))
 
-    def _cancel_coupling_simulation(self):
-        """Fall back to the stick spectrum after the user cancelled the simulation."""
-        self.chk_real_spectrum.blockSignals(True)
-        self.chk_real_spectrum.setChecked(False)
-        self.chk_real_spectrum.blockSignals(False)
+    def _cancel_coupling_simulation(self, second_order=False):
+        """Go back to the first order, or to the sticks, after the user cancelled."""
+        box = self.chk_second_order if second_order else self.chk_real_spectrum
+        box.blockSignals(True)
+        box.setChecked(False)
+        box.blockSignals(False)
         self.toggle_simulation_controls()
-        notify(self, "Coupling simulation cancelled.", 5000)
+        notify(
+            self,
+            "Second-order calculation cancelled."
+            if second_order
+            else "Coupling simulation cancelled.",
+            5000,
+        )
         self.plot_spectrum()
+
+    def _peak_couplings(self, atom_indices, by_atom, symbols, group_of):
+        """{first atom of the partner: (mean J with its sign, nuclei)} of one peak."""
+        own = set(atom_indices)
+        nucleus = symbols.get(atom_indices[0])
+        values, sizes = {}, {}
+        for atom in atom_indices:
+            for other, j in by_atom.get(atom, ()):
+                if other in own or other not in symbols:
+                    continue
+                if splits(nucleus, symbols[other]):
+                    group = group_of.get(other, [other])
+                    values.setdefault(min(group), []).append(j)
+                    sizes[min(group)] = len(group)
+        # The mean of the couplings that are printed: often only a part of them
+        # is (selected nuclei, symmetry), and a sum over all pairs is too small.
+        # With the sign: the splitting is the size of the mean, not the mean size.
+        return {k: (sum(v) / len(v), sizes[k]) for k, v in values.items()}
 
     def plot_real_spectrum(self, ax):
         """Draw the spectrum with J-coupling applied"""
@@ -634,77 +766,77 @@ class _NMRPlotMixin:
         )
 
         # --- J-coupling and multiplet construction ---
-        groups = usable_merge_groups(self.merged_peaks, self.data)
-        atom_to_group_size = {
-            idx: len(g["indices"]) for g in groups for idx in g["indices"]
+        coupled = (
+            getattr(self, "chk_real_spectrum", None) is not None
+            and self.chk_real_spectrum.isChecked()
+        )
+        by_atom = {}
+        for c in self.couplings if coupled else ():
+            a, b = c["atom_idx1"], c["atom_idx2"]
+            by_atom.setdefault(a, []).append((b, c["coupling"]))
+            by_atom.setdefault(b, []).append((a, c["coupling"]))
+        symbols = {d["atom_idx"]: d.get("atom_sym") for d in self.data}
+        group_of = {
+            idx: g["indices"]
+            for g in usable_merge_groups(self.merged_peaks, self.data)
+            for idx in g["indices"]
         }
-        all_multiplets = []
-
-        for shift, intensity, _is_merged, atom_indices in peaks_to_simulate:
-            peak_atoms_set = set(atom_indices)
-            rep_item = next(
-                (d for d in self.data if d.get("atom_idx", None) == atom_indices[0]),
-                None,
-            )
-            peak_nuc = rep_item.get("atom_sym", "").strip().upper() if rep_item else ""
-
-            couplings_list = []
-
-            # Coupling calculation
-            if (
-                getattr(self, "chk_real_spectrum", None) is not None
-                and self.chk_real_spectrum.isChecked()
-            ):
-                partner_j_values = {}
-                partner_multiplicity = {}
-
-                for atom_idx in atom_indices:
-                    for c in self.couplings:
-                        other = (
-                            c["atom_idx2"]
-                            if c["atom_idx1"] == atom_idx
-                            else (
-                                c["atom_idx1"] if c["atom_idx2"] == atom_idx else None
-                            )
-                        )
-                        if other is not None and other not in peak_atoms_set:
-                            other_item = next(
-                                (d for d in self.data if d["atom_idx"] == other), None
-                            )
-                            if other_item and splits(
-                                peak_nuc, other_item.get("atom_sym")
-                            ):
-                                # Signed: the splitting is the size of the mean, not the mean size.
-                                pid = next(
-                                    (
-                                        min(g["indices"])
-                                        for g in groups
-                                        if other in g["indices"]
-                                    ),
-                                    other,
-                                )
-                                if pid not in partner_j_values:
-                                    partner_j_values[pid] = []
-                                partner_j_values[pid].append(c["coupling"])
-                                partner_multiplicity[pid] = atom_to_group_size.get(
-                                    other, 1
-                                )
-
-                for pid, j_list in partner_j_values.items():
-                    n_partner = partner_multiplicity[pid]
-                    # Average over the couplings ORCA actually printed, not
-                    # over the theoretical pair count: it commonly reports a
-                    # subset (nucleus selection, symmetry-unique pairs), and
-                    # dividing by the full count scaled J down towards zero
-                    # and collapsed the multiplet.
-                    avg_J = abs(sum(j_list) / len(j_list))
-                    if avg_J > 0.1:
-                        couplings_list.append((avg_J, n_partner))
-
-            # The splitting itself is exponential, so it runs on the worker
+        peak_of = {idx: k for k, p in enumerate(peaks_to_simulate) for idx in p[3]}
+        all_multiplets, second_order_peaks, links = [], [], {}
+        others = {}  # {first atom: its couplings} of the 19F and 31P partners
+        for k, (shift, intensity, _is_merged, atoms) in enumerate(peaks_to_simulate):
+            found = {
+                partner: (j, count)
+                for partner, (j, count) in self._peak_couplings(
+                    atoms, by_atom, symbols, group_of
+                ).items()
+                if abs(j) > 0.1
+            }
+            centre = shift * spectrometer_freq
             all_multiplets.append(
-                (shift * spectrometer_freq, intensity, couplings_list)
+                (centre, intensity, [(abs(j), count) for j, count in found.values()])
             )
+            for partner, (j, _count) in found.items():
+                if partner not in peak_of:
+                    others.setdefault(partner, {})[k] = j
+                    continue
+                links[tuple(sorted((k, peak_of[partner])))] = j
+            second_order_peaks.append(
+                (centre, intensity, len(atoms), symbols.get(atoms[0]))
+            )
+        # They mix the drawn peaks too, so they are spins of the system as well.
+        sigma = {d["atom_idx"]: d.get("shielding", 0.0) for d in self.data}
+        place = {atom: len(peaks_to_simulate) + n for n, atom in enumerate(others)}
+        for atom, own in others.items():
+            atoms = group_of.get(atom, [atom])
+            element = symbols[atom]
+            field = base_freq_mhz * abs(self.GAMMA[element]) / self.GAMMA["H"]
+            centre = -field * sum(sigma[a] for a in atoms) / len(atoms)
+            second_order_peaks.append((centre, 0.0, len(atoms), element))
+            links.update({(k, place[atom]): j for k, j in own.items()})
+            for partner, (j, _count) in self._peak_couplings(
+                atoms, by_atom, symbols, group_of
+            ).items():
+                if partner in place:
+                    links[tuple(sorted((place[atom], place[partner])))] = j
+
+        second_order, waiting = None, False
+        second_order_box = getattr(self, "chk_second_order", None)
+        if links and second_order_box is not None:
+            # "is True": the box of a test stub answers with a truthy mock.
+            if second_order_box.isChecked() is True:
+                second_order = SecondOrder(second_order_peaks, links, width_hz)
+                # Opening a window must not start a calculation of any size.
+                limit = 0 if getattr(self, "_restoring", False) else MAX_PAIRS_UNASKED
+                waiting = (
+                    len(links) > limit
+                    and second_order.key not in self._second_order_cache()
+                    and not getattr(self, "_second_order_asked", False)
+                )
+        if getattr(self, "btn_calculate", None) is not None:
+            self.btn_calculate.setEnabled(waiting)
+        if waiting:
+            second_order = None
 
         # --- Plot range ---
         if self.chk_auto_x.isChecked():
@@ -741,18 +873,21 @@ class _NMRPlotMixin:
         y_total = np.zeros_like(x_hz_grid)
         gamma = width_hz / 2.0
 
-        # --- nmrsim, or the Lorentzian fallback ---
-        nmrsim_success = False
-        if all_multiplets and first_order_multiplet is not None:
-            y_sim = self._run_coupling_simulation(all_multiplets, x_hz_grid, width_hz)
+        # --- Multiplets, or plain Lorentzians when none is in view ---
+        simulated = False
+        if all_multiplets:
+            extra = {} if second_order is None else {"second_order": second_order}
+            y_sim = self._run_coupling_simulation(
+                all_multiplets, x_hz_grid, width_hz, **extra
+            )
             if y_sim is None:
-                self._cancel_coupling_simulation()
+                self._cancel_coupling_simulation(**{k: True for k in extra})
                 return
             y_total = y_sim
             if np.max(y_total) >= 1e-9:
-                nmrsim_success = True
+                simulated = True
 
-        if not nmrsim_success:
+        if not simulated:
             all_peaks = []
             for p in peaks_to_simulate:
                 freq = p[0] * spectrometer_freq
@@ -777,6 +912,17 @@ class _NMRPlotMixin:
             y_total = y_total / np.max(y_total) * max_p
 
         ax.plot(x_hz_grid / spectrometer_freq, y_total, "b-", linewidth=1.2)
+        if waiting:
+            ax.text(
+                0.5,
+                0.97,
+                f"First order shown: {len(links)} coupled pairs. "
+                'Press "Calculate" for the second order.',
+                ha="center",
+                va="top",
+                fontsize=8,
+                transform=ax.transAxes,
+            )
         if np.max(y_total) > 0:
             ax.set_ylim(0, np.max(y_total) * 1.3)
 

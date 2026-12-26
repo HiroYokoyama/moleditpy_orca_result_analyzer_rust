@@ -71,12 +71,9 @@ class TestSimulatedNMRPeakHeights(unittest.TestCase):
         self.dlg.spin_x_min.setValue(-1.0)
         self.dlg.spin_mhz.setValue(400.0)
         self.dlg.spin_real_width.setValue(1.0)
-        for p in (
-            patch.object(NP, "first_order_multiplet", lambda sig, cpl: [sig]),
-            patch.object(NP, "QProgressDialog", _FakeProgress),
-        ):
-            p.start()
-            self.addCleanup(p.stop)
+        progress = patch.object(NP, "QProgressDialog", _FakeProgress)
+        progress.start()
+        self.addCleanup(progress.stop)
 
     def _height_near(self, delta, half_window=0.05):
         line = self.dlg.figure.axes[0].lines[0]

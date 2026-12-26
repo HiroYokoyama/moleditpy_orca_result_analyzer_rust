@@ -167,9 +167,8 @@ class TestStaleMergeGroups(unittest.TestCase):
             raise RuntimeError("stop after the multiplets are built")
 
         dlg._run_coupling_simulation = run
-        with patch.object(NP, "first_order_multiplet", object()):
-            with self.assertRaises(RuntimeError):
-                NMRDialog.plot_real_spectrum(dlg, MagicMock())
+        with self.assertRaises(RuntimeError):
+            NMRDialog.plot_real_spectrum(dlg, MagicMock())
         couplings = sorted(tuple(c) for _, _, cpl in captured for c in cpl)
         self.assertEqual(couplings, [(7.0, 1), (7.0, 1)])
 
@@ -218,10 +217,7 @@ class TestStaleMergeGroups(unittest.TestCase):
             raise RuntimeError("stop after the multiplets are built")
 
         dlg._run_coupling_simulation = run
-        with (
-            patch.object(NP, "first_order_multiplet", object()),
-            self.assertRaises(RuntimeError),
-        ):
+        with self.assertRaises(RuntimeError):
             NMRDialog.plot_real_spectrum(dlg, MagicMock())
         return [c for _, _, cpl in captured for c in cpl]
 
