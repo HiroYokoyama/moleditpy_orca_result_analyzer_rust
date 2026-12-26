@@ -5,8 +5,8 @@
 All tests run headlessly without a display server and without requiring PyQt6,
 PySide6, or a GPU.  PyQt6 and `matplotlib.backends.backend_qtagg` are stubbed
 at module level in tests that need them.  `parser.py` and `utils.py` are
-loaded directly via `importlib.util` with no stubs at all, since they have
-no Qt or third-party dependencies.
+loaded directly via `importlib.util` with no stubs at all, since they need no
+Qt.  `parser.py` needs the compiled `orca_parser_rs` extension.
 
 All canonical Python tests and sample fixtures are synchronized. Native-only
 MO/parser regression tests remain alongside them. Python tests remain identical after the package-name substitution.
@@ -27,7 +27,7 @@ python run_tests.py tests/test_parser.py -v
 python run_tests.py tests/test_parser.py::TestParseBasic::test_scf_energy -v
 
 # Run with coverage
-python run_tests.py tests/ --cov=orca_result_analyzer --cov-report=term-missing
+python run_tests.py tests/ --cov=orca_result_analyzer_rust --cov-report=term-missing
 ```
 
 ## Test Files
@@ -42,10 +42,10 @@ python run_tests.py tests/ --cov=orca_result_analyzer --cov-report=term-missing
 ---
 
 ### test_parser.py
-**OrcaParser — pure Python, no stubs required**
+**OrcaParser (Rust-backed) — no stubs required**
 
-`parser.py` imports only `re` and `logging`, so `OrcaParser` is loaded directly
-without any stubs.  Each test class calls a single `parse_*` method in isolation
+`parser.py` wraps the compiled `orca_parser_rs` extension and needs no Qt, so
+`OrcaParser` is loaded directly without any stubs.  Each test class calls a single `parse_*` method in isolation
 using minimal ORCA output snippets as input.
 
 | Class | Methods tested |

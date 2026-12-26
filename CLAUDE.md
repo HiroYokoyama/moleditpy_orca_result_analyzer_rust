@@ -85,12 +85,10 @@ a real binding at collection and defeats those stubs (spurious failures /
 segfaults), so **use `run_tests.py`** (it sets `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1`),
 not raw `pytest`. CI installs no Qt binding, so it is unaffected.
 
-Test split mirrors the source split: **keep the engine tests** here
-(`test_parser*.py`, `test_cube_and_mo.py` — they validate the Rust engine's
-output); the dialog/gui/init/utils tests are synced from the Python plugin (they
-feed synthetic parser data, so they are engine-independent). When bringing a
-Python test over, rewrite the package name `orca_result_analyzer` →
-`orca_result_analyzer_rust`.
+All canonical Python test modules and fixtures are copied into `tests/`, with the
+package name rewritten (`orca_result_analyzer` -> `orca_result_analyzer_rust`); do
+not diverge them. Native-only tests (for example `test_mo_engine_shells.py` and
+`test_native_result_audit.py`) are local. See `PYTHON_SYNC.md`.
 
 ## CI (`.github/workflows/`)
 
