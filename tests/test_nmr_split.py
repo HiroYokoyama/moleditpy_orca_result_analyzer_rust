@@ -20,8 +20,10 @@ _EXPECTED = {
         N._NMRMergeMixin,
         [
             "_merged_peaks_path",
+            "auto_merge_peaks",
             "merge_selected_peaks",
             "unmerge_selected_peaks",
+            "_show_merges",
             "_mark_merges_dirty",
             "save_merges_clicked",
             "save_merged_peaks",

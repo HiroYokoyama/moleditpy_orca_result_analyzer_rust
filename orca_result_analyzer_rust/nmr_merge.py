@@ -5,7 +5,27 @@ import os
 import json
 import logging
 from PySide6.QtWidgets import QMessageBox
-from .utils import save_json_atomic, notify
+from .nmr_equivalence import equivalent_atoms
+from .utils import determine_bonds_without_dummies, notify, save_json_atomic
+
+
+def find_bonds(symbols, coords):
+    """Bonds of a structure as pairs of atom indices; empty if RDKit finds none."""
+    try:
+        from rdkit import Chem
+        from rdkit.Geometry import Point3D  # pylint: disable=no-name-in-module
+
+        mol = Chem.RWMol()  # pylint: disable=no-member
+        conformer = Chem.Conformer(len(symbols))  # pylint: disable=no-member
+        for symbol, (x, y, z) in zip(symbols, coords):
+            index = mol.AddAtom(Chem.Atom(symbol))  # pylint: disable=no-member
+            conformer.SetAtomPosition(index, Point3D(float(x), float(y), float(z)))
+        mol.AddConformer(conformer)
+        determine_bonds_without_dummies(mol, bond_orders=False)
+        return [(b.GetBeginAtomIdx(), b.GetEndAtomIdx()) for b in mol.GetBonds()]
+    except (ImportError, RuntimeError, TypeError, ValueError) as e:
+        logging.warning("NMR: finding the bonds of the structure failed: %s", e)
+        return []
 
 
 def usable_merge_groups(merged_peaks, data):
@@ -128,14 +148,63 @@ class _NMRMergeMixin:
         self._mark_merges_dirty()
 
         # 6. UI cleanup
-        self.clear_peak_selection()
+        self._show_merges()
         notify(
             self,
             f"Merged {len(selected_indices)} atoms into one peak (not saved yet).",
             5000,
         )
 
-        self.recalc()
+    def auto_merge_peaks(self):
+        """Merge and save the atoms that are equivalent by the bonds and the structure."""
+        parser_data = getattr(getattr(self.parent_dlg, "parser", None), "data", {})
+        ghosts = parser_data.get("atom_ghost") or []
+        symbols = [
+            "*" if k < len(ghosts) and ghosts[k] else symbol.capitalize()
+            for k, symbol in enumerate(parser_data.get("atoms") or [])
+        ]
+        coords = parser_data.get("coords") or []
+        atoms = {
+            d["atom_idx"]: d["atom_sym"].capitalize()
+            for d in self.data
+            if d.get("atom_sym") and not d.get("ghost")
+        }
+        in_structure = all(
+            0 <= idx < len(symbols) and symbols[idx] == symbol
+            for idx, symbol in atoms.items()
+        )
+        if not symbols or len(symbols) != len(coords) or not in_structure:
+            QMessageBox.warning(
+                self,
+                "Auto Merge",
+                "The structure that belongs to these shieldings was not found.",
+            )
+            return
+        bonds = find_bonds(symbols, coords)
+        if not bonds:
+            QMessageBox.warning(
+                self, "Auto Merge", "The bonds of the structure could not be found."
+            )
+            return
+
+        kept = usable_merge_groups(self.merged_peaks, self.data)
+        merged = {idx for group in kept for idx in group["indices"]}
+        # Groups that were merged by hand stay as they are.
+        new = [
+            {"indices": group}
+            for group in equivalent_atoms(symbols, coords, bonds, atoms)
+            if not merged.intersection(group)
+        ]
+        if not new:
+            notify(self, "No more equivalent atoms to merge", 5000)
+            return
+        self.merged_peaks = self.merged_peaks + new
+        self._mark_merges_dirty()
+        self._show_merges()
+        count = sum(len(group["indices"]) for group in new)
+        peaks = "1 peak" if len(new) == 1 else f"{len(new)} peaks"
+        if self.save_merges_clicked():
+            notify(self, f"Merged {count} equivalent atoms into {peaks}, saved", 5000)
 
     def unmerge_selected_peaks(self):
         """Separate previously merged peaks back into individuals"""
@@ -165,8 +234,14 @@ class _NMRMergeMixin:
             self.merged_peaks.remove(group)
 
         self._mark_merges_dirty()
+        self._show_merges()
+
+    def _show_merges(self):
+        """Draw the peaks again after a change of the merges."""
         self.clear_peak_selection()
         self.recalc()
+        if self.show_all_mode is True:
+            self.toggle_all_labels()
 
     def _mark_merges_dirty(self):
         """Flag in-memory merge changes as unsaved and enable the save button."""
@@ -176,14 +251,15 @@ class _NMRMergeMixin:
             btn.setEnabled(True)
 
     def save_merges_clicked(self):
-        """Persist merged peak groups to disk (explicit user action)."""
+        """Persist merged peak groups to disk; False if that failed."""
         if not self.save_merged_peaks():
-            return
+            return False
         self._merged_dirty = False
         btn = getattr(self, "btn_save_merge", None)
         if btn:
             btn.setEnabled(False)
         notify(self, "Merged peaks saved.", 3000)
+        return True
 
     def save_merged_peaks(self):
         """Save merged peaks to JSON file and return whether it succeeded."""

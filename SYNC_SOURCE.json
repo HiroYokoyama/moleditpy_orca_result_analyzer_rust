@@ -1,7 +1,7 @@
 {
   "repository": "https://github.com/HiroYokoyama/moleditpy_orca_result_analyzer_plugin",
-  "commit": "631bea53da4e1200455e86726250cba7f0fe8b14",
-  "plugin_version": "6.7.0",
+  "commit": "bb438e134f71304b75bfaf52fa17814c8fb185ac",
+  "plugin_version": "6.8.1",
   "shared_modules": [
     "__init__.py",
     "__main__.py",
@@ -30,6 +30,7 @@
     "nics_bridge.py",
     "nmr_analysis.py",
     "nmr_custom_ref_dialog.py",
+    "nmr_equivalence.py",
     "nmr_export.py",
     "nmr_merge.py",
     "nmr_multiplets.py",
@@ -111,7 +112,9 @@
     "test_multi_job.py",
     "test_nbo_large_tables.py",
     "test_nics_bridge.py",
+    "test_nmr_auto_merge.py",
     "test_nmr_dialog.py",
+    "test_nmr_equivalence.py",
     "test_nmr_export.py",
     "test_nmr_labels.py",
     "test_nmr_merge_persistence.py",
